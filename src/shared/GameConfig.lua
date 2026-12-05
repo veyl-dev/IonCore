@@ -1,0 +1,58 @@
+--!strict
+local GameConfig = {}
+
+GameConfig.DataStoreName = "IonCore_PlayerData_v1"
+GameConfig.SaveInterval = 90
+GameConfig.MaxResourceDistance = 22
+GameConfig.ResourceRespawnSeconds = 45
+
+GameConfig.Stats = {
+    MaxHealth = 100,
+    MaxHunger = 100,
+    MaxThirst = 100,
+    HungerDrainPerTick = 0.45,
+    ThirstDrainPerTick = 0.7,
+    SurvivalTickSeconds = 8,
+}
+
+GameConfig.Items = {
+    Wood = { DisplayName = "Driftwood", StackLimit = 99 },
+    Stone = { DisplayName = "Basalt Shard", StackLimit = 99 },
+    IonShard = { DisplayName = "Ion Shard", StackLimit = 99 },
+    Fiber = { DisplayName = "Vine Fiber", StackLimit = 99 },
+    Berries = { DisplayName = "Glowberries", StackLimit = 20 },
+    StoneTool = { DisplayName = "Flint Edge", StackLimit = 1 },
+    IonTorch = { DisplayName = "Ion Lantern", StackLimit = 10 },
+    FieldMeal = { DisplayName = "Field Meal", StackLimit = 10 },
+}
+
+GameConfig.Recipes = {
+    StoneTool = {
+        DisplayName = "Flint Edge",
+        Description = "A basic tool for surviving the wilds.",
+        Ingredients = { Stone = 3, Wood = 2, Fiber = 1 },
+        Output = 1,
+    },
+    IonTorch = {
+        DisplayName = "Ion Lantern",
+        Description = "A portable light powered by condensed energy.",
+        Ingredients = { Wood = 2, IonShard = 2, Fiber = 1 },
+        Output = 1,
+    },
+    FieldMeal = {
+        DisplayName = "Field Meal",
+        Description = "Restores hunger when consumed.",
+        Ingredients = { Berries = 3, Fiber = 1 },
+        Output = 1,
+    },
+}
+
+GameConfig.Resources = {
+    { Item = "Wood", Name = "Driftwood Tree", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(113, 91, 70), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder },
+    { Item = "Stone", Name = "Basalt Deposit", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(94, 105, 119), Material = Enum.Material.Slate, Shape = Enum.PartType.Block },
+    { Item = "IonShard", Name = "Ion Outcrop", AmountMin = 1, AmountMax = 3, Color = Color3.fromRGB(65, 220, 255), Material = Enum.Material.Neon, Shape = Enum.PartType.Block },
+    { Item = "Fiber", Name = "Vine Cluster", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(90, 155, 105), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball },
+    { Item = "Berries", Name = "Glowberry Bush", AmountMin = 1, AmountMax = 3, Color = Color3.fromRGB(185, 91, 255), Material = Enum.Material.Neon, Shape = Enum.PartType.Ball },
+}
+
+return GameConfig
