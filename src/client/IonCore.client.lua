@@ -61,6 +61,12 @@ stats.Parent = gui
 local hungerLabel = makeLabel(stats, "Hunger", "HUNGER  100", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 0))
 local thirstLabel = makeLabel(stats, "Thirst", "THIRST  100", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 40))
 
+local questTracker = makeLabel(gui, "QuestTracker", "FIND EIRA VENN", UDim2.fromOffset(230, 48), UDim2.new(0, 14, 0, 150))
+questTracker.TextXAlignment = Enum.TextXAlignment.Left
+questTracker.TextYAlignment = Enum.TextYAlignment.Top
+questTracker.Font = Enum.Font.GothamMedium
+questTracker.TextSize = 12
+
 local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
 inventoryPanel.AnchorPoint = Vector2.new(1, 0)
@@ -433,6 +439,18 @@ local function render(data: any)
     if typeof(data) ~= "table" then return end
     hungerLabel.Text = "HUNGER   " .. tostring(math.floor(data.Hunger or 0))
     thirstLabel.Text = "THIRST   " .. tostring(math.floor(data.Thirst or 0))
+    local questStage = data.QuestStage or 0
+    if questStage == 0 then
+        questTracker.Text = "OBJECTIVE\nFind Eira Venn"
+    elseif questStage == 1 then
+        questTracker.Text = "FIRST EXPEDITION\n5 Driftwood • 3 Basalt • 2 Ion"
+    elseif questStage == 2 then
+        questTracker.Text = "OBJECTIVE\nReturn to Eira Venn"
+    elseif questStage == 3 then
+        questTracker.Text = "FRONTIER SURVEY\n2 Mireglass • 2 Cinder Ore • 2 Auralith"
+    else
+        questTracker.Text = "EXPEDITIONS COMPLETE\nThe frontier is open."
+    end
     local lines = {}
     local inventory = data.Inventory or {}
     for item, amount in pairs(inventory) do
@@ -456,9 +474,17 @@ local function adaptForScreen()
     local camera = workspace.CurrentCamera
     if not camera then return end
     local narrow = camera.ViewportSize.X < 700
-    inventoryPanel.Size = narrow and UDim2.fromOffset(190, 300) or UDim2.fromOffset(230, 300)
+    inventoryPanel.Size = narrow and UDim2.fromOffset(150, 300) or UDim2.fromOffset(230, 300)
     inventoryPanel.Position = narrow and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -14, 0, 14)
+    stats.Size = narrow and UDim2.fromOffset(106, 82) or UDim2.fromOffset(210, 82)
     stats.Position = narrow and UDim2.new(0, 8, 0, 54) or UDim2.new(0, 14, 0, 60)
+    hungerLabel.TextSize = narrow and 10 or 14
+    thirstLabel.TextSize = narrow and 10 or 14
+    questTracker.Size = narrow and UDim2.fromOffset(140, 64) or UDim2.fromOffset(230, 48)
+    questTracker.Position = narrow and UDim2.new(0, 8, 0, 146) or UDim2.new(0, 14, 0, 150)
+    questTracker.TextSize = narrow and 9 or 12
+    inventoryTitle.TextSize = narrow and 10 or 14
+    inventoryText.TextSize = narrow and 10 or 13
     buildPanel.Position = narrow and UDim2.new(0, 8, 1, -218) or UDim2.new(0, 14, 1, -218)
     buildToggle.Position = narrow and UDim2.new(0, 8, 1, -54) or UDim2.new(0, 14, 1, -54)
     removeButton.Position = narrow and UDim2.new(0, 8, 1, -90) or UDim2.new(0, 14, 1, -90)
