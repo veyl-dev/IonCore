@@ -205,45 +205,62 @@ local function connectHarvestNodes()
         return
     end
     local nodes = world:WaitForChild("HarvestNodes", 30)
-    if not nodes then return end
+    if not nodes then
+        warn("[IonCore] Harvest node folder was not found; harvesting is disabled.")
+        return
+    end
 
-    for _, node in ipairs(nodes:GetChildren()) do
-        local prompt = node:FindFirstChildOfClass("ProximityPrompt")
-        if prompt then
-            prompt.Triggered:Connect(function(player: Player)
-                local profile = profiles[player]
-                if not profile or node:GetAttribute("Available") ~= true then return end
-                local character = player.Character
-                local root = character and character:FindFirstChild("HumanoidRootPart")
-                if not root or (root.Position - node.Position).Magnitude > GameConfig.MaxResourceDistance then return end
-                local now = os.clock()
-                if lastHarvest[node] and now - lastHarvest[node] < 0.5 then return end
-                lastHarvest[node] = now
-
-                local item = node:GetAttribute("ResourceItem")
-                if typeof(item) ~= "string" or not GameConfig.Items[item] then return end
-                local minimum = node:GetAttribute("AmountMin")
-                local maximum = node:GetAttribute("AmountMax")
-                if typeof(minimum) ~= "number" or typeof(maximum) ~= "number" then return end
-                local amount = rng:NextInteger(minimum, maximum)
-                if not addItem(player, item, amount) then
-                    return
-                end
-
-                node:SetAttribute("Available", false)
-                node.Transparency = 0.75
-                prompt.Enabled = false
-                publish(player)
-
-                task.delay(GameConfig.ResourceRespawnSeconds, function()
-                    if node.Parent then
-                        node:SetAttribute("Available", true)
-                        node.Transparency = 0
-                        prompt.Enabled = true
-                    end
-                end)
-            end)
+    local connectedNodes: {[Instance]: boolean} = {}
+    local function connectNode(node: Instance)
+        if connectedNodes[node] or not node:IsA("BasePart") then return end
+        local promptInstance = node:FindFirstChildOfClass("ProximityPrompt")
+        if not promptInstance then
+            promptInstance = node:WaitForChild("ProximityPrompt", 10)
         end
+        if not promptInstance or not promptInstance:IsA("ProximityPrompt") then return end
+        connectedNodes[node] = true
+        local prompt = promptInstance
+
+        prompt.Triggered:Connect(function(player: Player)
+            local profile = profiles[player]
+            if not profile or node:GetAttribute("Available") ~= true then return end
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            if not root or not root:IsA("BasePart") or (root.Position - node.Position).Magnitude > GameConfig.MaxResourceDistance then return end
+            local now = os.clock()
+            if lastHarvest[node] and now - lastHarvest[node] < 0.5 then return end
+            lastHarvest[node] = now
+
+            local item = node:GetAttribute("ResourceItem")
+            if typeof(item) ~= "string" or not GameConfig.Items[item] then return end
+            local minimum = node:GetAttribute("AmountMin")
+            local maximum = node:GetAttribute("AmountMax")
+            if typeof(minimum) ~= "number" or typeof(maximum) ~= "number" or minimum < 1 or maximum < minimum then return end
+            local amount = rng:NextInteger(minimum, maximum)
+            if not addItem(player, item, amount) then
+                return
+            end
+
+            node:SetAttribute("Available", false)
+            node.Transparency = 0.75
+            prompt.Enabled = false
+            publish(player)
+
+            task.delay(GameConfig.ResourceRespawnSeconds, function()
+                if node.Parent then
+                    node:SetAttribute("Available", true)
+                    node.Transparency = 0
+                    prompt.Enabled = true
+                end
+            end)
+        end)
+    end
+
+    nodes.ChildAdded:Connect(function(node)
+        task.spawn(connectNode, node)
+    end)
+    for _, node in ipairs(nodes:GetChildren()) do
+        task.spawn(connectNode, node)
     end
 end
 
