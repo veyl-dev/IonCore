@@ -10,12 +10,16 @@ IonCore takes place on a fractured alien world where explorers called Wayfarers 
 ```text
 IonCore/
 ├── default.project.json
+├── docs/
+│   ├── DESIGN_PILLARS.md
+│   └── PLAYTEST_CHECKLIST.md
 ├── src/
 │   ├── client/
 │   │   └── IonCore.client.lua
 │   ├── server/
 │   │   ├── BuildService.server.lua
 │   │   ├── CombatService.server.lua
+│   │   ├── DayNightCycle.server.lua
 │   │   ├── DayNightCycle.server.lua
 │   │   ├── GameServer.server.lua
 │   │   ├── LanternService.server.lua
