@@ -195,7 +195,7 @@ removeButton.TextColor3 = Color3.fromRGB(255, 240, 235)
 removeButton.Font = Enum.Font.GothamBold
 removeButton.TextSize = 11
 removeButton.Text = "REMOVE MODE"
-removeButton.Visible = false
+removeButton.Visible = true
 removeButton.Parent = gui
 Instance.new("UICorner", removeButton).CornerRadius = UDim.new(0, 8)
 
