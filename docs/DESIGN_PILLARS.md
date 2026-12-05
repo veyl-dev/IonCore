@@ -34,7 +34,7 @@ Each region should introduce a survival pressure, a traversal problem, a new res
 - **Sable-9 — The Survey Companion:** a damaged hovering survey drone with incomplete memory banks; its recovered logs reveal the planet's history.
 - **The Warden of Glass — The Silent Sentinel:** a mysterious ancient guardian encountered near major lattice sites. Its purpose is unclear; it reacts to Resonance rather than speech.
 
-These are original project characters and are design targets; they are not yet implemented as NPCs.
+Eira Venn is present in the starter region as a simple generated NPC with a talk prompt and introductory dialogue. The other characters remain design targets and are not yet implemented.
 
 ## Original wildlife
 
