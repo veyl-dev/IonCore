@@ -2,9 +2,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
 
 local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 local remotes = ReplicatedStorage:WaitForChild("IonCoreRemotes")
 local stateUpdate = remotes:WaitForChild("StateUpdate") :: RemoteEvent
 local craftRequest = remotes:WaitForChild("CraftRequest") :: RemoteEvent
@@ -21,7 +21,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "IonCoreHUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
-gui.Parent = player:WaitForChild("PlayerGui")
+gui.Parent = playerGui
 
 local function makeLabel(parent: Instance, name: string, text: string, size: UDim2, position: UDim2): TextLabel
     local label = Instance.new("TextLabel")
@@ -336,7 +336,7 @@ end)
 
 local function tryBuildAt(screenPosition: Vector2)
     if not buildPanel.Visible or (not selectedBuild and not removeMode) then return end
-    local guiObjects = GuiService:GetGuiObjectsAtPosition(screenPosition.X, screenPosition.Y)
+    local guiObjects = playerGui:GetGuiObjectsAtPosition(screenPosition.X, screenPosition.Y)
     if #guiObjects > 0 then return end
 
     local camera = workspace.CurrentCamera
