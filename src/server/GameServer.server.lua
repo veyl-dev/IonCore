@@ -36,6 +36,7 @@ type Profile = {
 }
 
 local profiles: {[Player]: Profile} = {}
+local canSave: {[Player]: boolean} = {}
 (_G :: any).IonCoreProfiles = profiles
 local lastHarvest: {[Instance]: number} = {}
 local lastCraft: {[Player]: number} = {}
@@ -92,6 +93,9 @@ local function publish(player: Player)
 end
 
 local function saveProfile(player: Player)
+    if canSave[player] ~= true or not profiles[player] then
+        return
+    end
     local key = "player_" .. player.UserId
     local ok = false
     local lastError: any = nil
@@ -254,12 +258,14 @@ Players.PlayerAdded:Connect(function(player)
         warn("[IonCore] Data load failed for " .. player.Name .. "; using a temporary session profile.")
     end
     profiles[player] = profile
+    canSave[player] = ok
     publish(player)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
     saveProfile(player)
     profiles[player] = nil
+    canSave[player] = nil
     lastCraft[player] = nil
     lastUse[player] = nil
 end)
