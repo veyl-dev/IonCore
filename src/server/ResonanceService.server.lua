@@ -53,9 +53,14 @@ resonanceRequest.OnServerEvent:Connect(function(player: Player)
         end
     end
 
+    lastPulse[player] = now
+    if #found == 0 then
+        resonanceResult:FireClient(player, false, "No rare deposits answered the pulse. Try a different area.", {})
+        return
+    end
+
     profile.Inventory.IonShard -= PULSE_COST
     if profile.Inventory.IonShard <= 0 then profile.Inventory.IonShard = nil end
-    lastPulse[player] = now
 
     local stateUpdate = remotes:FindFirstChild("StateUpdate")
     if stateUpdate and stateUpdate:IsA("RemoteEvent") then
