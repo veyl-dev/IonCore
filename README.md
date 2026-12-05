@@ -15,6 +15,7 @@ IonCore/
 │   │   └── IonCore.client.lua
 │   ├── server/
 │   │   ├── BuildService.server.lua
+│   │   ├── CombatService.server.lua
 │   │   ├── GameServer.server.lua
 │   │   ├── WildlifeService.server.lua
 │   │   └── WorldBootstrap.server.lua
@@ -32,6 +33,7 @@ IonCore/
 - Food and water consumption, hunger/thirst drain, and health damage when either survival stat reaches zero.
 - DataStore-backed inventory and survival-state saving.
 - Basic server-validated construction: Field Foundations, Field Walls, and Ion Beacons, with ownership checks and removal.
+- Basic Flint Edge melee combat against Riftmaw, with server-side range and cooldown checks.
 - Basic Riftmaw wildlife with aggro, pathfinding pursuit, attacks, death, and respawning.
 - Responsive starter HUD and touch/desktop build controls.
 - Rojo project mapping for syncing the source into Roblox Studio.
@@ -65,7 +67,7 @@ This repository is an actively developed playable foundation, **not yet a finish
 - Multiplayer and server-load testing.
 - DataStore failure/retry, session-locking, and migration tests.
 - Persistent player-built structures and a full plot/base system.
-- Full equipment, combat, quest, NPC dialogue, multiple biomes, and technology progression.
+- Expanded equipment, combat, quest, NPC dialogue, multiple biomes, and technology progression.
 - Final creature models, animations, audio, VFX, and balancing.
 - Exploit testing and comprehensive remote-event rate limits.
 - Accessibility, onboarding, audio, VFX, final environment art, and performance profiling.
