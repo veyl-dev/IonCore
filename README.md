@@ -17,6 +17,7 @@ IonCore/
 │   │   ├── BuildService.server.lua
 │   │   ├── CombatService.server.lua
 │   │   ├── GameServer.server.lua
+│   │   ├── NPCService.server.lua
 │   │   ├── WildlifeService.server.lua
 │   │   └── WorldBootstrap.server.lua
 │   └── shared/
@@ -35,6 +36,7 @@ IonCore/
 - Basic server-validated construction: Field Foundations, Field Walls, and Ion Beacons, with ownership checks and removal.
 - Basic Flint Edge melee combat against Riftmaw, with server-side range and cooldown checks.
 - Basic Riftmaw wildlife with aggro, pathfinding pursuit, attacks, death, and respawning.
+- Eira Venn, the original cartographer NPC, with an in-world talk prompt and responsive dialogue panel.
 - Responsive starter HUD and touch/desktop build controls.
 - Rojo project mapping for syncing the source into Roblox Studio.
 
