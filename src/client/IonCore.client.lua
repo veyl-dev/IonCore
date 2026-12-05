@@ -115,7 +115,7 @@ end
 local eatButton = Instance.new("TextButton")
 eatButton.Name = "EatFieldMeal"
 eatButton.Size = UDim2.new(1, -20, 0, 27)
-eatButton.Position = UDim2.fromOffset(10, 232)
+eatButton.Position = UDim2.fromOffset(10, 262)
 eatButton.BackgroundColor3 = Color3.fromRGB(111, 91, 47)
 eatButton.TextColor3 = Color3.fromRGB(255, 247, 222)
 eatButton.Font = Enum.Font.GothamBold
@@ -130,7 +130,7 @@ end)
 local drinkButton = Instance.new("TextButton")
 drinkButton.Name = "DrinkWater"
 drinkButton.Size = UDim2.new(1, -20, 0, 27)
-drinkButton.Position = UDim2.fromOffset(10, 262)
+drinkButton.Position = UDim2.fromOffset(10, 292)
 drinkButton.BackgroundColor3 = Color3.fromRGB(35, 104, 132)
 drinkButton.TextColor3 = Color3.fromRGB(232, 249, 255)
 drinkButton.Font = Enum.Font.GothamBold
