@@ -58,6 +58,34 @@ nodes.Name = "HarvestNodes"
 nodes.Parent = world
 
 local rng = Random.new(24017)
+
+-- Tall mineral fins form the recognizable silhouette of the Shardfall coast.
+local landmarks = Instance.new("Folder")
+landmarks.Name = "ShardfallLandmarks"
+landmarks.Parent = world
+
+for index = 1, 22 do
+    local angle = (math.pi * 2 / 22) * index
+    local radius = rng:NextNumber(145, 185)
+    local height = rng:NextNumber(12, 30)
+    local x = math.cos(angle) * radius
+    local z = math.sin(angle) * radius
+    local fin = makePart("Basalt Fin", Vector3.new(rng:NextNumber(5, 10), height, rng:NextNumber(5, 10)), Vector3.new(x, height / 2, z), Color3.fromRGB(56, 72, 82), Enum.Material.Slate, landmarks)
+    fin.CFrame = fin.CFrame * CFrame.Angles(0, rng:NextNumber(-0.5, 0.5), rng:NextNumber(-0.12, 0.12))
+end
+
+for index = 1, 12 do
+    local angle = rng:NextNumber(0, math.pi * 2)
+    local radius = rng:NextNumber(45, 135)
+    local x = math.cos(angle) * radius
+    local z = math.sin(angle) * radius
+    local height = rng:NextNumber(5, 11)
+    local crystal = makePart("Resonance Spire", Vector3.new(2.5, height, 2.5), Vector3.new(x, height / 2 + 0.5, z), Color3.fromRGB(54, 196, 218), Enum.Material.Neon, landmarks)
+    crystal.Shape = Enum.PartType.Wedge
+    crystal.CFrame = crystal.CFrame * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), rng:NextNumber(-0.08, 0.08))
+    crystal.CanCollide = false
+end
+
 for index = 1, 70 do
     local definition = GameConfig.Resources[((index - 1) % #GameConfig.Resources) + 1]
     local angle = rng:NextNumber(0, math.pi * 2)
@@ -77,6 +105,10 @@ for index = 1, 70 do
         node.Size = Vector3.new(3, 9, 3)
         node.Position = Vector3.new(x, 4, z)
         node.Shape = Enum.PartType.Cylinder
+        node.CFrame = CFrame.new(x, 4, z) * CFrame.Angles(0, 0, math.rad(90))
+        local canopy = makePart("Driftwood Canopy", Vector3.new(8, 8, 8), Vector3.new(x, 9, z), Color3.fromRGB(72, 133, 106), Enum.Material.Grass, world)
+        canopy.Shape = Enum.PartType.Ball
+        canopy.CanCollide = false
     elseif definition.Item == "IonShard" then
         node.Size = Vector3.new(3, 5, 3)
         node.Position = Vector3.new(x, 2, z)
