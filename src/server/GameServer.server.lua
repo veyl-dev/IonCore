@@ -92,24 +92,32 @@ local function publish(player: Player)
 end
 
 local function saveProfile(player: Player)
-    local profile = profiles[player]
-    if not profile then return end
     local key = "player_" .. player.UserId
-    local payload = {
-        Inventory = profile.Inventory,
-        Hunger = profile.Hunger,
-        Thirst = profile.Thirst,
-        Discovered = profile.Discovered,
-        QuestStage = profile.QuestStage,
-    }
-    local ok, err = pcall(function()
-        store:UpdateAsync(key, function()
-            return payload
+    local ok = false
+    local lastError: any = nil
+
+    for attempt = 1, 3 do
+        ok, lastError = pcall(function()
+            store:UpdateAsync(key, function(_previous)
+                local current = profiles[player]
+                if not current then return nil end
+                return {
+                    Inventory = current.Inventory,
+                    Hunger = current.Hunger,
+                    Thirst = current.Thirst,
+                    Discovered = current.Discovered,
+                    QuestStage = current.QuestStage,
+                }
+            end)
         end)
-    end)
-    if not ok then
-        warn("[IonCore] Could not save " .. player.Name .. ": " .. tostring(err))
+
+        if ok then return end
+        if attempt < 3 then
+            task.wait(attempt * 2)
+        end
     end
+
+    warn("[IonCore] Could not save " .. player.Name .. " after retries: " .. tostring(lastError))
 end
 
 local function addItem(player: Player, item: string, amount: number): boolean
