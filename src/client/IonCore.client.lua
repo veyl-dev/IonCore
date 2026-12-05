@@ -202,6 +202,7 @@ Instance.new("UICorner", removeButton).CornerRadius = UDim.new(0, 8)
 local removeMode = false
 removeButton.Activated:Connect(function()
     removeMode = not removeMode
+    buildPanel.Visible = removeMode or buildPanel.Visible
     selectedBuild = nil
     removeButton.Text = removeMode and "REMOVE: ON" or "REMOVE MODE"
     buildStatus.Text = removeMode and "Tap one of your structures to remove it." or "Removal mode off."
@@ -227,7 +228,7 @@ local function tryBuildAt(screenPosition: Vector2)
 
     local camera = workspace.CurrentCamera
     if not camera then return end
-    local ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
+    local ray = camera:ScreenPointToRay(screenPosition.X, screenPosition.Y)
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     if player.Character then params.FilterDescendantsInstances = { player.Character } end
@@ -284,7 +285,7 @@ local function adaptForScreen()
     inventoryPanel.Size = narrow and UDim2.fromOffset(190, 300) or UDim2.fromOffset(230, 300)
     inventoryPanel.Position = narrow and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -14, 0, 14)
     stats.Position = narrow and UDim2.new(0, 8, 0, 54) or UDim2.new(0, 14, 0, 60)
-    buildPanel.Position = narrow and UDim2.new(0, 8, 1, -172) or UDim2.new(0, 14, 1, -172)
+    buildPanel.Position = narrow and UDim2.new(0, 8, 1, -218) or UDim2.new(0, 14, 1, -218)
     buildToggle.Position = narrow and UDim2.new(0, 8, 1, -54) or UDim2.new(0, 14, 1, -54)
     removeButton.Position = narrow and UDim2.new(0, 8, 1, -90) or UDim2.new(0, 14, 1, -90)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
