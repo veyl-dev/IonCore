@@ -45,7 +45,7 @@ IonCore/
 - Equippable Ion Lantern with a server-controlled cyan light source.
 - Signature Resonance pulse that consumes an Ion Shard and briefly highlights nearby rare deposits.
 - Basic Riftmaw wildlife with aggro, pathfinding pursuit, attacks, death, and respawning.
-- Eira Venn, the original cartographer NPC, with an in-world talk prompt, responsive dialogue, and a saved First Expedition quest with material turn-in and rewards.
+- Eira Venn, the original cartographer NPC, with an in-world talk prompt, responsive dialogue, and a saved two-part expedition questline with regional sample turn-ins and rewards.
 - Responsive starter HUD and touch/desktop build controls.
 - Rojo project mapping for syncing the source into Roblox Studio.
 
