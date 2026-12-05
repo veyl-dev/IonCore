@@ -31,9 +31,49 @@ end
 -- A compact starter region: a dark basalt shelf surrounded by luminous water.
 makePart("The Shardfall Shelf", Vector3.new(420, 18, 420), Vector3.new(0, -11, 0), Color3.fromRGB(48, 61, 72), Enum.Material.Slate, world)
 makePart("Living Ground", Vector3.new(340, 3, 340), Vector3.new(0, -1, 0), Color3.fromRGB(83, 112, 91), Enum.Material.Ground, world)
-local water = makePart("Ion Tide", Vector3.new(900, 2, 900), Vector3.new(0, -1.5, 0), Color3.fromRGB(26, 116, 145), Enum.Material.Glass, world)
+local water = makePart("Ion Tide", Vector3.new(1800, 2, 1800), Vector3.new(0, -1.5, 0), Color3.fromRGB(26, 116, 145), Enum.Material.Glass, world)
 water.Transparency = 0.35
 water.CanCollide = false
+
+-- Three distant regions branch away from Shardfall through narrow causeways.
+local biomes = Instance.new("Folder")
+biomes.Name = "FrontierRegions"
+biomes.Parent = world
+
+makePart("Murkglass Fen", Vector3.new(300, 3, 300), Vector3.new(500, -1, 0), Color3.fromRGB(64, 103, 91), Enum.Material.Mud, biomes)
+makePart("Cinderfold", Vector3.new(300, 3, 300), Vector3.new(-500, -1, 0), Color3.fromRGB(93, 65, 58), Enum.Material.Basalt, biomes)
+makePart("Auralith Canopy", Vector3.new(300, 3, 300), Vector3.new(0, -1, 500), Color3.fromRGB(73, 119, 103), Enum.Material.LeafyGrass, biomes)
+
+makePart("Fen Causeway", Vector3.new(210, 2, 34), Vector3.new(260, -0.5, 0), Color3.fromRGB(75, 101, 91), Enum.Material.Ground, biomes)
+makePart("Cinder Causeway", Vector3.new(210, 2, 34), Vector3.new(-260, -0.5, 0), Color3.fromRGB(91, 72, 65), Enum.Material.Basalt, biomes)
+makePart("Canopy Causeway", Vector3.new(34, 2, 210), Vector3.new(0, -0.5, 260), Color3.fromRGB(74, 117, 101), Enum.Material.LeafyGrass, biomes)
+
+for index = 1, 9 do
+    local x = 410 + index * 18
+    local z = (index % 2 == 0) and 70 or -70
+    local pool = makePart("Murkglass Pool", Vector3.new(18, 0.5, 32), Vector3.new(x, 0.25, z), Color3.fromRGB(37, 119, 112), Enum.Material.Glass, biomes)
+    pool.Transparency = 0.3
+    pool.CanCollide = false
+end
+
+for index = 1, 12 do
+    local x = -500 + math.cos(index * 0.9) * 105
+    local z = math.sin(index * 0.9) * 105
+    local vent = makePart("Cinder Vent", Vector3.new(5, 2, 5), Vector3.new(x, 2, z), Color3.fromRGB(238, 101, 57), Enum.Material.Neon, biomes)
+    vent.Shape = Enum.PartType.Cylinder
+    vent.CFrame = vent.CFrame * CFrame.Angles(0, 0, math.rad(90))
+    vent.CanCollide = false
+end
+
+for index = 1, 18 do
+    local angle = (math.pi * 2 / 18) * index
+    local x = math.cos(angle) * 105
+    local z = 500 + math.sin(angle) * 105
+    local trunk = makePart("Auralith Growth", Vector3.new(5, 24, 5), Vector3.new(x, 12, z), Color3.fromRGB(59, 93, 84), Enum.Material.Wood, biomes)
+    local crown = makePart("Auralith Crown", Vector3.new(13, 13, 13), Vector3.new(x, 26, z), Color3.fromRGB(91, 177, 154), Enum.Material.Neon, biomes)
+    crown.Shape = Enum.PartType.Ball
+    crown.CanCollide = false
+end
 
 Lighting.ClockTime = 14
 Lighting.Brightness = 2
@@ -86,15 +126,8 @@ for index = 1, 12 do
     crystal.CanCollide = false
 end
 
-for index = 1, 70 do
-    local definition = GameConfig.Resources[((index - 1) % #GameConfig.Resources) + 1]
-    local angle = rng:NextNumber(0, math.pi * 2)
-    local radius = rng:NextNumber(28, 150)
-    local x = math.cos(angle) * radius
-    local z = math.sin(angle) * radius
-    local y = 1.5
-
-    local node = makePart(definition.Name, Vector3.new(3.5, 4, 3.5), Vector3.new(x, y, z), definition.Color, definition.Material, nodes)
+local function spawnResource(definition: any, x: number, z: number)
+    local node = makePart(definition.Name, Vector3.new(3.5, 4, 3.5), Vector3.new(x, 1.5, z), definition.Color, definition.Material, nodes)
     node.Shape = definition.Shape
     node:SetAttribute("ResourceItem", definition.Item)
     node:SetAttribute("AmountMin", definition.AmountMin)
@@ -113,6 +146,12 @@ for index = 1, 70 do
         node.Size = Vector3.new(3, 5, 3)
         node.Position = Vector3.new(x, 2, z)
         node.Material = Enum.Material.Neon
+    elseif definition.Item == "Mireglass" then
+        node.Size = Vector3.new(5, 4, 5)
+    elseif definition.Item == "CinderOre" then
+        node.Size = Vector3.new(5, 4, 5)
+    elseif definition.Item == "AuralithBloom" then
+        node.Size = Vector3.new(4, 6, 4)
     end
 
     local prompt = Instance.new("ProximityPrompt")
@@ -122,6 +161,23 @@ for index = 1, 70 do
     prompt.MaxActivationDistance = 12
     prompt.RequiresLineOfSight = false
     prompt.Parent = node
+end
+
+-- Shardfall has its own starter resource set.
+for index = 1, 70 do
+    local definition = GameConfig.Resources[((index - 1) % 6) + 1]
+    local angle = rng:NextNumber(0, math.pi * 2)
+    local radius = rng:NextNumber(28, 150)
+    spawnResource(definition, math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+-- Each frontier biome has its own signature material.
+for index = 1, 18 do
+    local angle = rng:NextNumber(0, math.pi * 2)
+    local radius = rng:NextNumber(30, 125)
+    spawnResource(GameConfig.Resources[7], 500 + math.cos(angle) * radius, math.sin(angle) * radius)
+    spawnResource(GameConfig.Resources[8], -500 + math.cos(angle) * radius, math.sin(angle) * radius)
+    spawnResource(GameConfig.Resources[9], math.cos(angle) * radius, 500 + math.sin(angle) * radius)
 end
 
 print("[IonCore] Shardfall starter region generated.")
