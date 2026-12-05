@@ -62,7 +62,9 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 - [ ] Find Eira Venn at the Shardfall arrival camp.
 - [ ] Use the Talk prompt and confirm the dialogue panel opens and closes on desktop and mobile.
 - [ ] Accept First Expedition, gather 5 Driftwood, 3 Basalt Shards, and 2 Ion Shards, then return to Eira.
-- [ ] Confirm turn-in consumes the exact materials, grants one Ion Lantern and two Field Meals, and quest completion persists after rejoining.
+- [ ] Confirm turn-in consumes the exact materials, grants one Ion Lantern and two Field Meals, and the first quest stage persists after rejoining.
+- [ ] Start the Frontier Survey, gather 2 Mireglass, 2 Cinder Ore, and 2 Auralith Blooms across the three biomes, then return to Eira.
+- [ ] Confirm the second turn-in grants five Ion Shards and two Field Meals, and final quest completion persists after rejoining.
 
 ## Wildlife
 
