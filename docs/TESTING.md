@@ -12,6 +12,8 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Harvest each resource type; verify inventory increases.
 - [ ] Confirm depleted nodes respawn.
 - [ ] Aim at the spring pool and use E; verify thirst increases.
+- [ ] Let a Riftmaw approach; verify it damages the player.
+- [ ] Strike a Riftmaw until defeated; verify it drops an Ion Shard.
 - [ ] Eat a Glowberry and craft a Field Meal.
 - [ ] Close and relaunch; verify inventory and survival stats persist.
 
