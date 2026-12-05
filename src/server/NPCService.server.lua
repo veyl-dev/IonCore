@@ -7,6 +7,10 @@ local dialogueEvent = remotes:FindFirstChild("DialogueEvent") or Instance.new("R
 dialogueEvent.Name = "DialogueEvent"
 dialogueEvent.Parent = remotes
 
+local questRequest = remotes:FindFirstChild("QuestRequest") or Instance.new("RemoteEvent")
+questRequest.Name = "QuestRequest"
+questRequest.Parent = remotes
+
 local world = Workspace:WaitForChild("IonCoreWorld", 30)
 if not world then
     warn("[IonCore] Character service could not find the world.")
@@ -84,8 +88,67 @@ nameLabel.Font = Enum.Font.GothamBold
 nameLabel.TextSize = 11
 nameLabel.Parent = tag
 
+local function showEiraDialogue(player: Player, message: string?)
+    local profiles = (_G :: any).IonCoreProfiles
+    local profile = profiles and profiles[player]
+    local stage = profile and profile.QuestStage or 0
+    local defaultMessage = "You're awake. Good. The tide is quiet for now, but the Shardfall never stays safe for long. Gather Driftwood, Basalt, and Ion Shards. Build a shelter before the Riftmaw tracks your Resonance."
+    dialogueEvent:FireClient(player, "Eira Venn", message or defaultMessage, stage)
+end
+
 prompt.Triggered:Connect(function(player)
-    dialogueEvent:FireClient(player, "Eira Venn", "You're awake. Good. The tide is quiet for now, but the Shardfall never stays safe for long. Gather Driftwood, Basalt, and Ion Shards. Build a shelter before the Riftmaw tracks your Resonance.")
+    showEiraDialogue(player)
+end)
+
+questRequest.OnServerEvent:Connect(function(player: Player)
+    local profiles = (_G :: any).IonCoreProfiles
+    local profile = profiles and profiles[player]
+    if not profile then return end
+
+    if profile.QuestStage == 0 then
+        profile.QuestStage = 1
+        showEiraDialogue(player, "Your first expedition begins now. Bring me 5 Driftwood, 3 Basalt Shards, and 2 Ion Shards. The old survey beacon may still respond to them.")
+        return
+    end
+
+    if profile.QuestStage == 2 then
+        showEiraDialogue(player, "You have earned your place among the Wayfarers. The next trail lies beyond the Shardfall.")
+        return
+    end
+
+    local required = { Wood = 5, Stone = 3, IonShard = 2 }
+    for item, amount in pairs(required) do
+        if (profile.Inventory[item] or 0) < amount then
+            local have = profile.Inventory[item] or 0
+            showEiraDialogue(player, "Your pack is not ready yet. You have " .. tostring(have) .. " of " .. tostring(amount) .. " " .. item .. ". Gather the rest and return.")
+            return
+        end
+    end
+
+    if (profile.Inventory.IonTorch or 0) >= GameConfig.Items.IonTorch.StackLimit
+        or (profile.Inventory.FieldMeal or 0) + 2 > GameConfig.Items.FieldMeal.StackLimit then
+        showEiraDialogue(player, "Make room in your pack before I hand over your expedition supplies.")
+        return
+    end
+
+    for item, amount in pairs(required) do
+        profile.Inventory[item] -= amount
+        if profile.Inventory[item] <= 0 then profile.Inventory[item] = nil end
+    end
+    profile.Inventory.IonTorch = (profile.Inventory.IonTorch or 0) + 1
+    profile.Inventory.FieldMeal = (profile.Inventory.FieldMeal or 0) + 2
+    profile.QuestStage = 2
+
+    local stateUpdate = remotes:FindFirstChild("StateUpdate")
+    if stateUpdate and stateUpdate:IsA("RemoteEvent") then
+        stateUpdate:FireClient(player, {
+            Inventory = profile.Inventory,
+            Hunger = profile.Hunger,
+            Thirst = profile.Thirst,
+            QuestStage = profile.QuestStage,
+        })
+    end
+    showEiraDialogue(player, "You did it. Take this Ion Lantern and two Field Meals. The Resonance is already shifting beneath the shelf. Stay alert, Wayfarer.")
 end)
 
 print("[IonCore] Eira Venn introduced at the Shardfall arrival camp.")
