@@ -31,7 +31,7 @@ end
 -- A compact starter region: a dark basalt shelf surrounded by luminous water.
 makePart("The Shardfall Shelf", Vector3.new(420, 18, 420), Vector3.new(0, -11, 0), Color3.fromRGB(48, 61, 72), Enum.Material.Slate, world)
 makePart("Living Ground", Vector3.new(340, 3, 340), Vector3.new(0, -1, 0), Color3.fromRGB(83, 112, 91), Enum.Material.Ground, world)
-local water = makePart("Ion Tide", Vector3.new(900, 2, 900), Vector3.new(0, -19, 0), Color3.fromRGB(26, 116, 145), Enum.Material.Glass, world)
+local water = makePart("Ion Tide", Vector3.new(900, 2, 900), Vector3.new(0, -1.5, 0), Color3.fromRGB(26, 116, 145), Enum.Material.Glass, world)
 water.Transparency = 0.35
 water.CanCollide = false
 
