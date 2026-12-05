@@ -71,7 +71,7 @@ local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
 inventoryPanel.AnchorPoint = Vector2.new(1, 0)
 inventoryPanel.Position = UDim2.new(1, -14, 0, 14)
-inventoryPanel.Size = UDim2.fromOffset(230, 330)
+inventoryPanel.Size = UDim2.fromOffset(230, 360)
 inventoryPanel.BackgroundColor3 = Color3.fromRGB(15, 27, 37)
 inventoryPanel.BackgroundTransparency = 0.08
 inventoryPanel.Parent = gui
@@ -140,6 +140,21 @@ drinkButton.Parent = inventoryPanel
 Instance.new("UICorner", drinkButton).CornerRadius = UDim.new(0, 7)
 drinkButton.Activated:Connect(function()
     useItemRequest:FireServer("Water")
+end)
+
+local berriesButton = Instance.new("TextButton")
+berriesButton.Name = "UseGlowberries"
+berriesButton.Size = UDim2.new(1, -20, 0, 27)
+berriesButton.Position = UDim2.fromOffset(10, 322)
+berriesButton.BackgroundColor3 = Color3.fromRGB(101, 61, 120)
+berriesButton.TextColor3 = Color3.fromRGB(251, 237, 255)
+berriesButton.Font = Enum.Font.GothamBold
+berriesButton.TextSize = 11
+berriesButton.Text = "USE  GLOWBERRIES"
+berriesButton.Parent = inventoryPanel
+Instance.new("UICorner", berriesButton).CornerRadius = UDim.new(0, 7)
+berriesButton.Activated:Connect(function()
+    useItemRequest:FireServer("Berries")
 end)
 
 local buildPanel = Instance.new("Frame")
@@ -474,7 +489,7 @@ local function adaptForScreen()
     local camera = workspace.CurrentCamera
     if not camera then return end
     local narrow = camera.ViewportSize.X < 700
-    inventoryPanel.Size = narrow and UDim2.fromOffset(150, 330) or UDim2.fromOffset(230, 330)
+    inventoryPanel.Size = narrow and UDim2.fromOffset(150, 360) or UDim2.fromOffset(230, 360)
     inventoryPanel.Position = narrow and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -14, 0, 14)
     stats.Size = narrow and UDim2.fromOffset(106, 82) or UDim2.fromOffset(210, 82)
     stats.Position = narrow and UDim2.new(0, 8, 0, 54) or UDim2.new(0, 14, 0, 60)
