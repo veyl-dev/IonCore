@@ -104,7 +104,7 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
         send(player, false, "Move closer to build.")
         return
     end
-    if math.abs(requestedPosition.X) > 190 or math.abs(requestedPosition.Z) > 190 then
+    if math.abs(requestedPosition.X) > 850 or math.abs(requestedPosition.Z) > 850 then
         send(player, false, "You are outside the buildable region.")
         return
     end
