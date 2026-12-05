@@ -2,6 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local remotes = ReplicatedStorage:WaitForChild("IonCoreRemotes")
 local dialogueEvent = remotes:FindFirstChild("DialogueEvent") or Instance.new("RemoteEvent")
 dialogueEvent.Name = "DialogueEvent"
