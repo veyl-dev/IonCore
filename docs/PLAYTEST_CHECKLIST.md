@@ -1,0 +1,70 @@
+# IonCore Playtest Checklist
+
+Run this checklist in a **private Roblox test experience** before merging or publishing.
+
+## Studio setup
+
+- [ ] Install Roblox Studio and Rojo 7.x.
+- [ ] Clone the repository and run `rojo serve` from its root.
+- [ ] Connect the Rojo Studio plugin and confirm the project tree.
+- [ ] Publish a separate private test experience.
+- [ ] Enable Studio API access only for that private test experience when testing DataStores.
+
+## First join
+
+- [ ] Confirm the player spawns at Wayfarer Arrival.
+- [ ] Confirm the Shardfall shelf, Ion Tide, basalt fins, resonance spires, and resource nodes appear.
+- [ ] Confirm the HUD displays hunger, thirst, inventory, and crafting controls.
+- [ ] Confirm no infinite-yield warnings or missing RemoteEvent/ModuleScript errors appear.
+
+## Gathering and survival
+
+- [ ] Gather each resource type: Driftwood, Basalt Shard, Ion Shard, Vine Fiber, Glowberries, and Spring Water.
+- [ ] Confirm inventory quantities update and resource nodes respawn after their cooldown.
+- [ ] Confirm inventory stack limits are respected.
+- [ ] Consume a Field Meal and confirm hunger increases.
+- [ ] Drink Spring Water and confirm thirst increases.
+- [ ] Allow hunger or thirst to reach zero in a disposable test account and confirm health damage is applied.
+
+## Crafting
+
+- [ ] Gather the required materials for Flint Edge, Ion Lantern, and Field Meal.
+- [ ] Craft each recipe and confirm the exact ingredients are deducted.
+- [ ] Attempt to craft without enough ingredients and confirm no items are granted.
+- [ ] Attempt to exceed an output stack limit and confirm the request is rejected.
+
+## Construction
+
+- [ ] Gather enough materials for a Field Foundation, Field Wall, and Ion Beacon.
+- [ ] Open Build mode with the HUD button; on desktop, also test the B key.
+- [ ] Place each structure on level ground within range.
+- [ ] Confirm insufficient materials, excessive distance, steep ground, occupied space, and structure limits are rejected.
+- [ ] Remove an owned structure and confirm another player's structure cannot be removed.
+- [ ] Confirm structures currently disappear when the server shuts down; persistence is not implemented yet.
+
+## Wildlife
+
+- [ ] Confirm Riftmaw creatures spawn in the Shardfall region.
+- [ ] Confirm they pursue nearby players, damage at close range, and stop pursuing outside aggro range.
+- [ ] Defeat a Riftmaw and confirm it respawns.
+- [ ] Test pathfinding around the landmark geometry and resource nodes.
+
+## Multiplayer and devices
+
+- [ ] Test at least two players in one server.
+- [ ] Confirm each player's inventory and survival stats remain separate.
+- [ ] Confirm one player cannot harvest beyond prompt range or spend another player's inventory.
+- [ ] Test mobile touch controls on a real phone.
+- [ ] Test desktop keyboard/mouse controls.
+- [ ] Check UI clipping at small phone resolutions and wide desktop resolutions.
+
+## Current known limitations
+
+- Building is server-validated but structures are session-only and are not saved.
+- The current world is a starter region, not a full procedural multi-biome world.
+- Riftmaw uses a basic generated rig and simple pursuit/attack behavior; final models, animation, sound, and balancing are pending.
+- The game does not yet include a complete quest chain, NPC dialogue, equipment durability, advanced combat, or technology progression.
+- DataStore session locking, retry queues, schema migrations, and cross-server conflict handling are not implemented.
+- No Roblox Studio runtime test or real-device test has been completed by this repository automation.
+
+A checklist item should only be marked complete after it has been observed in Studio or a private published test server.
