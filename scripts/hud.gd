@@ -1,5 +1,5 @@
 extends CanvasLayer
-var player: CharacterBody3D
+var player
 var stats_label: Label
 var inventory_label: Label
 var message_label: Label
