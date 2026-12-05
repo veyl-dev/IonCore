@@ -8,7 +8,7 @@ var touch_look := Vector2.ZERO
 var look_delta := Vector2.ZERO
 var camera: Camera3D
 var pitch := 0.0
-var hud: CanvasLayer
+var hud
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not OS.has_feature("mobile") else Input.MOUSE_MODE_VISIBLE
@@ -72,7 +72,7 @@ func interact() -> void:
 	if hit.is_empty():
 		GameState.message_requested.emit("Nothing within reach.")
 		return
-	var target: Object = hit.get("collider")
+	var target = hit.get("collider")
 	if target != null and target.is_in_group("harvestable") and target.has_method("harvest"):
 		target.harvest()
 	elif target != null and target.is_in_group("water"):
