@@ -141,7 +141,8 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
     local position = Vector3.new(x, result.Position.Y + size.Y / 2, z)
     local overlap = OverlapParams.new()
     overlap.FilterType = Enum.RaycastFilterType.Exclude
-    overlap.FilterDescendantsInstances = { character, folder }
+    -- Keep existing player structures in the overlap query so players cannot stack pieces inside one another.
+    overlap.FilterDescendantsInstances = { character }
     local blockers = Workspace:GetPartBoundsInBox(CFrame.new(position), size * 0.92, overlap)
     for _, part in ipairs(blockers) do
         if part.CanCollide and part.Transparency < 1 then
