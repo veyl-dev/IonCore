@@ -1,12 +1,16 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("IonCoreRemotes")
 local stateUpdate = remotes:WaitForChild("StateUpdate") :: RemoteEvent
 local craftRequest = remotes:WaitForChild("CraftRequest") :: RemoteEvent
 local useItemRequest = remotes:WaitForChild("UseItemRequest") :: RemoteEvent
+local buildRequest = remotes:WaitForChild("BuildRequest") :: RemoteEvent
+local buildFeedback = remotes:WaitForChild("BuildFeedback") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
 
 local gui = Instance.new("ScreenGui")
@@ -123,6 +127,135 @@ drinkButton.Activated:Connect(function()
     useItemRequest:FireServer("Water")
 end)
 
+local buildPanel = Instance.new("Frame")
+buildPanel.Name = "BuildPanel"
+buildPanel.Size = UDim2.fromOffset(190, 158)
+buildPanel.Position = UDim2.new(0, 14, 1, -172)
+buildPanel.BackgroundColor3 = Color3.fromRGB(15, 27, 37)
+buildPanel.BackgroundTransparency = 0.08
+buildPanel.Visible = false
+buildPanel.Parent = gui
+Instance.new("UICorner", buildPanel).CornerRadius = UDim.new(0, 10)
+
+local buildTitle = makeLabel(buildPanel, "BuildTitle", "FIELD CONSTRUCTION", UDim2.new(1, -12, 0, 26), UDim2.fromOffset(6, 5))
+buildTitle.BackgroundTransparency = 1
+buildTitle.Font = Enum.Font.GothamBold
+buildTitle.TextSize = 11
+
+local selectedBuild: string? = nil
+local buildStatus = makeLabel(gui, "BuildStatus", "", UDim2.fromOffset(260, 30), UDim2.new(0.5, -130, 1, -46))
+buildStatus.Visible = false
+buildStatus.TextSize = 12
+
+local function makeBuildButton(label: string, buildType: string, y: number)
+    local button = Instance.new("TextButton")
+    button.Name = "Build" .. buildType
+    button.Size = UDim2.new(1, -12, 0, 28)
+    button.Position = UDim2.fromOffset(6, y)
+    button.BackgroundColor3 = Color3.fromRGB(32, 91, 111)
+    button.TextColor3 = Color3.fromRGB(240, 250, 250)
+    button.Font = Enum.Font.GothamMedium
+    button.TextSize = 11
+    button.Text = label
+    button.Parent = buildPanel
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+    button.Activated:Connect(function()
+        selectedBuild = buildType
+        buildStatus.Text = "Selected " .. label .. " — tap ground to place."
+        buildStatus.Visible = true
+    end)
+end
+
+makeBuildButton("FOUNDATION  •  8 WOOD / 4 STONE", "Foundation", 36)
+makeBuildButton("WALL  •  10 WOOD / 2 FIBER", "Wall", 68)
+makeBuildButton("ION BEACON  •  4 WOOD / 3 ION", "Beacon", 100)
+
+local buildToggle = Instance.new("TextButton")
+buildToggle.Name = "BuildToggle"
+buildToggle.Size = UDim2.fromOffset(112, 36)
+buildToggle.Position = UDim2.new(0, 14, 1, -54)
+buildToggle.BackgroundColor3 = Color3.fromRGB(27, 104, 124)
+buildToggle.TextColor3 = Color3.fromRGB(245, 252, 255)
+buildToggle.Font = Enum.Font.GothamBold
+buildToggle.TextSize = 12
+buildToggle.Text = "BUILD  [B]"
+buildToggle.Parent = gui
+Instance.new("UICorner", buildToggle).CornerRadius = UDim.new(0, 8)
+buildToggle.Activated:Connect(function()
+    buildPanel.Visible = not buildPanel.Visible
+    if not buildPanel.Visible then selectedBuild = nil end
+end)
+
+local removeButton = Instance.new("TextButton")
+removeButton.Name = "RemoveStructure"
+removeButton.Size = UDim2.fromOffset(112, 30)
+removeButton.Position = UDim2.new(0, 14, 1, -90)
+removeButton.BackgroundColor3 = Color3.fromRGB(106, 62, 58)
+removeButton.TextColor3 = Color3.fromRGB(255, 240, 235)
+removeButton.Font = Enum.Font.GothamBold
+removeButton.TextSize = 11
+removeButton.Text = "REMOVE MODE"
+removeButton.Visible = false
+removeButton.Parent = gui
+Instance.new("UICorner", removeButton).CornerRadius = UDim.new(0, 8)
+
+local removeMode = false
+removeButton.Activated:Connect(function()
+    removeMode = not removeMode
+    selectedBuild = nil
+    removeButton.Text = removeMode and "REMOVE: ON" or "REMOVE MODE"
+    buildStatus.Text = removeMode and "Tap one of your structures to remove it." or "Removal mode off."
+    buildStatus.Visible = true
+end)
+
+buildFeedback.OnClientEvent:Connect(function(ok: boolean, message: string)
+    buildStatus.Text = message
+    buildStatus.Visible = true
+    buildStatus.TextColor3 = ok and Color3.fromRGB(148, 245, 188) or Color3.fromRGB(255, 174, 155)
+    task.delay(3, function()
+        if buildStatus.Parent then
+            buildStatus.Visible = false
+            buildStatus.TextColor3 = Color3.fromRGB(224, 244, 247)
+        end
+    end)
+end)
+
+local function tryBuildAt(screenPosition: Vector2)
+    if not buildPanel.Visible or (not selectedBuild and not removeMode) then return end
+    local guiObjects = GuiService:GetGuiObjectsAtPosition(screenPosition.X, screenPosition.Y)
+    if #guiObjects > 0 then return end
+
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    if player.Character then params.FilterDescendantsInstances = { player.Character } end
+    local hit = workspace:Raycast(ray.Origin, ray.Direction * 300, params)
+    if not hit then
+        buildStatus.Text = "Aim at a visible ground location."
+        buildStatus.Visible = true
+        return
+    end
+    if removeMode then
+        buildRequest:FireServer("Remove", "", hit.Position)
+    elseif selectedBuild then
+        buildRequest:FireServer("Place", selectedBuild, hit.Position)
+    end
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.B and not UserInputService.TouchEnabled then
+        buildPanel.Visible = not buildPanel.Visible
+        if not buildPanel.Visible then selectedBuild = nil end
+    elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+        tryBuildAt(UserInputService:GetMouseLocation())
+    elseif input.UserInputType == Enum.UserInputType.Touch then
+        tryBuildAt(Vector2.new(input.Position.X, input.Position.Y))
+    end
+end)
+
 local function render(data: any)
     if typeof(data) ~= "table" then return end
     hungerLabel.Text = "HUNGER   " .. tostring(math.floor(data.Hunger or 0))
@@ -151,6 +284,9 @@ local function adaptForScreen()
     inventoryPanel.Size = narrow and UDim2.fromOffset(190, 300) or UDim2.fromOffset(230, 300)
     inventoryPanel.Position = narrow and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -14, 0, 14)
     stats.Position = narrow and UDim2.new(0, 8, 0, 54) or UDim2.new(0, 14, 0, 60)
+    buildPanel.Position = narrow and UDim2.new(0, 8, 1, -172) or UDim2.new(0, 14, 1, -172)
+    buildToggle.Position = narrow and UDim2.new(0, 8, 1, -54) or UDim2.new(0, 14, 1, -54)
+    removeButton.Position = narrow and UDim2.new(0, 8, 1, -90) or UDim2.new(0, 14, 1, -90)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
     header.Size = narrow and UDim2.fromOffset(112, 38) or UDim2.fromOffset(250, 38)
     header.TextSize = narrow and 10 or 16
