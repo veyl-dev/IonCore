@@ -13,6 +13,7 @@ local buildRequest = remotes:WaitForChild("BuildRequest") :: RemoteEvent
 local buildFeedback = remotes:WaitForChild("BuildFeedback") :: RemoteEvent
 local attackRequest = remotes:WaitForChild("AttackRequest") :: RemoteEvent
 local dialogueEvent = remotes:WaitForChild("DialogueEvent") :: RemoteEvent
+local questRequest = remotes:WaitForChild("QuestRequest") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
 
 local gui = Instance.new("ScreenGui")
@@ -205,7 +206,7 @@ local dialoguePanel = Instance.new("Frame")
 dialoguePanel.Name = "DialoguePanel"
 dialoguePanel.AnchorPoint = Vector2.new(0.5, 1)
 dialoguePanel.Position = UDim2.new(0.5, 0, 1, -78)
-dialoguePanel.Size = UDim2.fromOffset(410, 112)
+dialoguePanel.Size = UDim2.fromOffset(410, 154)
 dialoguePanel.BackgroundColor3 = Color3.fromRGB(13, 26, 36)
 dialoguePanel.BackgroundTransparency = 0.04
 dialoguePanel.Visible = false
@@ -221,7 +222,7 @@ dialogueName.TextXAlignment = Enum.TextXAlignment.Left
 local dialogueText = Instance.new("TextLabel")
 dialogueText.Name = "DialogueText"
 dialogueText.Position = UDim2.fromOffset(12, 36)
-dialogueText.Size = UDim2.new(1, -24, 1, -44)
+dialogueText.Size = UDim2.new(1, -24, 0, 66)
 dialogueText.BackgroundTransparency = 1
 dialogueText.TextColor3 = Color3.fromRGB(231, 241, 242)
 dialogueText.TextWrapped = true
@@ -246,9 +247,35 @@ closeDialogue.Activated:Connect(function()
     dialoguePanel.Visible = false
 end)
 
-dialogueEvent.OnClientEvent:Connect(function(speaker: string, message: string)
+local questAction = Instance.new("TextButton")
+questAction.Name = "QuestAction"
+questAction.Size = UDim2.new(1, -24, 0, 30)
+questAction.Position = UDim2.new(0, 12, 1, -38)
+questAction.BackgroundColor3 = Color3.fromRGB(32, 105, 122)
+questAction.TextColor3 = Color3.fromRGB(240, 250, 250)
+questAction.Font = Enum.Font.GothamBold
+questAction.TextSize = 11
+questAction.Text = "ACCEPT FIRST EXPEDITION"
+questAction.Parent = dialoguePanel
+Instance.new("UICorner", questAction).CornerRadius = UDim.new(0, 7)
+questAction.Activated:Connect(function()
+    questRequest:FireServer()
+end)
+
+dialogueEvent.OnClientEvent:Connect(function(speaker: string, message: string, questStage: number?)
     dialogueName.Text = string.upper(speaker)
     dialogueText.Text = message
+    local stage = questStage or 0
+    questAction.Visible = true
+    questAction.Active = stage < 2
+    questAction.AutoButtonColor = stage < 2
+    if stage == 0 then
+        questAction.Text = "ACCEPT FIRST EXPEDITION"
+    elseif stage == 1 then
+        questAction.Text = "CHECK / TURN IN SUPPLIES"
+    else
+        questAction.Text = "EXPEDITION COMPLETE"
+    end
     dialoguePanel.Visible = true
 end)
 
@@ -359,8 +386,10 @@ local function adaptForScreen()
     buildPanel.Position = narrow and UDim2.new(0, 8, 1, -218) or UDim2.new(0, 14, 1, -218)
     buildToggle.Position = narrow and UDim2.new(0, 8, 1, -54) or UDim2.new(0, 14, 1, -54)
     removeButton.Position = narrow and UDim2.new(0, 8, 1, -90) or UDim2.new(0, 14, 1, -90)
-    dialoguePanel.Size = narrow and UDim2.new(1, -16, 0, 132) or UDim2.fromOffset(410, 112)
+    dialoguePanel.Size = narrow and UDim2.new(1, -16, 0, 164) or UDim2.fromOffset(410, 154)
     dialoguePanel.Position = UDim2.new(0.5, 0, 1, narrow and -110 or -78)
+    dialogueText.Size = UDim2.new(1, -24, 0, narrow and 76 or 66)
+    questAction.TextSize = narrow and 10 or 11
     dialogueText.TextSize = narrow and 12 or 13
     attackButton.Size = narrow and UDim2.fromOffset(88, 46) or UDim2.fromOffset(104, 52)
     attackButton.Position = narrow and UDim2.new(1, -10, 1, -14) or UDim2.new(1, -18, 1, -24)
