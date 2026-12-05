@@ -20,7 +20,6 @@ IonCore/
 │   │   ├── BuildService.server.lua
 │   │   ├── CombatService.server.lua
 │   │   ├── DayNightCycle.server.lua
-│   │   ├── DayNightCycle.server.lua
 │   │   ├── GameServer.server.lua
 │   │   ├── LanternService.server.lua
 │   │   ├── NPCService.server.lua
@@ -76,11 +75,11 @@ This repository is an actively developed playable foundation, **not yet a finish
 
 - Real-device testing on low-end Android, iOS, and desktop hardware.
 - Multiplayer and server-load testing.
-- DataStore failure/retry, session-locking, and migration tests.
+- DataStore load retries, session locking, schema migrations, and cross-server conflict tests.
 - Persistent player-built structures and a full plot/base system.
-- Expanded equipment, combat, quest, NPC dialogue, multiple biomes, and technology progression.
+- Deeper biome content and hazards, expanded equipment, additional quest chains and NPCs, and technology progression.
 - Final creature models, animations, audio, VFX, and balancing.
-- Exploit testing and comprehensive remote-event rate limits.
+- Comprehensive exploit testing and rate limits for every remote action.
 - Accessibility, onboarding, audio, VFX, final environment art, and performance profiling.
 - Automated Luau linting and repeatable Studio integration tests.
 
