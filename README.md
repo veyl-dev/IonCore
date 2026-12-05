@@ -1,1 +1,87 @@
 # IonCore
+
+**IonCore** is an original standalone 3D survival-adventure game for Android and Windows PC. It is not a Roblox experience.
+
+## Engine and targets
+
+- **Engine:** Godot 4.x
+- **Language:** GDScript
+- **Renderer:** Compatibility renderer for broad mobile GPU support
+- **Android:** APK export target
+- **Windows:** Desktop export target
+
+## Current playable foundation
+
+- First-person 3D movement and camera.
+- Keyboard/mouse controls for PC.
+- Touch joystick, touch look zone, and on-screen action buttons for mobile.
+- Shardsfall test region with basalt shelves, water, trees, and glowing Auralith growths.
+- Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
+- Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
+- Local save file for inventory and survival stats.
+- Resource nodes respawn after harvesting.
+
+This is an early prototype, not a finished production release. It has not yet been run through Godot or tested on physical Android/Windows devices.
+
+## Open and run
+
+1. Install **Godot 4.3 or newer** from https://godotengine.org/download/.
+2. Download or clone this repository and switch to branch `godot/standalone-foundation`.
+3. In Godot, choose **Import**, select this folder's `project.godot`, then open the project.
+4. Press **F6** or **F5** to run the main scene.
+
+### Controls
+
+| Action | PC | Mobile |
+|---|---|---|
+| Move | WASD | Left virtual joystick |
+| Look | Mouse | Drag in upper-right look zone |
+| Jump | Space | Jump button |
+| Harvest / interact | E | Use / Harvest |
+| Strike | F | Strike |
+| Eat Glowberry | — | Eat |
+| Craft Field Meal | — | Craft Meal |
+
+Walk up to a resource and aim at it, then use Harvest. Aim at the water pool and use Harvest to drink. Gather ingredients and craft a Field Meal.
+
+## Export Android APK
+
+1. Install Godot export templates from **Editor → Manage Export Templates**.
+2. Install Android Studio / Android SDK and configure the SDK paths in **Editor → Editor Settings → Export → Android**.
+3. Add an Android preset in **Project → Export**.
+4. Configure the package identifier (for example, `com.ioncore.game`), version, orientation, and architecture.
+5. Export a debug APK, install it on your Android device, and test touch controls.
+
+Android export requires the Android SDK and matching Godot export templates. This repository currently contains source files, not a prebuilt APK.
+
+## Export Windows
+
+1. Install the matching Godot export templates.
+2. Add a Windows Desktop preset in **Project → Export**.
+3. Export the executable.
+
+## Project structure
+
+```
+project.godot
+scenes/
+  main.tscn
+scripts/
+  game_state.gd
+  hud.gd
+  player.gd
+  resource_node.gd
+  world.gd
+```
+
+## Next milestones
+
+- Proper terrain generation, region streaming, caves, and the Hollow Meridian.
+- Original wildlife, combat encounters, NPCs, and quest progression.
+- Equipment, technology, building, and persistent player bases.
+- Audio, animation, VFX, accessibility, graphics settings, and performance profiling.
+- Automated project validation and device testing before any production claim.
+
+## License
+
+No third-party game assets are bundled in this prototype. Add a project license before distributing builds.
