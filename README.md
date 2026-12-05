@@ -24,11 +24,11 @@ IonCore/
 ## Current playable foundation
 
 - Generated Shardfall starter region with a spawn platform and luminous Ion Tide.
-- Five harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, and Glowberries.
+- Six harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, and Glowberries, and Spring Water.
 - Server-authoritative harvesting with distance checks, cooldowns, and node respawn.
 - Stack-limited player inventory.
 - Three validated crafting recipes: Flint Edge, Ion Lantern, and Field Meal.
-- Food consumption to restore hunger.
+- Food consumption to restore hunger and gathered water to restore thirst.
 - Hunger and thirst drain with health damage when either reaches zero.
 - DataStore-backed inventory and survival-state saving.
 - Responsive starter HUD for touch and desktop screens.
