@@ -24,6 +24,7 @@ IonCore/
 │   │   ├── GameServer.server.lua
 │   │   ├── LanternService.server.lua
 │   │   ├── NPCService.server.lua
+│   │   ├── ResonanceService.server.lua
 │   │   ├── WildlifeService.server.lua
 │   │   └── WorldBootstrap.server.lua
 │   └── shared/
@@ -42,6 +43,7 @@ IonCore/
 - Basic server-validated construction: Field Foundations, Field Walls, and Ion Beacons, with ownership checks and removal.
 - Basic Flint Edge melee combat against Riftmaw, with server-side range and cooldown checks.
 - Equippable Ion Lantern with a server-controlled cyan light source.
+- Signature Resonance pulse that consumes an Ion Shard and briefly highlights nearby rare deposits.
 - Basic Riftmaw wildlife with aggro, pathfinding pursuit, attacks, death, and respawning.
 - Eira Venn, the original cartographer NPC, with an in-world talk prompt, responsive dialogue, and a saved First Expedition quest with material turn-in and rewards.
 - Responsive starter HUD and touch/desktop build controls.
