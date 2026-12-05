@@ -19,6 +19,10 @@ local craftRequest = remotes:FindFirstChild("CraftRequest") or Instance.new("Rem
 craftRequest.Name = "CraftRequest"
 craftRequest.Parent = remotes
 
+local useItemRequest = remotes:FindFirstChild("UseItemRequest") or Instance.new("RemoteEvent")
+useItemRequest.Name = "UseItemRequest"
+useItemRequest.Parent = remotes
+
 local getState = remotes:FindFirstChild("GetState") or Instance.new("RemoteFunction")
 getState.Name = "GetState"
 getState.Parent = remotes
@@ -132,6 +136,30 @@ local function onCraft(player: Player, recipeName: any)
 end
 
 craftRequest.OnServerEvent:Connect(onCraft)
+
+local function onUseItem(player: Player, itemName: any)
+    if typeof(itemName) ~= "string" then return end
+    local profile = profiles[player]
+    if not profile then return end
+
+    local hungerRestore = 0
+    if itemName == "FieldMeal" then
+        hungerRestore = 35
+    elseif itemName == "Berries" then
+        hungerRestore = 8
+    else
+        return
+    end
+
+    local current = profile.Inventory[itemName] or 0
+    if current < 1 then return end
+    profile.Inventory[itemName] = current - 1
+    if profile.Inventory[itemName] <= 0 then profile.Inventory[itemName] = nil end
+    profile.Hunger = math.min(GameConfig.Stats.MaxHunger, profile.Hunger + hungerRestore)
+    publish(player)
+end
+
+useItemRequest.OnServerEvent:Connect(onUseItem)
 
 getState.OnServerInvoke = function(player: Player)
     return snapshot(player)
