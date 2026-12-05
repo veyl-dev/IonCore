@@ -16,6 +16,7 @@ IonCore/
 │   ├── server/
 │   │   ├── BuildService.server.lua
 │   │   ├── CombatService.server.lua
+│   │   ├── DayNightCycle.server.lua
 │   │   ├── GameServer.server.lua
 │   │   ├── LanternService.server.lua
 │   │   ├── NPCService.server.lua
@@ -28,7 +29,7 @@ IonCore/
 
 ## Current playable foundation
 
-- Generated Shardfall starter region with luminous Ion Tide, basalt fins, resonance spires, and Driftwood canopies.
+- Generated Shardfall starter region with luminous Ion Tide, basalt fins, resonance spires, Driftwood canopies, and a day/night lighting cycle.
 - Six harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, Glowberries, and Spring Water.
 - Server-authoritative harvesting with distance checks, cooldowns, and node respawn.
 - Stack-limited player inventory and three validated crafting recipes: Flint Edge, Ion Lantern, and Field Meal.
