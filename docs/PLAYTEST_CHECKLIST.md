@@ -42,6 +42,11 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 - [ ] Remove an owned structure and confirm another player's structure cannot be removed.
 - [ ] Confirm structures currently disappear when the server shuts down; persistence is not implemented yet.
 
+## Characters and dialogue
+
+- [ ] Find Eira Venn at the Shardfall arrival camp.
+- [ ] Use the Talk prompt and confirm the dialogue panel opens and closes on desktop and mobile.
+
 ## Wildlife
 
 - [ ] Confirm Riftmaw creatures spawn in the Shardfall region.
