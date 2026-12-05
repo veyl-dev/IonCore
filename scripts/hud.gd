@@ -32,8 +32,14 @@ func _ready() -> void:
 	_make_button(root, "EAT", Vector2(20, -78), Vector2(90, 48), func(): GameState.consume_berry())
 	_make_button(root, "CRAFT MEAL", Vector2(20, -22), Vector2(130, 48), func(): GameState.craft_field_meal())
 	joystick = TouchJoystick.new()
-	joystick.position = Vector2(30, -205)
-	joystick.size = Vector2(190, 190)
+	joystick.anchor_left = 0.0
+	joystick.anchor_right = 0.0
+	joystick.anchor_top = 1.0
+	joystick.anchor_bottom = 1.0
+	joystick.offset_left = 30
+	joystick.offset_top = -205
+	joystick.offset_right = 220
+	joystick.offset_bottom = -15
 	root.add_child(joystick)
 	joystick.moved.connect(_on_joystick)
 	var look_area := TouchLook.new()
