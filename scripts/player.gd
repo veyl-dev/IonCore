@@ -67,7 +67,7 @@ func apply_look(delta_pixels: Vector2) -> void:
 
 func interact() -> void:
 	var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_transform.basis.z * 4.5)
-	query.collide_with_areas = false
+	query.collide_with_areas = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		GameState.message_requested.emit("Nothing within reach.")
