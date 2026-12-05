@@ -1,0 +1,35 @@
+# IonCore prototype test plan
+
+This checklist is for the first standalone Godot prototype. It is intentionally manual until the project has a stable automated test suite.
+
+## Editor / desktop smoke test
+
+- [ ] Import `project.godot` in Godot 4.3+ without parse or import errors.
+- [ ] Run the main scene.
+- [ ] Confirm the player spawns above the terrain and settles on the ground.
+- [ ] Confirm WASD movement, mouse look, jump, and Escape cursor release work.
+- [ ] Confirm the HUD shows health, hunger, thirst, and inventory.
+- [ ] Harvest each resource type; verify inventory increases.
+- [ ] Confirm depleted nodes respawn.
+- [ ] Aim at the spring pool and use E; verify thirst increases.
+- [ ] Eat a Glowberry and craft a Field Meal.
+- [ ] Close and relaunch; verify inventory and survival stats persist.
+
+## Android device test
+
+- [ ] Export a debug APK using the matching Godot export templates and Android SDK.
+- [ ] Install on a physical Android device.
+- [ ] Confirm the left joystick moves the character in all directions.
+- [ ] Drag in the upper-right look zone to rotate the camera.
+- [ ] Confirm Harvest, Strike, Jump, Eat, and Craft buttons are reachable and responsive.
+- [ ] Rotate the device only if the selected project orientation permits it; check that HUD remains usable.
+- [ ] Background and resume the app; verify save behavior and no stuck touch inputs.
+- [ ] Test performance on a lower/mid-range device and reduce world density if needed.
+
+## Known prototype limitations
+
+- This is a small test region, not the planned full open world.
+- Trees and crystal growths are currently decorative meshes.
+- No multiplayer, cloud saves, controller support, enemy AI, full crafting tree, building system, or quest campaign is included yet.
+- The current save is local to the device and does not include world modifications.
+- Do not treat this build as production-ready until the checklist passes and the known limitations are addressed.
