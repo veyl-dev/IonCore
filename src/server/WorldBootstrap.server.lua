@@ -28,7 +28,7 @@ local function makePart(name: string, size: Vector3, position: Vector3, color: C
     return part
 end
 
--- A compact starter region: a dark basalt shelf surrounded by luminous water.
+-- Build the connected IonCore frontier around the Shardfall arrival shelf.
 makePart("The Shardfall Shelf", Vector3.new(420, 18, 420), Vector3.new(0, -11, 0), Color3.fromRGB(48, 61, 72), Enum.Material.Slate, world)
 makePart("Living Ground", Vector3.new(340, 3, 340), Vector3.new(0, -1, 0), Color3.fromRGB(83, 112, 91), Enum.Material.Ground, world)
 local water = makePart("Ion Tide", Vector3.new(1800, 2, 1800), Vector3.new(0, -1.5, 0), Color3.fromRGB(26, 116, 145), Enum.Material.Glass, world)
