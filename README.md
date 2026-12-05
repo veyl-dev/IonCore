@@ -44,6 +44,12 @@ This is an early prototype, not a finished production release. It has not yet be
 
 Walk up to a resource and aim at it, then use Harvest. Aim at the water pool and use Harvest to drink. Gather ingredients and craft a Field Meal.
 
+## Test directly on Android
+
+You can also install the official **Godot Android Editor** on your phone, import this repository folder, and run the project there for an early touch-control test. The Android editor can export Android builds without a separate JDK or Android SDK for the standard export path; a custom Gradle build has additional setup requirements. See the [official Godot Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Godot Android downloads](https://godotengine.org/download/android/).
+
+This still means you are running/testing the project through the Godot editor. It does not mean a finished standalone IonCore APK has already been built.
+
 ## Export Android APK
 
 1. Install Godot export templates from **Editor → Manage Export Templates**.
