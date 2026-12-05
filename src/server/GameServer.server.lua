@@ -143,10 +143,13 @@ local function onUseItem(player: Player, itemName: any)
     if not profile then return end
 
     local hungerRestore = 0
+    local thirstRestore = 0
     if itemName == "FieldMeal" then
         hungerRestore = 35
     elseif itemName == "Berries" then
         hungerRestore = 8
+    elseif itemName == "Water" then
+        thirstRestore = 35
     else
         return
     end
@@ -156,6 +159,7 @@ local function onUseItem(player: Player, itemName: any)
     profile.Inventory[itemName] = current - 1
     if profile.Inventory[itemName] <= 0 then profile.Inventory[itemName] = nil end
     profile.Hunger = math.min(GameConfig.Stats.MaxHunger, profile.Hunger + hungerRestore)
+    profile.Thirst = math.min(GameConfig.Stats.MaxThirst, profile.Thirst + thirstRestore)
     publish(player)
 end
 
