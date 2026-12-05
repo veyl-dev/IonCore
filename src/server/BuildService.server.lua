@@ -129,14 +129,16 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
     local rayParams = RaycastParams.new()
     rayParams.FilterType = Enum.RaycastFilterType.Exclude
     local world = Workspace:FindFirstChild("IonCoreWorld")
-    rayParams.FilterDescendantsInstances = {
-        character,
-        folder,
-        world and world:FindFirstChild("HarvestNodes"),
-        world and world:FindFirstChild("ShardfallLandmarks"),
-        world and world:FindFirstChild("Characters"),
-        world and world:FindFirstChild("Wildlife"),
-    }
+    local ignoredInstances: {Instance} = { character, folder }
+    if world then
+        for _, folderName in ipairs({ "HarvestNodes", "ShardfallLandmarks", "Characters", "Wildlife" }) do
+            local ignoredFolder = world:FindFirstChild(folderName)
+            if ignoredFolder then
+                table.insert(ignoredInstances, ignoredFolder)
+            end
+        end
+    end
+    rayParams.FilterDescendantsInstances = ignoredInstances
     local origin = Vector3.new(x, 180, z)
     local result = Workspace:Raycast(origin, Vector3.new(0, -260, 0), rayParams)
     if not result or result.Normal.Y < 0.85 then
