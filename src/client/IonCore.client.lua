@@ -12,6 +12,7 @@ local useItemRequest = remotes:WaitForChild("UseItemRequest") :: RemoteEvent
 local buildRequest = remotes:WaitForChild("BuildRequest") :: RemoteEvent
 local buildFeedback = remotes:WaitForChild("BuildFeedback") :: RemoteEvent
 local attackRequest = remotes:WaitForChild("AttackRequest") :: RemoteEvent
+local dialogueEvent = remotes:WaitForChild("DialogueEvent") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
 
 local gui = Instance.new("ScreenGui")
@@ -200,6 +201,57 @@ removeButton.Visible = true
 removeButton.Parent = gui
 Instance.new("UICorner", removeButton).CornerRadius = UDim.new(0, 8)
 
+local dialoguePanel = Instance.new("Frame")
+dialoguePanel.Name = "DialoguePanel"
+dialoguePanel.AnchorPoint = Vector2.new(0.5, 1)
+dialoguePanel.Position = UDim2.new(0.5, 0, 1, -78)
+dialoguePanel.Size = UDim2.fromOffset(410, 112)
+dialoguePanel.BackgroundColor3 = Color3.fromRGB(13, 26, 36)
+dialoguePanel.BackgroundTransparency = 0.04
+dialoguePanel.Visible = false
+dialoguePanel.Parent = gui
+Instance.new("UICorner", dialoguePanel).CornerRadius = UDim.new(0, 12)
+
+local dialogueName = makeLabel(dialoguePanel, "Speaker", "EIRA VENN", UDim2.new(1, -54, 0, 26), UDim2.fromOffset(12, 8))
+dialogueName.BackgroundTransparency = 1
+dialogueName.TextColor3 = Color3.fromRGB(123, 222, 238)
+dialogueName.Font = Enum.Font.GothamBold
+dialogueName.TextXAlignment = Enum.TextXAlignment.Left
+
+local dialogueText = Instance.new("TextLabel")
+dialogueText.Name = "DialogueText"
+dialogueText.Position = UDim2.fromOffset(12, 36)
+dialogueText.Size = UDim2.new(1, -24, 1, -44)
+dialogueText.BackgroundTransparency = 1
+dialogueText.TextColor3 = Color3.fromRGB(231, 241, 242)
+dialogueText.TextWrapped = true
+dialogueText.TextXAlignment = Enum.TextXAlignment.Left
+dialogueText.TextYAlignment = Enum.TextYAlignment.Top
+dialogueText.Font = Enum.Font.Gotham
+dialogueText.TextSize = 13
+dialogueText.Parent = dialoguePanel
+
+local closeDialogue = Instance.new("TextButton")
+closeDialogue.Name = "CloseDialogue"
+closeDialogue.Size = UDim2.fromOffset(30, 26)
+closeDialogue.Position = UDim2.new(1, -38, 0, 7)
+closeDialogue.BackgroundColor3 = Color3.fromRGB(52, 69, 78)
+closeDialogue.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeDialogue.Text = "X"
+closeDialogue.Font = Enum.Font.GothamBold
+closeDialogue.TextSize = 12
+closeDialogue.Parent = dialoguePanel
+Instance.new("UICorner", closeDialogue).CornerRadius = UDim.new(0, 6)
+closeDialogue.Activated:Connect(function()
+    dialoguePanel.Visible = false
+end)
+
+dialogueEvent.OnClientEvent:Connect(function(speaker: string, message: string)
+    dialogueName.Text = string.upper(speaker)
+    dialogueText.Text = message
+    dialoguePanel.Visible = true
+end)
+
 local attackButton = Instance.new("TextButton")
 attackButton.Name = "AttackButton"
 attackButton.Size = UDim2.fromOffset(104, 52)
@@ -307,6 +359,9 @@ local function adaptForScreen()
     buildPanel.Position = narrow and UDim2.new(0, 8, 1, -218) or UDim2.new(0, 14, 1, -218)
     buildToggle.Position = narrow and UDim2.new(0, 8, 1, -54) or UDim2.new(0, 14, 1, -54)
     removeButton.Position = narrow and UDim2.new(0, 8, 1, -90) or UDim2.new(0, 14, 1, -90)
+    dialoguePanel.Size = narrow and UDim2.new(1, -16, 0, 132) or UDim2.fromOffset(410, 112)
+    dialoguePanel.Position = UDim2.new(0.5, 0, 1, narrow and -110 or -78)
+    dialogueText.TextSize = narrow and 12 or 13
     attackButton.Size = narrow and UDim2.fromOffset(88, 46) or UDim2.fromOffset(104, 52)
     attackButton.Position = narrow and UDim2.new(1, -10, 1, -14) or UDim2.new(1, -18, 1, -24)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
