@@ -8,6 +8,7 @@ lanternRequest.Name = "LanternRequest"
 lanternRequest.Parent = remotes
 
 local enabled: {[Player]: boolean} = {}
+local lastToggle: {[Player]: number} = {}
 
 local function setLantern(player: Player, state: boolean)
     enabled[player] = state
@@ -43,6 +44,10 @@ Players.PlayerAdded:Connect(function(player)
 end)
 
 lanternRequest.OnServerEvent:Connect(function(player: Player)
+    local now = os.clock()
+    if lastToggle[player] and now - lastToggle[player] < 0.4 then return end
+    lastToggle[player] = now
+
     local profiles = (_G :: any).IonCoreProfiles
     local profile = profiles and profiles[player]
     if not profile or (profile.Inventory.IonTorch or 0) < 1 then return end
@@ -51,6 +56,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
     enabled[player] = nil
+    lastToggle[player] = nil
 end)
 
 for _, player in ipairs(Players:GetPlayers()) do
