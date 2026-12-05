@@ -184,6 +184,7 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
             Inventory = playerProfile.Inventory,
             Hunger = playerProfile.Hunger,
             Thirst = playerProfile.Thirst,
+            QuestStage = playerProfile.QuestStage,
         })
     end
     send(player, true, definition.DisplayName .. " placed.")
