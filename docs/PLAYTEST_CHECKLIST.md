@@ -15,13 +15,14 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 - [ ] Observe the lighting at different times in the cycle and confirm the atmosphere transitions from day to night smoothly.
 
 - [ ] Confirm the player spawns at Wayfarer Arrival.
-- [ ] Confirm the Shardfall shelf, Ion Tide, basalt fins, resonance spires, and resource nodes appear.
+- [ ] Confirm Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy are connected by causeways.
+- [ ] Confirm Ion Tide, basalt fins, resonance spires, Murkglass pools, Cinder vents, and Auralith growths appear.
 - [ ] Confirm the HUD displays hunger, thirst, inventory, and crafting controls.
 - [ ] Confirm no infinite-yield warnings or missing RemoteEvent/ModuleScript errors appear.
 
 ## Gathering and survival
 
-- [ ] Gather each resource type: Driftwood, Basalt Shard, Ion Shard, Vine Fiber, Glowberries, and Spring Water.
+- [ ] Gather each resource type: Driftwood, Basalt Shard, Ion Shard, Vine Fiber, Glowberries, Spring Water, Mireglass, Cinder Ore, and Auralith Bloom.
 - [ ] Confirm inventory quantities update and resource nodes respawn after their cooldown.
 - [ ] Confirm inventory stack limits are respected.
 - [ ] Consume a Field Meal and confirm hunger increases.
@@ -57,7 +58,7 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 
 ## Wildlife
 
-- [ ] Confirm Riftmaw creatures spawn in the Shardfall region.
+- [ ] Confirm Riftmaw creatures spawn across Shardfall and the three frontier biomes.
 - [ ] Confirm they pursue nearby players, damage at close range, and stop pursuing outside aggro range.
 - [ ] Craft a Flint Edge, approach a Riftmaw, and use STRIKE (mobile) or F (desktop) to defeat it.
 - [ ] Confirm attacks outside melee range do not damage creatures and rapid requests are rate-limited.
@@ -76,10 +77,10 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 ## Current known limitations
 
 - Building is server-validated but structures are session-only and are not saved.
-- The current world is a starter region, not a full procedural multi-biome world.
+- The current map has three connected frontier biomes built from part-based landmasses; it is not yet a fully procedural terrain system and the Hollow Meridian is not implemented.
 - Riftmaw uses a basic generated rig and simple pursuit/attack behavior; final models, animation, sound, and balancing are pending.
-- The game does not yet include a complete quest chain, NPC dialogue, equipment durability, advanced combat, or technology progression.
-- DataStore session locking, retry queues, schema migrations, and cross-server conflict handling are not implemented.
+- The game currently has one introductory quest and one NPC; additional quest chains, NPCs, equipment durability, advanced combat, and technology progression remain.
+- DataStore session locking, load retries, schema migrations, and cross-server conflict handling are not implemented. Save operations have a limited retry loop.
 - No Roblox Studio runtime test or real-device test has been completed by this repository automation.
 
 A checklist item should only be marked complete after it has been observed in Studio or a private published test server.
