@@ -4,6 +4,7 @@ var stats_label: Label
 var inventory_label: Label
 var message_label: Label
 var joystick: Control
+var mobile_buttons: Array[Button] = []
 
 func _ready() -> void:
 	var root := Control.new()
@@ -30,7 +31,7 @@ func _ready() -> void:
 	_make_button(root, "STRIKE", Vector2(-170, -78), Vector2(150, 54), func(): if is_instance_valid(player): player.attack())
 	_make_button(root, "JUMP", Vector2(-335, -80), Vector2(110, 54), func(): if is_instance_valid(player) and player.is_on_floor(): player.velocity.y = 5.2)
 	_make_button(root, "EAT", Vector2(20, -78), Vector2(90, 48), func(): GameState.consume_berry())
-	_make_button(root, "CRAFT MEAL", Vector2(20, -22), Vector2(130, 48), func(): GameState.craft_field_meal())
+	_make_button(root, "CRAFT MEAL", Vector2(20, -135), Vector2(130, 48), func(): GameState.craft_field_meal())
 	joystick = TouchJoystick.new()
 	joystick.anchor_left = 0.0
 	joystick.anchor_right = 0.0
@@ -57,6 +58,9 @@ func _ready() -> void:
 	_refresh()
 	if not OS.has_feature("mobile"):
 		joystick.visible = false
+		look_area.visible = false
+		for action_button in mobile_buttons:
+			action_button.visible = false
 		message_label.text = "WASD move  •  Mouse look  •  E harvest  •  F strike  •  Space jump"
 
 func _make_button(parent: Control, text_value: String, offset: Vector2, dimensions: Vector2, callback: Callable) -> void:
@@ -78,6 +82,7 @@ func _make_button(parent: Control, text_value: String, offset: Vector2, dimensio
 	button.add_theme_stylebox_override("pressed", _button_style(Color(0.1, 0.55, 0.62, 0.95)))
 	button.pressed.connect(callback)
 	parent.add_child(button)
+	mobile_buttons.append(button)
 
 func _button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
