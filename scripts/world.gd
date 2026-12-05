@@ -2,12 +2,14 @@ extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
 const ResourceScript = preload("res://scripts/resource_node.gd")
+const RiftmawScript = preload("res://scripts/riftmaw.gd")
 
 func _ready() -> void:
 	_build_environment()
 	_build_landscape()
 	_spawn_resources()
 	_spawn_player()
+	_spawn_wildlife()
 
 func _build_environment() -> void:
 	var environment := WorldEnvironment.new()
@@ -161,3 +163,11 @@ func _material(color: Color) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = 0.88
 	return mat
+
+func _spawn_wildlife() -> void:
+	for spawn_position in [Vector3(14, 0.2, -4), Vector3(-21, 0.2, -17)]:
+		var creature := CharacterBody3D.new()
+		creature.name = "Riftmaw"
+		creature.set_script(RiftmawScript)
+		creature.position = spawn_position
+		add_child(creature)
