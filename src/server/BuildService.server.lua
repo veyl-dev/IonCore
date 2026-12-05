@@ -18,7 +18,6 @@ local MAX_BUILD_DISTANCE = 48
 local MAX_STRUCTURES_PER_PLAYER = 80
 local GRID = 4
 local lastRequest: {[Player]: number} = {}
-local structuresByPlayer: {[Player]: number} = {}
 
 local function getProfileFolder(): Folder?
     local world = Workspace:FindFirstChild("IonCoreWorld")
@@ -94,7 +93,6 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
             return
         end
         target:Destroy()
-        structuresByPlayer[player] = math.max(0, (structuresByPlayer[player] or 1) - 1)
         send(player, true, "Structure removed.")
         return
     end
@@ -111,7 +109,12 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
         return
     end
 
-    local currentCount = structuresByPlayer[player] or 0
+    local currentCount = 0
+    for _, object in ipairs(folder:GetChildren()) do
+        if object:IsA("BasePart") and object:GetAttribute("OwnerUserId") == player.UserId then
+            currentCount += 1
+        end
+    end
     if currentCount >= MAX_STRUCTURES_PER_PLAYER then
         send(player, false, "You have reached your structure limit.")
         return
@@ -165,7 +168,6 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
     structure:SetAttribute("BuildType", buildType)
     structure.Parent = folder
 
-    structuresByPlayer[player] = currentCount + 1
     local stateUpdate = remotes:FindFirstChild("StateUpdate")
     if stateUpdate and stateUpdate:IsA("RemoteEvent") then
         stateUpdate:FireClient(player, {
@@ -179,7 +181,6 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
     lastRequest[player] = nil
-    structuresByPlayer[player] = nil
 end)
 
 print("[IonCore] Building service initialized. Structures are session-only in this milestone.")
