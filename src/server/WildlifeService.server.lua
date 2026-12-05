@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local PathfindingService = game:GetService("PathfindingService")
 
-local SPAWN_COUNT = 5
+local SPAWN_COUNT = 11
 local RESPAWN_SECONDS = 40
 local AGGRO_RANGE = 65
 local ATTACK_RANGE = 5
@@ -26,6 +26,12 @@ local spawnPoints = {
     Vector3.new(94, 3, -55),
     Vector3.new(-88, 3, -72),
     Vector3.new(125, 3, 20),
+    Vector3.new(500, 3, 55),
+    Vector3.new(545, 3, -65),
+    Vector3.new(-500, 3, 55),
+    Vector3.new(-545, 3, -65),
+    Vector3.new(55, 3, 500),
+    Vector3.new(-65, 3, 545),
 }
 
 local function nearestTarget(position: Vector3): (Player?, number)
