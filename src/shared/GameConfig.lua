@@ -25,6 +25,9 @@ GameConfig.Items = {
     IonTorch = { DisplayName = "Ion Lantern", StackLimit = 10 },
     FieldMeal = { DisplayName = "Field Meal", StackLimit = 10 },
     Water = { DisplayName = "Spring Water", StackLimit = 10 },
+    Mireglass = { DisplayName = "Mireglass", StackLimit = 99 },
+    CinderOre = { DisplayName = "Cinder Ore", StackLimit = 99 },
+    AuralithBloom = { DisplayName = "Auralith Bloom", StackLimit = 99 },
 }
 
 GameConfig.Recipes = {
@@ -79,6 +82,9 @@ GameConfig.Resources = {
     { Item = "Fiber", Name = "Vine Cluster", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(90, 155, 105), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball },
     { Item = "Berries", Name = "Glowberry Bush", AmountMin = 1, AmountMax = 3, Color = Color3.fromRGB(185, 91, 255), Material = Enum.Material.Neon, Shape = Enum.PartType.Ball },
     { Item = "Water", Name = "Condensation Bloom", AmountMin = 1, AmountMax = 2, Color = Color3.fromRGB(82, 190, 226), Material = Enum.Material.Glass, Shape = Enum.PartType.Ball },
+    { Item = "Mireglass", Name = "Mireglass Cluster", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(83, 185, 153), Material = Enum.Material.Glass, Shape = Enum.PartType.Ball },
+    { Item = "CinderOre", Name = "Cinder Ore Seam", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(239, 104, 63), Material = Enum.Material.Neon, Shape = Enum.PartType.Block },
+    { Item = "AuralithBloom", Name = "Auralith Bloom", AmountMin = 1, AmountMax = 3, Color = Color3.fromRGB(128, 226, 214), Material = Enum.Material.Neon, Shape = Enum.PartType.Ball },
 }
 
 return GameConfig
