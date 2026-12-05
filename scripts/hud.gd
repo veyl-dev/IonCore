@@ -36,6 +36,15 @@ func _ready() -> void:
 	joystick.size = Vector2(190, 190)
 	root.add_child(joystick)
 	joystick.moved.connect(_on_joystick)
+	var look_area := TouchLook.new()
+	look_area.anchor_left = 1.0
+	look_area.anchor_right = 1.0
+	look_area.offset_left = -320
+	look_area.offset_right = -20
+	look_area.offset_top = 90
+	look_area.offset_bottom = 390
+	look_area.dragged.connect(_on_look_drag)
+	root.add_child(look_area)
 	GameState.stats_changed.connect(_refresh)
 	GameState.inventory_changed.connect(_refresh)
 	GameState.message_requested.connect(_show_message)
@@ -97,6 +106,10 @@ func _on_joystick(value: Vector2) -> void:
 	if is_instance_valid(player):
 		player.touch_move = value
 
+func _on_look_drag(delta_pixels: Vector2) -> void:
+	if is_instance_valid(player):
+		player.apply_look(delta_pixels)
+
 class TouchJoystick:
 	extends Control
 	signal moved(value: Vector2)
@@ -122,3 +135,16 @@ class TouchJoystick:
 		vector = ((point - size / 2.0) / 65.0).limit_length(1.0)
 		moved.emit(Vector2(vector.x, vector.y))
 		queue_redraw()
+
+class TouchLook:
+	extends Control
+	signal dragged(delta_pixels: Vector2)
+	var finger := -1
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			if event.pressed and finger == -1:
+				finger = event.index
+			elif not event.pressed and event.index == finger:
+				finger = -1
+		elif event is InputEventScreenDrag and event.index == finger:
+			dragged.emit(event.relative)
