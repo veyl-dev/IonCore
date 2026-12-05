@@ -71,7 +71,7 @@ local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
 inventoryPanel.AnchorPoint = Vector2.new(1, 0)
 inventoryPanel.Position = UDim2.new(1, -14, 0, 14)
-inventoryPanel.Size = UDim2.fromOffset(230, 300)
+inventoryPanel.Size = UDim2.fromOffset(230, 330)
 inventoryPanel.BackgroundColor3 = Color3.fromRGB(15, 27, 37)
 inventoryPanel.BackgroundTransparency = 0.08
 inventoryPanel.Parent = gui
@@ -84,7 +84,7 @@ inventoryTitle.Font = Enum.Font.GothamBold
 local inventoryText = Instance.new("TextLabel")
 inventoryText.Name = "InventoryContents"
 inventoryText.Position = UDim2.fromOffset(12, 44)
-inventoryText.Size = UDim2.new(1, -24, 0, 90)
+inventoryText.Size = UDim2.new(1, -24, 0, 120)
 inventoryText.BackgroundTransparency = 1
 inventoryText.TextColor3 = Color3.fromRGB(190, 218, 226)
 inventoryText.TextXAlignment = Enum.TextXAlignment.Left
@@ -99,7 +99,7 @@ for index, recipeName in ipairs(recipes) do
     local button = Instance.new("TextButton")
     button.Name = recipeName
     button.Size = UDim2.new(1, -20, 0, 27)
-    button.Position = UDim2.fromOffset(10, 140 + (index - 1) * 30)
+    button.Position = UDim2.fromOffset(10, 170 + (index - 1) * 30)
     button.BackgroundColor3 = Color3.fromRGB(32, 91, 111)
     button.TextColor3 = Color3.fromRGB(240, 250, 250)
     button.Font = Enum.Font.GothamMedium
@@ -181,9 +181,9 @@ local function makeBuildButton(label: string, buildType: string, y: number)
     end)
 end
 
-makeBuildButton("FOUNDATION  •  8 WOOD / 4 STONE", "Foundation", 36)
-makeBuildButton("WALL  •  10 WOOD / 2 FIBER", "Wall", 68)
-makeBuildButton("ION BEACON  •  4 WOOD / 3 ION", "Beacon", 100)
+makeBuildButton("FOUNDATION  •  8W / 4S", "Foundation", 36)
+makeBuildButton("WALL  •  10W / 2F", "Wall", 68)
+makeBuildButton("ION BEACON  •  4W / 3I", "Beacon", 100)
 
 local buildToggle = Instance.new("TextButton")
 buildToggle.Name = "BuildToggle"
@@ -474,7 +474,7 @@ local function adaptForScreen()
     local camera = workspace.CurrentCamera
     if not camera then return end
     local narrow = camera.ViewportSize.X < 700
-    inventoryPanel.Size = narrow and UDim2.fromOffset(150, 300) or UDim2.fromOffset(230, 300)
+    inventoryPanel.Size = narrow and UDim2.fromOffset(150, 330) or UDim2.fromOffset(230, 330)
     inventoryPanel.Position = narrow and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -14, 0, 14)
     stats.Size = narrow and UDim2.fromOffset(106, 82) or UDim2.fromOffset(210, 82)
     stats.Position = narrow and UDim2.new(0, 8, 0, 54) or UDim2.new(0, 14, 0, 60)
