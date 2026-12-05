@@ -128,7 +128,15 @@ buildRequest.OnServerEvent:Connect(function(player: Player, action: any, buildTy
     local z = snap(requestedPosition.Z)
     local rayParams = RaycastParams.new()
     rayParams.FilterType = Enum.RaycastFilterType.Exclude
-    rayParams.FilterDescendantsInstances = { character, folder }
+    local world = Workspace:FindFirstChild("IonCoreWorld")
+    rayParams.FilterDescendantsInstances = {
+        character,
+        folder,
+        world and world:FindFirstChild("HarvestNodes"),
+        world and world:FindFirstChild("ShardfallLandmarks"),
+        world and world:FindFirstChild("Characters"),
+        world and world:FindFirstChild("Wildlife"),
+    }
     local origin = Vector3.new(x, 180, z)
     local result = Workspace:Raycast(origin, Vector3.new(0, -260, 0), rayParams)
     if not result or result.Normal.Y < 0.85 then
