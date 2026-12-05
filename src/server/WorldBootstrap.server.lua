@@ -49,6 +49,36 @@ makePart("Fen Causeway", Vector3.new(210, 2, 34), Vector3.new(260, -0.5, 0), Col
 makePart("Cinder Causeway", Vector3.new(210, 2, 34), Vector3.new(-260, -0.5, 0), Color3.fromRGB(91, 72, 65), Enum.Material.Basalt, biomes)
 makePart("Canopy Causeway", Vector3.new(34, 2, 210), Vector3.new(0, -0.5, 260), Color3.fromRGB(74, 117, 101), Enum.Material.LeafyGrass, biomes)
 
+local function addRegionMarker(title: string, position: Vector3, accent: Color3)
+    local post = makePart(title .. " Marker", Vector3.new(1.2, 7, 1.2), position, Color3.fromRGB(42, 54, 61), Enum.Material.Metal, biomes)
+    post.CanCollide = false
+    post.CanQuery = false
+
+    local board = Instance.new("BillboardGui")
+    board.Name = "RegionName"
+    board.Size = UDim2.fromOffset(220, 42)
+    board.StudsOffset = Vector3.new(0, 4.5, 0)
+    board.AlwaysOnTop = true
+    board.Parent = post
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundColor3 = Color3.fromRGB(12, 25, 34)
+    label.BackgroundTransparency = 0.18
+    label.Text = string.upper(title)
+    label.TextColor3 = accent
+    label.TextStrokeTransparency = 0.7
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 14
+    label.Parent = board
+    Instance.new("UICorner", label).CornerRadius = UDim.new(0, 8)
+end
+
+addRegionMarker("Murkglass Fen", Vector3.new(500, 4, 138), Color3.fromRGB(120, 229, 194))
+addRegionMarker("Cinderfold", Vector3.new(-500, 4, 138), Color3.fromRGB(255, 147, 104))
+addRegionMarker("Auralith Canopy", Vector3.new(138, 4, 500), Color3.fromRGB(149, 245, 222))
+addRegionMarker("Shardfall", Vector3.new(0, 4, -145), Color3.fromRGB(121, 226, 247))
+
 for index = 1, 9 do
     local x = 410 + index * 18
     local z = (index % 2 == 0) and 70 or -70
