@@ -109,6 +109,12 @@ questRequest.OnServerEvent:Connect(function(player: Player)
     if lastQuestRequest[player] and now - lastQuestRequest[player] < 0.75 then return end
     lastQuestRequest[player] = now
 
+    local character = player.Character
+    local playerRoot = character and character:FindFirstChild("HumanoidRootPart")
+    if not playerRoot or not playerRoot:IsA("BasePart") or (playerRoot.Position - coat.Position).Magnitude > 14 then
+        return
+    end
+
     local profiles = (_G :: any).IonCoreProfiles
     local profile = profiles and profiles[player]
     if not profile then return end
