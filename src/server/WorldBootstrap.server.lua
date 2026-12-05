@@ -34,6 +34,7 @@ makePart("Living Ground", Vector3.new(340, 3, 340), Vector3.new(0, -1, 0), Color
 local water = makePart("Ion Tide", Vector3.new(1800, 2, 1800), Vector3.new(0, -1.5, 0), Color3.fromRGB(26, 116, 145), Enum.Material.Glass, world)
 water.Transparency = 0.35
 water.CanCollide = false
+water.CanQuery = false
 
 -- Three distant regions branch away from Shardfall through narrow causeways.
 local biomes = Instance.new("Folder")
@@ -54,6 +55,7 @@ for index = 1, 9 do
     local pool = makePart("Murkglass Pool", Vector3.new(18, 0.5, 32), Vector3.new(x, 0.25, z), Color3.fromRGB(37, 119, 112), Enum.Material.Glass, biomes)
     pool.Transparency = 0.3
     pool.CanCollide = false
+    pool.CanQuery = false
 end
 
 for index = 1, 12 do
@@ -63,6 +65,7 @@ for index = 1, 12 do
     vent.Shape = Enum.PartType.Cylinder
     vent.CFrame = vent.CFrame * CFrame.Angles(0, 0, math.rad(90))
     vent.CanCollide = false
+    vent.CanQuery = false
 end
 
 for index = 1, 18 do
@@ -73,6 +76,7 @@ for index = 1, 18 do
     local crown = makePart("Auralith Crown", Vector3.new(13, 13, 13), Vector3.new(x, 26, z), Color3.fromRGB(91, 177, 154), Enum.Material.Neon, biomes)
     crown.Shape = Enum.PartType.Ball
     crown.CanCollide = false
+    crown.CanQuery = false
 end
 
 Lighting.ClockTime = 14
@@ -124,6 +128,7 @@ for index = 1, 12 do
     crystal.Shape = Enum.PartType.Wedge
     crystal.CFrame = crystal.CFrame * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), rng:NextNumber(-0.08, 0.08))
     crystal.CanCollide = false
+    crystal.CanQuery = false
 end
 
 local function spawnResource(definition: any, x: number, z: number)
@@ -142,6 +147,7 @@ local function spawnResource(definition: any, x: number, z: number)
         local canopy = makePart("Driftwood Canopy", Vector3.new(8, 8, 8), Vector3.new(x, 9, z), Color3.fromRGB(72, 133, 106), Enum.Material.Grass, world)
         canopy.Shape = Enum.PartType.Ball
         canopy.CanCollide = false
+        canopy.CanQuery = false
     elseif definition.Item == "IonShard" then
         node.Size = Vector3.new(3, 5, 3)
         node.Position = Vector3.new(x, 2, z)
@@ -180,4 +186,4 @@ for index = 1, 18 do
     spawnResource(GameConfig.Resources[9], math.cos(angle) * radius, 500 + math.sin(angle) * radius)
 end
 
-print("[IonCore] Shardfall starter region generated.")
+print("[IonCore] Shardfall and frontier regions generated.")
