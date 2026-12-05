@@ -85,7 +85,7 @@ func attack() -> void:
 	var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_transform.basis.z * 3.0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		var target: Object = hit.get("collider")
+		var target = hit.get("collider")
 		if target != null and target.is_in_group("hostile") and target.has_method("take_damage"):
 			target.take_damage(25.0)
 		else:
