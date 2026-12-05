@@ -1,12 +1,12 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("IonCoreRemotes")
 local stateUpdate = remotes:WaitForChild("StateUpdate") :: RemoteEvent
 local craftRequest = remotes:WaitForChild("CraftRequest") :: RemoteEvent
+local useItemRequest = remotes:WaitForChild("UseItemRequest") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
 
 local gui = Instance.new("ScreenGui")
@@ -52,7 +52,7 @@ local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
 inventoryPanel.AnchorPoint = Vector2.new(1, 0)
 inventoryPanel.Position = UDim2.new(1, -14, 0, 14)
-inventoryPanel.Size = UDim2.fromOffset(230, 230)
+inventoryPanel.Size = UDim2.fromOffset(230, 270)
 inventoryPanel.BackgroundColor3 = Color3.fromRGB(15, 27, 37)
 inventoryPanel.BackgroundTransparency = 0.08
 inventoryPanel.Parent = gui
@@ -93,6 +93,21 @@ for index, recipeName in ipairs(recipes) do
     end)
 end
 
+local eatButton = Instance.new("TextButton")
+eatButton.Name = "EatFieldMeal"
+eatButton.Size = UDim2.new(1, -20, 0, 27)
+eatButton.Position = UDim2.fromOffset(10, 232)
+eatButton.BackgroundColor3 = Color3.fromRGB(111, 91, 47)
+eatButton.TextColor3 = Color3.fromRGB(255, 247, 222)
+eatButton.Font = Enum.Font.GothamBold
+eatButton.TextSize = 12
+eatButton.Text = "USE  FIELD MEAL"
+eatButton.Parent = inventoryPanel
+Instance.new("UICorner", eatButton).CornerRadius = UDim.new(0, 7)
+eatButton.Activated:Connect(function()
+    useItemRequest:FireServer("FieldMeal")
+end)
+
 local function render(data: any)
     if typeof(data) ~= "table" then return end
     hungerLabel.Text = "HUNGER   " .. tostring(math.floor(data.Hunger or 0))
@@ -118,7 +133,7 @@ local function adaptForScreen()
     local camera = workspace.CurrentCamera
     if not camera then return end
     local narrow = camera.ViewportSize.X < 700
-    inventoryPanel.Size = narrow and UDim2.fromOffset(190, 230) or UDim2.fromOffset(230, 230)
+    inventoryPanel.Size = narrow and UDim2.fromOffset(190, 270) or UDim2.fromOffset(230, 270)
     inventoryPanel.Position = narrow and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -14, 0, 14)
     stats.Position = narrow and UDim2.new(0, 8, 0, 54) or UDim2.new(0, 14, 0, 60)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
