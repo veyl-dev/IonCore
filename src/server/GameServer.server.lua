@@ -35,6 +35,7 @@ type Profile = {
 }
 
 local profiles: {[Player]: Profile} = {}
+(_G :: any).IonCoreProfiles = profiles
 local lastHarvest: {[Instance]: number} = {}
 local rng = Random.new()
 
