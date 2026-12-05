@@ -48,6 +48,30 @@ GameConfig.Recipes = {
     },
 }
 
+GameConfig.Buildables = {
+    Foundation = {
+        DisplayName = "Field Foundation",
+        Size = Vector3.new(12, 1, 12),
+        Color = Color3.fromRGB(111, 125, 119),
+        Material = Enum.Material.Slate,
+        Cost = { Wood = 8, Stone = 4 },
+    },
+    Wall = {
+        DisplayName = "Field Wall",
+        Size = Vector3.new(12, 10, 1),
+        Color = Color3.fromRGB(117, 91, 68),
+        Material = Enum.Material.WoodPlanks,
+        Cost = { Wood = 10, Fiber = 2 },
+    },
+    Beacon = {
+        DisplayName = "Ion Beacon",
+        Size = Vector3.new(3, 8, 3),
+        Color = Color3.fromRGB(65, 220, 255),
+        Material = Enum.Material.Neon,
+        Cost = { Wood = 4, IonShard = 3 },
+    },
+}
+
 GameConfig.Resources = {
     { Item = "Wood", Name = "Driftwood Tree", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(113, 91, 70), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder },
     { Item = "Stone", Name = "Basalt Deposit", AmountMin = 2, AmountMax = 4, Color = Color3.fromRGB(94, 105, 119), Material = Enum.Material.Slate, Shape = Enum.PartType.Block },
