@@ -29,8 +29,8 @@ IonCore/
 
 ## Current playable foundation
 
-- Generated Shardfall starter region with luminous Ion Tide, basalt fins, resonance spires, Driftwood canopies, and a day/night lighting cycle.
-- Six harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, Glowberries, and Spring Water.
+- Connected open-world starter map with Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy, joined by causeways and featuring region-specific resources.
+- Nine harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, Glowberries, Spring Water, Mireglass, Cinder Ore, and Auralith Bloom.
 - Server-authoritative harvesting with distance checks, cooldowns, and node respawn.
 - Stack-limited player inventory and three validated crafting recipes: Flint Edge, Ion Lantern, and Field Meal.
 - Food and water consumption, hunger/thirst drain, and health damage when either survival stat reaches zero.
