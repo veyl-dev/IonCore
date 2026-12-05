@@ -11,6 +11,7 @@ var pitch := 0.0
 var hud
 
 func _ready() -> void:
+	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not OS.has_feature("mobile") else Input.MOUSE_MODE_VISIBLE
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
