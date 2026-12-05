@@ -19,7 +19,7 @@
 - Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
 - Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
 - Local save file for inventory and survival stats.
-- Resource nodes respawn after harvesting.
+- Resource nodes respawn after harvesting.\n- Riftmaw creatures pursue the player, attack at close range, and can be defeated for an Ion Shard.
 
 This is an early prototype, not a finished production release. It has not yet been run through Godot or tested on physical Android/Windows devices.
 
