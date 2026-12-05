@@ -28,6 +28,15 @@ func add_item(item: String, amount: int = 1) -> void:
 	inventory[item] = int(inventory.get(item, 0)) + amount
 	inventory_changed.emit()
 
+func take_damage(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+	if health <= 0.0:
+		health = 65.0
+		hunger = maxf(25.0, hunger - 15.0)
+		thirst = maxf(25.0, thirst - 15.0)
+		message_requested.emit("You collapsed and woke at the Shardsfall beacon.")
+	stats_changed.emit()
+
 func consume_berry() -> bool:
 	if int(inventory.get("Glowberry", 0)) <= 0:
 		message_requested.emit("No Glowberries left.")
