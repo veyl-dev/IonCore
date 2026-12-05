@@ -38,6 +38,8 @@ type Profile = {
 local profiles: {[Player]: Profile} = {}
 (_G :: any).IonCoreProfiles = profiles
 local lastHarvest: {[Instance]: number} = {}
+local lastCraft: {[Player]: number} = {}
+local lastUse: {[Player]: number} = {}
 local rng = Random.new()
 
 local function newProfile(): Profile
@@ -128,6 +130,9 @@ local function canAfford(profile: Profile, ingredients: {[string]: number}): boo
 end
 
 local function onCraft(player: Player, recipeName: any)
+    local now = os.clock()
+    if lastCraft[player] and now - lastCraft[player] < 0.2 then return end
+    lastCraft[player] = now
     if typeof(recipeName) ~= "string" or #recipeName > 32 then return end
     local profile = profiles[player]
     local recipe = GameConfig.Recipes[recipeName]
@@ -147,7 +152,10 @@ end
 craftRequest.OnServerEvent:Connect(onCraft)
 
 local function onUseItem(player: Player, itemName: any)
-    if typeof(itemName) ~= "string" then return end
+    local now = os.clock()
+    if lastUse[player] and now - lastUse[player] < 0.25 then return end
+    lastUse[player] = now
+    if typeof(itemName) ~= "string" or #itemName > 32 then return end
     local profile = profiles[player]
     if not profile then return end
 
@@ -244,6 +252,8 @@ end)
 Players.PlayerRemoving:Connect(function(player)
     saveProfile(player)
     profiles[player] = nil
+    lastCraft[player] = nil
+    lastUse[player] = nil
 end)
 
 task.spawn(function()
