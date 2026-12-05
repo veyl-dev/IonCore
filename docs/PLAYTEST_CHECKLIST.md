@@ -33,6 +33,12 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 - [ ] Attempt to craft without enough ingredients and confirm no items are granted.
 - [ ] Attempt to exceed an output stack limit and confirm the request is rejected.
 
+## Equipment and combat
+
+- [ ] Complete Eira's First Expedition and receive the Ion Lantern.
+- [ ] Toggle the Ion Lantern on and off; confirm it follows the character after respawn.
+- [ ] Confirm players without an Ion Lantern cannot enable the light.
+
 ## Construction
 
 - [ ] Gather enough materials for a Field Foundation, Field Wall, and Ion Beacon.
