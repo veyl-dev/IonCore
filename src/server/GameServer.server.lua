@@ -70,7 +70,7 @@ local function copyProfile(source: any): Profile
     if typeof(source.Thirst) == "number" then profile.Thirst = math.clamp(source.Thirst, 0, 100) end
     if typeof(source.Discovered) == "table" then profile.Discovered = source.Discovered end
     if typeof(source.QuestStage) == "number" then
-        profile.QuestStage = math.clamp(math.floor(source.QuestStage), 0, 2)
+        profile.QuestStage = math.clamp(math.floor(source.QuestStage), 0, 4)
     end
     return profile
 end
