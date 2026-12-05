@@ -32,6 +32,7 @@ type Profile = {
     Hunger: number,
     Thirst: number,
     Discovered: {[string]: boolean},
+    QuestStage: number,
 }
 
 local profiles: {[Player]: Profile} = {}
@@ -45,6 +46,7 @@ local function newProfile(): Profile
         Hunger = GameConfig.Stats.MaxHunger,
         Thirst = GameConfig.Stats.MaxThirst,
         Discovered = {},
+        QuestStage = 0,
     }
 end
 
@@ -64,6 +66,9 @@ local function copyProfile(source: any): Profile
     if typeof(source.Hunger) == "number" then profile.Hunger = math.clamp(source.Hunger, 0, 100) end
     if typeof(source.Thirst) == "number" then profile.Thirst = math.clamp(source.Thirst, 0, 100) end
     if typeof(source.Discovered) == "table" then profile.Discovered = source.Discovered end
+    if typeof(source.QuestStage) == "number" then
+        profile.QuestStage = math.clamp(math.floor(source.QuestStage), 0, 2)
+    end
     return profile
 end
 
@@ -75,6 +80,7 @@ local function snapshot(player: Player)
         Hunger = profile.Hunger,
         Thirst = profile.Thirst,
         Recipes = GameConfig.Recipes,
+        QuestStage = profile.QuestStage,
     }
 end
 
@@ -92,6 +98,7 @@ local function saveProfile(player: Player)
         Hunger = profile.Hunger,
         Thirst = profile.Thirst,
         Discovered = profile.Discovered,
+        QuestStage = profile.QuestStage,
     }
     local ok, err = pcall(function()
         store:UpdateAsync(key, function()
