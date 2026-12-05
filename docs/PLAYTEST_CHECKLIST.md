@@ -12,6 +12,8 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 
 ## First join
 
+- [ ] Observe the lighting at different times in the cycle and confirm the atmosphere transitions from day to night smoothly.
+
 - [ ] Confirm the player spawns at Wayfarer Arrival.
 - [ ] Confirm the Shardfall shelf, Ion Tide, basalt fins, resonance spires, and resource nodes appear.
 - [ ] Confirm the HUD displays hunger, thirst, inventory, and crafting controls.
