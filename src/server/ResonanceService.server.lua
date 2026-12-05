@@ -17,9 +17,12 @@ local PULSE_COOLDOWN = 18
 local PULSE_COST = 1
 local REVEAL_LIMIT = 24
 local lastPulse: {[Player]: number} = {}
+local lastRequest: {[Player]: number} = {}
 
 resonanceRequest.OnServerEvent:Connect(function(player: Player)
     local now = os.clock()
+    if lastRequest[player] and now - lastRequest[player] < 0.5 then return end
+    lastRequest[player] = now
     if lastPulse[player] and now - lastPulse[player] < PULSE_COOLDOWN then
         resonanceResult:FireClient(player, false, "The Resonator is still recharging.", {})
         return
@@ -76,6 +79,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
     lastPulse[player] = nil
+    lastRequest[player] = nil
 end)
 
 print("[IonCore] Resonance discovery system initialized.")
