@@ -33,7 +33,7 @@ IonCore/
 
 ## Current playable foundation
 
-- Connected open-world starter map with Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy, joined by causeways and featuring region-specific resources.
+- Connected open-world starter map with Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy, joined by causeways, marked with in-world region signs, and featuring region-specific resources.
 - Nine harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, Glowberries, Spring Water, Mireglass, Cinder Ore, and Auralith Bloom.
 - Server-authoritative harvesting with distance checks, cooldowns, and node respawn.
 - Stack-limited player inventory and three validated crafting recipes: Flint Edge, Ion Lantern, and Field Meal.
