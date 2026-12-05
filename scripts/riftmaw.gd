@@ -1,0 +1,83 @@
+extends CharacterBody3D
+
+@export var move_speed := 2.7
+@export var max_health := 70.0
+var health := 70.0
+var attack_timer := 0.0
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var target: Node3D
+
+func _ready() -> void:
+	add_to_group("hostile")
+	health = max_health
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.62
+	capsule.height = 1.7
+	var collision := CollisionShape3D.new()
+	collision.shape = capsule
+	collision.position.y = 0.85
+	add_child(collision)
+	var body := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.62
+	mesh.height = 1.7
+	body.mesh = mesh
+	var hide_mat := StandardMaterial3D.new()
+	hide_mat.albedo_color = Color(0.11, 0.16, 0.2)
+	hide_mat.roughness = 0.55
+	body.material_override = hide_mat
+	body.position.y = 0.85
+	add_child(body)
+	var eye := MeshInstance3D.new()
+	var eye_mesh := SphereMesh.new()
+	eye_mesh.radius = 0.12
+	eye_mesh.height = 0.24
+	eye.mesh = eye_mesh
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.albedo_color = Color(0.08, 0.85, 1.0)
+	eye_mat.emission_enabled = true
+	eye_mat.emission = Color(0.03, 0.55, 0.9)
+	eye.material_override = eye_mat
+	eye.position = Vector3(0, 1.08, -0.54)
+	add_child(eye)
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0, 1.0, -0.65)
+	glow.light_color = Color(0.05, 0.65, 0.9)
+	glow.light_energy = 0.45
+	glow.omni_range = 3.0
+	add_child(glow)
+
+func _physics_process(delta: float) -> void:
+	attack_timer = maxf(0.0, attack_timer - delta)
+	if not is_instance_valid(target):
+		var players := get_tree().get_nodes_in_group("player")
+		if not players.is_empty():
+			target = players[0] as Node3D
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	if is_instance_valid(target):
+		var offset := target.global_position - global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance > 1.5:
+			var direction := offset.normalized()
+			velocity.x = direction.x * move_speed
+			velocity.z = direction.z * move_speed
+			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
+			if attack_timer <= 0.0:
+				GameState.take_damage(8.0)
+				attack_timer = 1.6
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta)
+	move_and_slide()
+
+func take_damage(amount: float) -> void:
+	health -= amount
+	if health <= 0.0:
+		GameState.add_item("Ion Shard", 1)
+		GameState.message_requested.emit("Riftmaw defeated. +1 Ion Shard")
+		queue_free()
