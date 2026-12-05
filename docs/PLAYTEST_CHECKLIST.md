@@ -36,6 +36,12 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 - [ ] Attempt to craft without enough ingredients and confirm no items are granted.
 - [ ] Attempt to exceed an output stack limit and confirm the request is rejected.
 
+## Resonance discovery
+
+- [ ] Carry an Ion Shard and activate Resonance with the HUD button or R key.
+- [ ] Confirm nearby rare deposits are highlighted briefly and the Ion Shard is consumed.
+- [ ] Confirm a pulse without an Ion Shard is rejected and cooldown prevents rapid repeated pulses.
+
 ## Equipment and combat
 
 - [ ] Complete Eira's First Expedition and receive the Ion Lantern.
