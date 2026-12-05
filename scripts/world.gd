@@ -137,7 +137,7 @@ func _spawn_resources() -> void:
 	]
 	for definition in definitions:
 		for i in range(definition[1]):
-			var node := StaticBody3D.new()
+			var node = StaticBody3D.new()
 			node.set_script(ResourceScript)
 			node.resource_name = definition[0]
 			node.yield_amount = definition[2]
