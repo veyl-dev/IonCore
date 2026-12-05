@@ -57,6 +57,7 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, co
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
+	mesh_instance.position.y = -1.15
 	mesh_instance.mesh = mesh
 	mesh_instance.material_override = _material(color)
 	body.add_child(mesh_instance)
@@ -70,7 +71,7 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, co
 
 func _add_water(pos: Vector3, dimensions: Vector3) -> void:
 	var area := Area3D.new()
-	area.position = pos
+	area.position = pos + Vector3(0, 1.2, 0)
 	area.add_to_group("water")
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
@@ -83,7 +84,7 @@ func _add_water(pos: Vector3, dimensions: Vector3) -> void:
 	area.add_child(mesh_instance)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = dimensions
+	box.size = Vector3(dimensions.x, 2.5, dimensions.z)
 	shape.shape = box
 	area.add_child(shape)
 	add_child(area)
