@@ -5,6 +5,7 @@ local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 
 local player = Players.LocalPlayer
+local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local playerGui = player:WaitForChild("PlayerGui")
 local remotes = ReplicatedStorage:WaitForChild("IonCoreRemotes")
 local stateUpdate = remotes:WaitForChild("StateUpdate") :: RemoteEvent
@@ -382,7 +383,9 @@ local function render(data: any)
     local lines = {}
     local inventory = data.Inventory or {}
     for item, amount in pairs(inventory) do
-        table.insert(lines, item .. "  x" .. tostring(amount))
+        local definition = GameConfig.Items[item]
+        local displayName = definition and definition.DisplayName or item
+        table.insert(lines, displayName .. "  x" .. tostring(amount))
     end
     table.sort(lines)
     inventoryText.Text = #lines > 0 and table.concat(lines, "\n") or "Your pack is empty."
