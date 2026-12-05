@@ -273,14 +273,18 @@ dialogueEvent.OnClientEvent:Connect(function(speaker: string, message: string, q
     dialogueText.Text = message
     local stage = questStage or 0
     questAction.Visible = true
-    questAction.Active = stage < 2
-    questAction.AutoButtonColor = stage < 2
+    questAction.Active = stage < 4
+    questAction.AutoButtonColor = stage < 4
     if stage == 0 then
         questAction.Text = "ACCEPT FIRST EXPEDITION"
     elseif stage == 1 then
         questAction.Text = "CHECK / TURN IN SUPPLIES"
+    elseif stage == 2 then
+        questAction.Text = "START FRONTIER SURVEY"
+    elseif stage == 3 then
+        questAction.Text = "TURN IN FRONTIER SAMPLES"
     else
-        questAction.Text = "EXPEDITION COMPLETE"
+        questAction.Text = "EXPEDITIONS COMPLETE"
     end
     dialoguePanel.Visible = true
 end)
