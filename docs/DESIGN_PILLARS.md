@@ -25,7 +25,7 @@ Resonance should create choices: spend a charge to reveal a route, save it to po
 4. **Auralith Canopy** — towering luminous growths and suspended root networks.
 5. **The Hollow Meridian** — a deep subterranean ruin network where the First Surge began.
 
-Each region should introduce a survival pressure, a traversal problem, a new resource family, and a story discovery.
+The current starter map connects Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy with causeways. Mireglass, Cinder Ore, and Auralith Bloom are region-specific resources. Each region is a first-pass flat landmass; terrain sculpting, region hazards, and story discoveries remain future work.
 
 ## Original characters
 
