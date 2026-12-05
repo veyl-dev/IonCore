@@ -34,7 +34,7 @@ The current starter map connects Shardfall, Murkglass Fen, Cinderfold, and Aural
 - **Sable-9 — The Survey Companion:** a damaged hovering survey drone with incomplete memory banks; its recovered logs reveal the planet's history.
 - **The Warden of Glass — The Silent Sentinel:** a mysterious ancient guardian encountered near major lattice sites. Its purpose is unclear; it reacts to Resonance rather than speech.
 
-Eira Venn is present in the starter region as a simple generated NPC with a talk prompt, introductory dialogue, and the saved First Expedition gather-and-return quest. The other characters remain design targets and are not yet implemented.
+Eira Venn is present in the starter region as a simple generated NPC with a talk prompt, introductory dialogue, and a saved two-part expedition questline: the First Expedition in Shardfall and a Frontier Survey requiring samples from Murkglass Fen, Cinderfold, and Auralith Canopy. The other characters remain design targets and are not yet implemented.
 
 ## Original wildlife
 
