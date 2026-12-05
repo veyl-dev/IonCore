@@ -316,10 +316,19 @@ task.spawn(function()
 end)
 
 game:BindToClose(function()
+    local pendingSaves = 0
     for player in pairs(profiles) do
-        saveProfile(player)
+        pendingSaves += 1
+        task.spawn(function()
+            saveProfile(player)
+            pendingSaves -= 1
+        end)
     end
-    task.wait(2)
+
+    local deadline = os.clock() + 25
+    while pendingSaves > 0 and os.clock() < deadline do
+        task.wait(0.1)
+    end
 end)
 
 task.spawn(connectHarvestNodes)
