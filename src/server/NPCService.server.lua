@@ -120,32 +120,58 @@ questRequest.OnServerEvent:Connect(function(player: Player)
     end
 
     if profile.QuestStage == 2 then
-        showEiraDialogue(player, "You have earned your place among the Wayfarers. The next trail lies beyond the Shardfall.")
+        profile.QuestStage = 3
+        showEiraDialogue(player, "The first trail is only the beginning. Travel beyond Shardfall and bring back 2 Mireglass, 2 Cinder Ore, and 2 Auralith Blooms. Each region holds a different frequency.")
         return
     end
 
-    local required = { Wood = 5, Stone = 3, IonShard = 2 }
+    if profile.QuestStage == 4 then
+        showEiraDialogue(player, "The frontier has answered you, Wayfarer. Keep the Resonator close. There are still signals beyond the mapped horizon.")
+        return
+    end
+
+    local required: {[string]: number}
+    local rewards: {[string]: number}
+    local nextStage: number
+    local completionMessage: string
+
+    if profile.QuestStage == 1 then
+        required = { Wood = 5, Stone = 3, IonShard = 2 }
+        rewards = { IonTorch = 1, FieldMeal = 2 }
+        nextStage = 2
+        completionMessage = "You did it. Take this Ion Lantern and two Field Meals. The Resonance is already shifting beneath the shelf. Stay alert, Wayfarer."
+    elseif profile.QuestStage == 3 then
+        required = { Mireglass = 2, CinderOre = 2, AuralithBloom = 2 }
+        rewards = { IonShard = 5, FieldMeal = 2 }
+        nextStage = 4
+        completionMessage = "Three regions, three frequencies. These samples confirm the frontier is connected. Take five Ion Shards and two Field Meals. Your next path lies beyond my maps."
+    else
+        return
+    end
+
     for item, amount in pairs(required) do
         if (profile.Inventory[item] or 0) < amount then
             local have = profile.Inventory[item] or 0
-            showEiraDialogue(player, "Your pack is not ready yet. You have " .. tostring(have) .. " of " .. tostring(amount) .. " " .. item .. ". Gather the rest and return.")
+            showEiraDialogue(player, "Your pack is not ready yet. You have " .. tostring(have) .. " of " .. tostring(amount) .. " " .. GameConfig.Items[item].DisplayName .. ". Gather the rest and return.")
             return
         end
     end
 
-    if (profile.Inventory.IonTorch or 0) >= GameConfig.Items.IonTorch.StackLimit
-        or (profile.Inventory.FieldMeal or 0) + 2 > GameConfig.Items.FieldMeal.StackLimit then
-        showEiraDialogue(player, "Make room in your pack before I hand over your expedition supplies.")
-        return
+    for item, amount in pairs(rewards) do
+        if (profile.Inventory[item] or 0) + amount > GameConfig.Items[item].StackLimit then
+            showEiraDialogue(player, "Make room in your pack before I hand over your expedition supplies.")
+            return
+        end
     end
 
     for item, amount in pairs(required) do
         profile.Inventory[item] -= amount
         if profile.Inventory[item] <= 0 then profile.Inventory[item] = nil end
     end
-    profile.Inventory.IonTorch = (profile.Inventory.IonTorch or 0) + 1
-    profile.Inventory.FieldMeal = (profile.Inventory.FieldMeal or 0) + 2
-    profile.QuestStage = 2
+    for item, amount in pairs(rewards) do
+        profile.Inventory[item] = (profile.Inventory[item] or 0) + amount
+    end
+    profile.QuestStage = nextStage
 
     local stateUpdate = remotes:FindFirstChild("StateUpdate")
     if stateUpdate and stateUpdate:IsA("RemoteEvent") then
@@ -156,7 +182,7 @@ questRequest.OnServerEvent:Connect(function(player: Player)
             QuestStage = profile.QuestStage,
         })
     end
-    showEiraDialogue(player, "You did it. Take this Ion Lantern and two Field Meals. The Resonance is already shifting beneath the shelf. Stay alert, Wayfarer.")
+    showEiraDialogue(player, completionMessage)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
