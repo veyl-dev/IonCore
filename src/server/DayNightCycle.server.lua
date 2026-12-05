@@ -41,7 +41,6 @@ while true do
     Lighting.ClockTime = (Lighting.ClockTime + HOURS_PER_SECOND) % 24
 
     local hour = Lighting.ClockTime
-    local nightDistance = math.min(math.abs(hour - 0), math.abs(hour - 24))
     local nightFactor = 1 - smoothstep(math.clamp((hour - 5) / 2, 0, 1))
     if hour >= 17 and hour <= 20 then
         nightFactor = smoothstep((hour - 17) / 3)
