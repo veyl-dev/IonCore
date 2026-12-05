@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 
 local player = Players.LocalPlayer
@@ -15,6 +16,8 @@ local buildRequest = remotes:WaitForChild("BuildRequest") :: RemoteEvent
 local buildFeedback = remotes:WaitForChild("BuildFeedback") :: RemoteEvent
 local attackRequest = remotes:WaitForChild("AttackRequest") :: RemoteEvent
 local lanternRequest = remotes:WaitForChild("LanternRequest") :: RemoteEvent
+local resonanceRequest = remotes:WaitForChild("ResonanceRequest") :: RemoteEvent
+local resonanceResult = remotes:WaitForChild("ResonanceResult") :: RemoteEvent
 local dialogueEvent = remotes:WaitForChild("DialogueEvent") :: RemoteEvent
 local questRequest = remotes:WaitForChild("QuestRequest") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
@@ -314,6 +317,50 @@ lanternButton.Activated:Connect(function()
     lanternRequest:FireServer()
 end)
 
+local resonanceButton = Instance.new("TextButton")
+resonanceButton.Name = "ResonanceButton"
+resonanceButton.Size = UDim2.fromOffset(104, 34)
+resonanceButton.AnchorPoint = Vector2.new(1, 1)
+resonanceButton.Position = UDim2.new(1, -18, 1, -132)
+resonanceButton.BackgroundColor3 = Color3.fromRGB(66, 83, 139)
+resonanceButton.TextColor3 = Color3.fromRGB(242, 244, 255)
+resonanceButton.Font = Enum.Font.GothamBold
+resonanceButton.TextSize = 11
+resonanceButton.Text = "RESONATE  [R]"
+resonanceButton.Parent = gui
+Instance.new("UICorner", resonanceButton).CornerRadius = UDim.new(0, 10)
+resonanceButton.Activated:Connect(function()
+    resonanceRequest:FireServer()
+end)
+
+resonanceResult.OnClientEvent:Connect(function(ok: boolean, message: string, nodes: {Instance})
+    buildStatus.Text = message
+    buildStatus.Visible = true
+    buildStatus.TextColor3 = ok and Color3.fromRGB(140, 236, 255) or Color3.fromRGB(255, 174, 155)
+    if ok then
+        for _, node in ipairs(nodes) do
+            if node and node:IsA("BasePart") and node.Parent then
+                local highlight = Instance.new("Highlight")
+                highlight.Name = "ResonanceReveal"
+                highlight.Adornee = node
+                highlight.FillColor = Color3.fromRGB(76, 224, 255)
+                highlight.OutlineColor = Color3.fromRGB(202, 249, 255)
+                highlight.FillTransparency = 0.72
+                highlight.OutlineTransparency = 0.05
+                highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                highlight.Parent = workspace
+                Debris:AddItem(highlight, 5)
+            end
+        end
+    end
+    task.delay(3, function()
+        if buildStatus.Parent then
+            buildStatus.Visible = false
+            buildStatus.TextColor3 = Color3.fromRGB(224, 244, 247)
+        end
+    end)
+end)
+
 local removeMode = false
 removeButton.Activated:Connect(function()
     removeMode = not removeMode
@@ -369,6 +416,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
         if not buildPanel.Visible then selectedBuild = nil end
     elseif input.KeyCode == Enum.KeyCode.F and not UserInputService.TouchEnabled then
         attackRequest:FireServer()
+    elseif input.KeyCode == Enum.KeyCode.R and not UserInputService.TouchEnabled then
+        resonanceRequest:FireServer()
     elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
         tryBuildAt(UserInputService:GetMouseLocation())
     elseif input.UserInputType == Enum.UserInputType.Touch then
@@ -418,6 +467,8 @@ local function adaptForScreen()
     attackButton.Position = narrow and UDim2.new(1, -10, 1, -14) or UDim2.new(1, -18, 1, -24)
     lanternButton.Size = narrow and UDim2.fromOffset(88, 34) or UDim2.fromOffset(104, 38)
     lanternButton.Position = narrow and UDim2.new(1, -10, 1, -66) or UDim2.new(1, -18, 1, -84)
+    resonanceButton.Size = narrow and UDim2.fromOffset(88, 30) or UDim2.fromOffset(104, 34)
+    resonanceButton.Position = narrow and UDim2.new(1, -10, 1, -106) or UDim2.new(1, -18, 1, -132)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
     header.Size = narrow and UDim2.fromOffset(112, 38) or UDim2.fromOffset(250, 38)
     header.TextSize = narrow and 10 or 16
