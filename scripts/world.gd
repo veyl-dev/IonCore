@@ -57,7 +57,6 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, co
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
-	mesh_instance.position.y = -1.15
 	mesh_instance.mesh = mesh
 	mesh_instance.material_override = _material(color)
 	body.add_child(mesh_instance)
@@ -76,6 +75,7 @@ func _add_water(pos: Vector3, dimensions: Vector3) -> void:
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
+	mesh_instance.position.y = -1.15
 	mesh_instance.mesh = mesh
 	var mat := _material(Color(0.05, 0.42, 0.55, 0.62))
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
