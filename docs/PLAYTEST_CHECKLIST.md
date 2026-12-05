@@ -46,7 +46,9 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 
 - [ ] Confirm Riftmaw creatures spawn in the Shardfall region.
 - [ ] Confirm they pursue nearby players, damage at close range, and stop pursuing outside aggro range.
-- [ ] Defeat a Riftmaw and confirm it respawns.
+- [ ] Craft a Flint Edge, approach a Riftmaw, and use STRIKE (mobile) or F (desktop) to defeat it.
+- [ ] Confirm attacks outside melee range do not damage creatures and rapid requests are rate-limited.
+- [ ] Confirm a defeated Riftmaw respawns.
 - [ ] Test pathfinding around the landmark geometry and resource nodes.
 
 ## Multiplayer and devices
