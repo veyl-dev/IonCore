@@ -14,7 +14,9 @@ IonCore/
 │   ├── client/
 │   │   └── IonCore.client.lua
 │   ├── server/
+│   │   ├── BuildService.server.lua
 │   │   ├── GameServer.server.lua
+│   │   ├── WildlifeService.server.lua
 │   │   └── WorldBootstrap.server.lua
 │   └── shared/
 │       └── GameConfig.lua
@@ -23,15 +25,15 @@ IonCore/
 
 ## Current playable foundation
 
-- Generated Shardfall starter region with a spawn platform and luminous Ion Tide.
-- Six harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, and Glowberries, and Spring Water.
+- Generated Shardfall starter region with luminous Ion Tide, basalt fins, resonance spires, and Driftwood canopies.
+- Six harvestable resource types: Driftwood, Basalt Shards, Ion Shards, Vine Fiber, Glowberries, and Spring Water.
 - Server-authoritative harvesting with distance checks, cooldowns, and node respawn.
-- Stack-limited player inventory.
-- Three validated crafting recipes: Flint Edge, Ion Lantern, and Field Meal.
-- Food consumption to restore hunger and gathered water to restore thirst.
-- Hunger and thirst drain with health damage when either reaches zero.
+- Stack-limited player inventory and three validated crafting recipes: Flint Edge, Ion Lantern, and Field Meal.
+- Food and water consumption, hunger/thirst drain, and health damage when either survival stat reaches zero.
 - DataStore-backed inventory and survival-state saving.
-- Responsive starter HUD for touch and desktop screens.
+- Basic server-validated construction: Field Foundations, Field Walls, and Ion Beacons, with ownership checks and removal.
+- Basic Riftmaw wildlife with aggro, pathfinding pursuit, attacks, death, and respawning.
+- Responsive starter HUD and touch/desktop build controls.
 - Rojo project mapping for syncing the source into Roblox Studio.
 
 ## Requirements
@@ -62,12 +64,14 @@ This repository is an actively developed playable foundation, **not yet a finish
 - Real-device testing on low-end Android, iOS, and desktop hardware.
 - Multiplayer and server-load testing.
 - DataStore failure/retry, session-locking, and migration tests.
-- Full building/placement, equipment, combat, creature AI, quests, biomes, and progression systems.
-- Exploit testing and remote-event rate limits.
+- Persistent player-built structures and a full plot/base system.
+- Full equipment, combat, quest, NPC dialogue, multiple biomes, and technology progression.
+- Final creature models, animations, audio, VFX, and balancing.
+- Exploit testing and comprehensive remote-event rate limits.
 - Accessibility, onboarding, audio, VFX, final environment art, and performance profiling.
 - Automated Luau linting and repeatable Studio integration tests.
 
-Do not treat a successful Rojo sync as proof that the game is bug-free. Test all gameplay in Roblox Studio and a private published test experience before release.
+Basic building and wildlife systems are now present, but structures are session-only and the game is not content-complete. Follow [the playtest checklist](docs/PLAYTEST_CHECKLIST.md). Do not treat a successful Rojo sync as proof that the game is bug-free. Test all gameplay in Roblox Studio and a private published test experience before release.
 
 ## Design pillars
 
