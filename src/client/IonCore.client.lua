@@ -12,6 +12,7 @@ local useItemRequest = remotes:WaitForChild("UseItemRequest") :: RemoteEvent
 local buildRequest = remotes:WaitForChild("BuildRequest") :: RemoteEvent
 local buildFeedback = remotes:WaitForChild("BuildFeedback") :: RemoteEvent
 local attackRequest = remotes:WaitForChild("AttackRequest") :: RemoteEvent
+local lanternRequest = remotes:WaitForChild("LanternRequest") :: RemoteEvent
 local dialogueEvent = remotes:WaitForChild("DialogueEvent") :: RemoteEvent
 local questRequest = remotes:WaitForChild("QuestRequest") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
@@ -295,6 +296,22 @@ attackButton.Activated:Connect(function()
     attackRequest:FireServer()
 end)
 
+local lanternButton = Instance.new("TextButton")
+lanternButton.Name = "LanternButton"
+lanternButton.Size = UDim2.fromOffset(104, 38)
+lanternButton.AnchorPoint = Vector2.new(1, 1)
+lanternButton.Position = UDim2.new(1, -18, 1, -84)
+lanternButton.BackgroundColor3 = Color3.fromRGB(36, 108, 124)
+lanternButton.TextColor3 = Color3.fromRGB(235, 251, 255)
+lanternButton.Font = Enum.Font.GothamBold
+lanternButton.TextSize = 11
+lanternButton.Text = "ION LANTERN"
+lanternButton.Parent = gui
+Instance.new("UICorner", lanternButton).CornerRadius = UDim.new(0, 10)
+lanternButton.Activated:Connect(function()
+    lanternRequest:FireServer()
+end)
+
 local removeMode = false
 removeButton.Activated:Connect(function()
     removeMode = not removeMode
@@ -393,6 +410,8 @@ local function adaptForScreen()
     dialogueText.TextSize = narrow and 12 or 13
     attackButton.Size = narrow and UDim2.fromOffset(88, 46) or UDim2.fromOffset(104, 52)
     attackButton.Position = narrow and UDim2.new(1, -10, 1, -14) or UDim2.new(1, -18, 1, -24)
+    lanternButton.Size = narrow and UDim2.fromOffset(88, 34) or UDim2.fromOffset(104, 38)
+    lanternButton.Position = narrow and UDim2.new(1, -10, 1, -66) or UDim2.new(1, -18, 1, -84)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
     header.Size = narrow and UDim2.fromOffset(112, 38) or UDim2.fromOffset(250, 38)
     header.TextSize = narrow and 10 or 16
