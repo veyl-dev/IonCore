@@ -11,6 +11,7 @@ local craftRequest = remotes:WaitForChild("CraftRequest") :: RemoteEvent
 local useItemRequest = remotes:WaitForChild("UseItemRequest") :: RemoteEvent
 local buildRequest = remotes:WaitForChild("BuildRequest") :: RemoteEvent
 local buildFeedback = remotes:WaitForChild("BuildFeedback") :: RemoteEvent
+local attackRequest = remotes:WaitForChild("AttackRequest") :: RemoteEvent
 local getState = remotes:WaitForChild("GetState") :: RemoteFunction
 
 local gui = Instance.new("ScreenGui")
@@ -199,6 +200,22 @@ removeButton.Visible = true
 removeButton.Parent = gui
 Instance.new("UICorner", removeButton).CornerRadius = UDim.new(0, 8)
 
+local attackButton = Instance.new("TextButton")
+attackButton.Name = "AttackButton"
+attackButton.Size = UDim2.fromOffset(104, 52)
+attackButton.AnchorPoint = Vector2.new(1, 1)
+attackButton.Position = UDim2.new(1, -18, 1, -24)
+attackButton.BackgroundColor3 = Color3.fromRGB(136, 66, 59)
+attackButton.TextColor3 = Color3.fromRGB(255, 244, 239)
+attackButton.Font = Enum.Font.GothamBold
+attackButton.TextSize = 14
+attackButton.Text = "STRIKE  [F]"
+attackButton.Parent = gui
+Instance.new("UICorner", attackButton).CornerRadius = UDim.new(0, 12)
+attackButton.Activated:Connect(function()
+    attackRequest:FireServer()
+end)
+
 local removeMode = false
 removeButton.Activated:Connect(function()
     removeMode = not removeMode
@@ -250,6 +267,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
     if input.KeyCode == Enum.KeyCode.B and not UserInputService.TouchEnabled then
         buildPanel.Visible = not buildPanel.Visible
         if not buildPanel.Visible then selectedBuild = nil end
+    elseif input.KeyCode == Enum.KeyCode.F and not UserInputService.TouchEnabled then
+        attackRequest:FireServer()
     elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
         tryBuildAt(UserInputService:GetMouseLocation())
     elseif input.UserInputType == Enum.UserInputType.Touch then
@@ -288,6 +307,8 @@ local function adaptForScreen()
     buildPanel.Position = narrow and UDim2.new(0, 8, 1, -218) or UDim2.new(0, 14, 1, -218)
     buildToggle.Position = narrow and UDim2.new(0, 8, 1, -54) or UDim2.new(0, 14, 1, -54)
     removeButton.Position = narrow and UDim2.new(0, 8, 1, -90) or UDim2.new(0, 14, 1, -90)
+    attackButton.Size = narrow and UDim2.fromOffset(88, 46) or UDim2.fromOffset(104, 52)
+    attackButton.Position = narrow and UDim2.new(1, -10, 1, -14) or UDim2.new(1, -18, 1, -24)
     header.Position = narrow and UDim2.new(0, 8, 0, 8) or UDim2.new(0, 14, 0, 14)
     header.Size = narrow and UDim2.fromOffset(112, 38) or UDim2.fromOffset(250, 38)
     header.TextSize = narrow and 10 or 16
