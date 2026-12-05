@@ -15,7 +15,7 @@ Run this checklist in a **private Roblox test experience** before merging or pub
 - [ ] Observe the lighting at different times in the cycle and confirm the atmosphere transitions from day to night smoothly.
 
 - [ ] Confirm the player spawns at Wayfarer Arrival.
-- [ ] Confirm Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy are connected by causeways.
+- [ ] Confirm Shardfall, Murkglass Fen, Cinderfold, and Auralith Canopy are connected by causeways and marked by readable in-world signs.
 - [ ] Confirm Ion Tide, basalt fins, resonance spires, Murkglass pools, Cinder vents, and Auralith growths appear.
 - [ ] Confirm the HUD displays hunger, thirst, inventory, and crafting controls.
 - [ ] Confirm no infinite-yield warnings or missing RemoteEvent/ModuleScript errors appear.
