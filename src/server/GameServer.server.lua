@@ -252,6 +252,9 @@ Players.PlayerAdded:Connect(function(player)
     local ok, saved = pcall(function()
         return store:GetAsync("player_" .. player.UserId)
     end)
+    if player.Parent ~= Players then
+        return
+    end
     if ok and saved then
         profile = copyProfile(saved)
     elseif not ok then
