@@ -34,7 +34,7 @@ func take_damage(amount: float) -> void:
 		health = 65.0
 		hunger = maxf(25.0, hunger - 15.0)
 		thirst = maxf(25.0, thirst - 15.0)
-		message_requested.emit("You collapsed and woke at the Shardsfall beacon.")
+		message_requested.emit("You collapsed, then slowly recovered your strength.")
 	stats_changed.emit()
 
 func consume_berry() -> bool:
