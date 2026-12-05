@@ -1,4 +1,5 @@
 --!strict
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -11,6 +12,8 @@ dialogueEvent.Parent = remotes
 local questRequest = remotes:FindFirstChild("QuestRequest") or Instance.new("RemoteEvent")
 questRequest.Name = "QuestRequest"
 questRequest.Parent = remotes
+
+local lastQuestRequest: {[Player]: number} = {}
 
 local world = Workspace:WaitForChild("IonCoreWorld", 30)
 if not world then
@@ -102,6 +105,10 @@ prompt.Triggered:Connect(function(player)
 end)
 
 questRequest.OnServerEvent:Connect(function(player: Player)
+    local now = os.clock()
+    if lastQuestRequest[player] and now - lastQuestRequest[player] < 0.75 then return end
+    lastQuestRequest[player] = now
+
     local profiles = (_G :: any).IonCoreProfiles
     local profile = profiles and profiles[player]
     if not profile then return end
@@ -150,6 +157,10 @@ questRequest.OnServerEvent:Connect(function(player: Player)
         })
     end
     showEiraDialogue(player, "You did it. Take this Ion Lantern and two Field Meals. The Resonance is already shifting beneath the shelf. Stay alert, Wayfarer.")
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    lastQuestRequest[player] = nil
 end)
 
 print("[IonCore] Eira Venn introduced at the Shardfall arrival camp.")
