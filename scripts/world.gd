@@ -39,6 +39,10 @@ func _build_landscape() -> void:
 	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.16, 0.24, 0.22), true)
 	_add_box("Basalt Ridge", Vector3(-18, 2.5, -24), Vector3(18, 6, 7), Color(0.18, 0.23, 0.27), true)
 	_add_box("Murkglass Shelf", Vector3(25, 1.0, 17), Vector3(20, 3, 12), Color(0.12, 0.25, 0.26), true)
+	_add_box("North Boundary", Vector3(0, 5, -50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
+	_add_box("South Boundary", Vector3(0, 5, 50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
+	_add_box("East Boundary", Vector3(50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
+	_add_box("West Boundary", Vector3(-50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
 	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
 	for i in range(18):
 		var x := randf_range(-43, 43)
