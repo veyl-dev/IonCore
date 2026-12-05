@@ -8,7 +8,7 @@ The fantasy is not simply to gather and build. It is to **read, tune, and reshap
 
 ## Signature mechanic: Resonance
 
-Wayfarers carry a damaged device called the **Resonator**. It can be tuned to nearby Ion frequencies to:
+Wayfarers carry a damaged device called the **Resonator**. The starter implementation is a server-validated pulse: it consumes one Ion Shard and briefly highlights nearby rare deposits. The broader system is intended to grow into a frequency-tuning tool. It can be tuned to nearby Ion frequencies to:
 
 - Reveal hidden deposits and traces left by ancient machines.
 - Stabilize short-lived energy bridges and traversal paths.
