@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -336,12 +337,14 @@ end)
 
 local function tryBuildAt(screenPosition: Vector2)
     if not buildPanel.Visible or (not selectedBuild and not removeMode) then return end
-    local guiObjects = playerGui:GetGuiObjectsAtPosition(screenPosition.X, screenPosition.Y)
+    local inset = GuiService:GetGuiInset()
+    local viewportPosition = screenPosition - inset
+    local guiObjects = playerGui:GetGuiObjectsAtPosition(viewportPosition.X, viewportPosition.Y)
     if #guiObjects > 0 then return end
 
     local camera = workspace.CurrentCamera
     if not camera then return end
-    local ray = camera:ScreenPointToRay(screenPosition.X, screenPosition.Y)
+    local ray = camera:ViewportPointToRay(viewportPosition.X, viewportPosition.Y)
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     if player.Character then params.FilterDescendantsInstances = { player.Character } end
