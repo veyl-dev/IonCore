@@ -55,8 +55,9 @@ local function copyProfile(source: any): Profile
     end
     if typeof(source.Inventory) == "table" then
         for item, amount in pairs(source.Inventory) do
-            if GameConfig.Items[item] and typeof(amount) == "number" then
-                profile.Inventory[item] = math.clamp(math.floor(amount), 0, 999)
+            local definition = GameConfig.Items[item]
+            if definition and typeof(amount) == "number" and amount == amount then
+                profile.Inventory[item] = math.clamp(math.floor(amount), 0, definition.StackLimit)
             end
         end
     end
