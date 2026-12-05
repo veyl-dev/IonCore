@@ -73,6 +73,7 @@ for index = 1, 18 do
     local x = math.cos(angle) * 105
     local z = 500 + math.sin(angle) * 105
     local trunk = makePart("Auralith Growth", Vector3.new(5, 24, 5), Vector3.new(x, 12, z), Color3.fromRGB(59, 93, 84), Enum.Material.Wood, biomes)
+    trunk.CanQuery = false
     local crown = makePart("Auralith Crown", Vector3.new(13, 13, 13), Vector3.new(x, 26, z), Color3.fromRGB(91, 177, 154), Enum.Material.Neon, biomes)
     crown.Shape = Enum.PartType.Ball
     crown.CanCollide = false
