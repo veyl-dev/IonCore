@@ -1,0 +1,162 @@
+extends Node3D
+
+const PlayerScript = preload("res://scripts/player.gd")
+const ResourceScript = preload("res://scripts/resource_node.gd")
+
+func _ready() -> void:
+	_build_environment()
+	_build_landscape()
+	_spawn_resources()
+	_spawn_player()
+
+func _build_environment() -> void:
+	var environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.025, 0.09, 0.16)
+	sky_material.sky_horizon_color = Color(0.23, 0.43, 0.48)
+	sky_material.ground_bottom_color = Color(0.025, 0.045, 0.05)
+	sky_material.ground_horizon_color = Color(0.15, 0.24, 0.23)
+	sky.sky_material = sky_material
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.42, 0.62, 0.7)
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.environment = env
+	add_child(environment)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -32, 0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	add_child(sun)
+
+func _build_landscape() -> void:
+	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.16, 0.24, 0.22), true)
+	_add_box("Basalt Ridge", Vector3(-18, 2.5, -24), Vector3(18, 6, 7), Color(0.18, 0.23, 0.27), true)
+	_add_box("Murkglass Shelf", Vector3(25, 1.0, 17), Vector3(20, 3, 12), Color(0.12, 0.25, 0.26), true)
+	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
+	for i in range(18):
+		var x := randf_range(-43, 43)
+		var z := randf_range(-43, 43)
+		if Vector2(x, z).length() < 9.0:
+			continue
+		_add_auralith_growth(Vector3(x, 0, z), randf_range(1.4, 3.2))
+	for i in range(26):
+		var x := randf_range(-46, 46)
+		var z := randf_range(-46, 46)
+		if Vector2(x, z).length() > 11.0:
+			_add_tree(Vector3(x, 0, z), randf_range(0.75, 1.3))
+
+func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, collision: bool) -> void:
+	var body := StaticBody3D.new() if collision else Node3D.new()
+	body.name = label
+	body.position = pos
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _material(color)
+	body.add_child(mesh_instance)
+	if collision:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = dimensions
+		shape.shape = box
+		body.add_child(shape)
+	add_child(body)
+
+func _add_water(pos: Vector3, dimensions: Vector3) -> void:
+	var area := Area3D.new()
+	area.position = pos
+	area.add_to_group("water")
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	mesh_instance.mesh = mesh
+	var mat := _material(Color(0.05, 0.42, 0.55, 0.62))
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.18
+	mesh_instance.material_override = mat
+	area.add_child(mesh_instance)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = dimensions
+	shape.shape = box
+	area.add_child(shape)
+	add_child(area)
+
+func _add_tree(pos: Vector3, scale_value: float) -> void:
+	var trunk := MeshInstance3D.new()
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = 0.22 * scale_value
+	cylinder.bottom_radius = 0.38 * scale_value
+	cylinder.height = 3.0 * scale_value
+	trunk.mesh = cylinder
+	trunk.position = pos + Vector3(0, 1.5 * scale_value, 0)
+	trunk.material_override = _material(Color(0.25, 0.16, 0.11))
+	add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.45 * scale_value
+	sphere.height = 2.6 * scale_value
+	crown.mesh = sphere
+	crown.position = pos + Vector3(0, 3.25 * scale_value, 0)
+	crown.material_override = _material(Color(0.16, 0.36, 0.3))
+	add_child(crown)
+
+func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
+	var crystal := MeshInstance3D.new()
+	var prism := PrismMesh.new()
+	prism.size = Vector3(0.75, 2.8, 0.75) * scale_value
+	crystal.mesh = prism
+	crystal.position = pos + Vector3(0, 1.3 * scale_value, 0)
+	var mat := _material(Color(0.08, 0.58, 0.68))
+	mat.emission_enabled = true
+	mat.emission = Color(0.02, 0.3, 0.42)
+	crystal.material_override = mat
+	add_child(crystal)
+	var light := OmniLight3D.new()
+	light.position = crystal.position
+	light.light_color = Color(0.1, 0.7, 0.9)
+	light.light_energy = 0.6
+	light.omni_range = 5.0
+	add_child(light)
+
+func _spawn_resources() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var definitions := [
+		["Driftwood", 18, 2],
+		["Basalt Shard", 16, 2],
+		["Ion Shard", 7, 1],
+		["Glowberry", 12, 2]
+	]
+	for definition in definitions:
+		for i in range(definition[1]):
+			var node := StaticBody3D.new()
+			node.set_script(ResourceScript)
+			node.resource_name = definition[0]
+			node.yield_amount = definition[2]
+			var x := rng.randf_range(-42, 42)
+			var z := rng.randf_range(-42, 42)
+			while Vector2(x, z).length() < 6.0:
+				x = rng.randf_range(-42, 42)
+				z = rng.randf_range(-42, 42)
+			node.position = Vector3(x, 0.75, z)
+			add_child(node)
+
+func _spawn_player() -> void:
+	var player := CharacterBody3D.new()
+	player.name = "Player"
+	player.set_script(PlayerScript)
+	player.position = Vector3(0, 1.0, 7.0)
+	add_child(player)
+
+func _material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.88
+	return mat
