@@ -11,6 +11,7 @@ func _ready() -> void:
 	_spawn_resources()
 	_spawn_player()
 	_spawn_wildlife()
+	_spawn_eira()
 
 func _build_environment() -> void:
 	var environment := WorldEnvironment.new()
@@ -152,11 +153,17 @@ func _spawn_resources() -> void:
 			node.set_script(ResourceScript)
 			node.resource_name = definition[0]
 			node.yield_amount = definition[2]
-			var x := rng.randf_range(-42, 42)
-			var z := rng.randf_range(-42, 42)
-			while Vector2(x, z).length() < 6.0:
-				x = rng.randf_range(-42, 42)
-				z = rng.randf_range(-42, 42)
+			var x: float
+			var z: float
+			if definition[0] in ["Mireglass", "Cinder Ore", "Auralith Bloom"]:
+				x = rng.randf_range(27.0, 45.0)
+				z = rng.randf_range(-2.8, 2.8)
+			else:
+				x = rng.randf_range(-42.0, 42.0)
+				z = rng.randf_range(-42.0, 42.0)
+				while Vector2(x, z).length() < 8.0 or (x > 24.0 and absf(z) < 5.0):
+					x = rng.randf_range(-42.0, 42.0)
+					z = rng.randf_range(-42.0, 42.0)
 			node.position = Vector3(x, 0.75, z)
 			add_child(node)
 
@@ -175,11 +182,23 @@ func _material(color: Color) -> StandardMaterial3D:
 
 func _spawn_wildlife() -> void:
 	for spawn_position in [Vector3(14, 0.2, -4), Vector3(-21, 0.2, -17)]:
-		var creature := CharacterBody3D.new()
+		var creature = CharacterBody3D.new()
 		creature.name = "Riftmaw"
 		creature.set_script(RiftmawScript)
 		creature.position = spawn_position
 		add_child(creature)
+
+	var ash_stalker = CharacterBody3D.new()
+	ash_stalker.name = "Ash Stalker"
+	ash_stalker.set_script(RiftmawScript)
+	ash_stalker.creature_kind = "Ash Stalker"
+	ash_stalker.move_speed = 3.6
+	ash_stalker.max_health = 95.0
+	ash_stalker.attack_damage = 13.0
+	ash_stalker.reward_item = "Cinder Ore"
+	ash_stalker.reward_amount = 2
+	ash_stalker.position = Vector3(39, 0.2, 1.5)
+	add_child(ash_stalker)
 
 func _build_cinderfold_cavern() -> void:
 	# A walkable basalt passage leads into a small mineral-rich frontier chamber.
