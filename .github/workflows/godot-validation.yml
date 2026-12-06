@@ -20,19 +20,29 @@ jobs:
 
       - name: Import project and parse scripts
         run: |
+          set -o pipefail
           docker run --rm \
             -v "$PWD:/project" \
             -w /project \
             barichello/godot-ci:4.3 \
-            godot --headless --editor --path . --quit
+            godot --headless --editor --path . --quit 2>&1 | tee godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-import.log; then
+            echo "Godot import reported script or project errors."
+            exit 1
+          fi
 
       - name: Run headless scene smoke test
         run: |
+          set -o pipefail
           docker run --rm \
             -v "$PWD:/project" \
             -w /project \
             barichello/godot-ci:4.3 \
-            godot --headless --path . --quit-after 10
+            godot --headless --path . --quit-after 10 2>&1 | tee godot-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-smoke.log; then
+            echo "Godot smoke test reported runtime errors."
+            exit 1
+          fi
 
       - name: Export Android debug APK
         run: |
