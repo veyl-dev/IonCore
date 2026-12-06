@@ -140,16 +140,21 @@ func _build_hud() -> void:
 
 func _build_touch_controls() -> void:
 	var root := get_child(0) as Control
-	_add_button(root, "USE", Vector2(-154, -194), Vector2(132, 48), func(): _player_action("interact"))
-	_add_button(root, "STRIKE", Vector2(-154, -140), Vector2(132, 48), func(): _player_action("attack"))
-	_add_button(root, "JUMP", Vector2(-154, -86), Vector2(132, 48), func(): _jump())
-	_add_button(root, "MEAL", Vector2(-300, -86), Vector2(126, 42), func(): GameState.consume_field_meal())
-	_add_button(root, "BERRY", Vector2(-300, -134), Vector2(126, 42), func(): GameState.consume_berry())
-	_add_button(root, "CRAFT", Vector2(-300, -182), Vector2(126, 42), func(): GameState.craft_field_meal())
-	_add_button(root, "BEACON", Vector2(-300, -230), Vector2(126, 42), func(): _player_action("beacon"))
-	_add_button(root, "LANTERN", Vector2(-300, -278), Vector2(126, 42), func(): _player_action("lantern"))
-	_add_button(root, "PULSE", Vector2(-300, -326), Vector2(126, 42), func(): GameState.trigger_resonance())
-	_add_button(root, "EDGE", Vector2(-300, -374), Vector2(126, 42), func(): GameState.craft_flint_edge())
+	# Primary thumb arc: interact, strike, and jump.
+	_add_button(root, "◎", Vector2(-176, -184), Vector2(58, 58), func(): _player_action("interact"), "INTERACT")
+	_add_button(root, "⚔", Vector2(-108, -136), Vector2(66, 66), func(): _player_action("attack"), "STRIKE")
+	_add_button(root, "↑", Vector2(-54, -70), Vector2(58, 58), func(): _jump(), "JUMP")
+
+	# Utility ring sits just inside the main action arc.
+	_add_button(root, "✧", Vector2(-258, -190), Vector2(48, 48), func(): GameState.trigger_resonance(), "RESONANCE PULSE")
+	_add_button(root, "◈", Vector2(-316, -140), Vector2(48, 48), func(): _player_action("beacon"), "FIELD BEACON")
+	_add_button(root, "☼", Vector2(-258, -88), Vector2(48, 48), func(): _player_action("lantern"), "ION LANTERN")
+
+	# Quick-use and crafting buttons form a compact lower arc above the hotbar.
+	_add_button(root, "✚", Vector2(-370, -76), Vector2(44, 44), func(): GameState.consume_field_meal(), "USE FIELD MEAL")
+	_add_button(root, "●", Vector2(-420, -76), Vector2(44, 44), func(): GameState.consume_berry(), "EAT GLOWBERRY")
+	_add_button(root, "⚒", Vector2(-370, -128), Vector2(44, 44), func(): GameState.craft_field_meal(), "CRAFT FIELD MEAL")
+	_add_button(root, "◇", Vector2(-420, -128), Vector2(44, 44), func(): GameState.craft_flint_edge(), "CRAFT FLINT EDGE")
 
 	var joystick := TouchJoystick.new()
 	joystick.anchor_left = 0.0
@@ -354,9 +359,11 @@ func _style_button(button: Button, color: Color) -> void:
 	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.16), Color("#b1f5ff")))
 	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.18), Color("#55d4e5")))
 
-func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Vector2, callback: Callable) -> void:
+func _add_button(parent: Control, glyph: String, offset: Vector2, dimensions: Vector2, callback: Callable, tooltip_text: String = "") -> void:
 	var button := Button.new()
-	button.text = title
+	button.text = glyph
+	button.tooltip_text = tooltip_text
+	button.focus_mode = Control.FOCUS_NONE
 	button.anchor_left = 1.0
 	button.anchor_right = 1.0
 	button.anchor_top = 1.0
@@ -365,10 +372,37 @@ func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Ve
 	button.offset_top = offset.y
 	button.offset_right = offset.x + dimensions.x
 	button.offset_bottom = offset.y + dimensions.y
-	_style_button(button, Color("#103746"))
-	button.pressed.connect(callback)
+	button.pivot_offset = dimensions * 0.5
+	button.add_theme_font_size_override("font_size", 22 if dimensions.x >= 56.0 else 18)
+	button.add_theme_color_override("font_color", Color("#e9fdff"))
+	button.add_theme_stylebox_override("normal", _icon_button_style(Color("#0b2635"), Color("#4bcbdc"), dimensions.x * 0.5))
+	button.add_theme_stylebox_override("hover", _icon_button_style(Color("#17495b"), Color("#a1f7ff"), dimensions.x * 0.5))
+	button.add_theme_stylebox_override("pressed", _icon_button_style(Color("#1b6070"), Color("#d0fbff"), dimensions.x * 0.5))
+	button.pressed.connect(func():
+		_press_feedback(button)
+		callback.call()
+	)
 	parent.add_child(button)
 	mobile_buttons.append(button)
+
+func _icon_button_style(fill_color: Color, edge_color: Color, corner_radius: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(fill_color.r, fill_color.g, fill_color.b, 0.88)
+	style.border_color = edge_color
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(int(corner_radius))
+	style.content_margin_left = 2
+	style.content_margin_right = 2
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	return style
+
+func _press_feedback(button: Button) -> void:
+	if not is_instance_valid(button):
+		return
+	button.scale = Vector2(0.88, 0.88)
+	var tween := button.create_tween()
+	tween.tween_property(button, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _refresh() -> void:
 	if not is_instance_valid(vitals_display):
