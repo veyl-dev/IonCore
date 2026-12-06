@@ -15,7 +15,7 @@
 - First-person 3D movement and camera.
 - Keyboard/mouse controls for PC.
 - Touch joystick, touch look zone, and on-screen action buttons for mobile.
-- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.
+- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.\n- Auralith Canopy landmark grove and a Cinderfold mineral cavern.\n- A 8-minute day/night lighting and sky cycle.
 - Cinderfold mineral cavern with a signposted passage, glowing vents, and rare deposits.
 - Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
 - Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
@@ -26,7 +26,7 @@
 - Eira Venn, a two-stage expedition questline, and a live objective tracker.
 - Ion Lantern reward with a toggleable player light.
 - Resource nodes respawn after harvesting.
-- Riftmaw creatures pursue the player, attack at close range, and can be defeated for an Ion Shard.
+- Riftmaw and Ash Stalker creatures pursue the player, attack at close range, and drop different resources.
 
 This is an early prototype, not a finished production release. It has not yet been run through Godot or tested on physical Android/Windows devices.
 
@@ -45,7 +45,7 @@ This is an early prototype, not a finished production release. It has not yet be
 | Look | Mouse | Drag in upper-right look zone |
 | Jump | Space | Jump button |
 | Harvest / interact | E | Use / Harvest |
-| Strike | F | Strike |
+| Strike | F | Strike |\n| Eat Glowberry | 1 | Eat |\n| Craft Field Meal | 2 | Craft Meal |\n| Craft Flint Edge | 3 | Flint Edge |\n| Resonance pulse | R | Resonance |\n| Toggle Ion Lantern | L | Lantern |
 | Eat Glowberry | — | Eat |
 | Craft Field Meal | — | Craft Meal |
 
