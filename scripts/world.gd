@@ -4,6 +4,7 @@ const PlayerScript = preload("res://scripts/player.gd")
 const ResourceScript = preload("res://scripts/resource_node.gd")
 const RiftmawScript = preload("res://scripts/riftmaw.gd")
 const EiraScript = preload("res://scripts/eira_venn.gd")
+const BeaconScript = preload("res://scripts/beacon.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -17,6 +18,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_wildlife()
 	_spawn_eira()
+	_restore_beacons()
 
 func _process(delta: float) -> void:
 	day_time = fposmod(day_time + delta / 480.0, 1.0)
@@ -283,3 +285,10 @@ func _build_auralith_canopy() -> void:
 	heart.light_energy = 1.1
 	heart.omni_range = 18.0
 	add_child(heart)
+
+func _restore_beacons() -> void:
+	for saved_position in GameState.placed_beacons:
+		var beacon = StaticBody3D.new()
+		beacon.set_script(BeaconScript)
+		beacon.position = saved_position
+		add_child(beacon)
