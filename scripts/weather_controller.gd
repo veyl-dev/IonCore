@@ -3,6 +3,7 @@ extends Node3D
 
 var follow_target: Node3D
 var world_environment: WorldEnvironment
+var world_generator
 var particles: GPUParticles3D
 var weather_name := "clear"
 var weather_timer := 105.0
@@ -11,9 +12,10 @@ var rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	rng.randomize()
 
-func setup(target: Node3D, environment_node: WorldEnvironment) -> void:
+func setup(target: Node3D, environment_node: WorldEnvironment, generator_ref = null) -> void:
 	follow_target = target
 	world_environment = environment_node
+	world_generator = generator_ref
 	_create_emitter()
 	set_weather("clear")
 
@@ -22,7 +24,12 @@ func _process(delta: float) -> void:
 		global_position = follow_target.global_position + Vector3(0, 6.0, 0)
 	weather_timer -= delta
 	if weather_timer <= 0.0:
+		var biome_key := "lush_forest"
+		if is_instance_valid(follow_target) and world_generator != null:
+			biome_key = world_generator.sample_biome(follow_target.global_position.x, follow_target.global_position.z)
 		var choices := ["clear", "clear", "rain", "storm"]
+		if biome_key == "snowy_tundra":
+			choices = ["clear", "snow", "snow", "storm"]
 		set_weather(choices[rng.randi_range(0, choices.size() - 1)])
 
 func _create_emitter() -> void:
