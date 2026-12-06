@@ -25,16 +25,52 @@ func _ready() -> void:
 	add_child(collision)
 
 	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.62
-	mesh.height = 1.7
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.78
+	mesh.height = 1.35
 	body.mesh = mesh
+	body.scale = Vector3(1.0, 0.92, 1.28)
 	var hide_mat := StandardMaterial3D.new()
 	hide_mat.albedo_color = Color(0.11, 0.16, 0.2) if creature_kind == "Riftmaw" else Color(0.25, 0.11, 0.07)
 	hide_mat.roughness = 0.55
 	body.material_override = hide_mat
-	body.position.y = 0.85
+	body.position.y = 0.82
 	add_child(body)
+
+	var skull := MeshInstance3D.new()
+	var skull_mesh := SphereMesh.new()
+	skull_mesh.radius = 0.43
+	skull_mesh.height = 0.58
+	skull.mesh = skull_mesh
+	skull.position = Vector3(0, 1.12, -0.62)
+	skull.scale = Vector3(1.0, 0.85, 1.15)
+	skull.material_override = hide_mat
+	add_child(skull)
+
+	for side in [-1.0, 1.0]:
+		var horn := MeshInstance3D.new()
+		var horn_mesh := CylinderMesh.new()
+		horn_mesh.top_radius = 0.015
+		horn_mesh.bottom_radius = 0.17
+		horn_mesh.height = 0.62
+		horn.mesh = horn_mesh
+		horn.position = Vector3(side * 0.29, 1.48, -0.55)
+		horn.rotation_degrees = Vector3(-24, 0, side * 24)
+		var horn_mat := StandardMaterial3D.new()
+		horn_mat.albedo_color = Color("#273944") if creature_kind == "Riftmaw" else Color("#4a2116")
+		horn.material_override = horn_mat
+		add_child(horn)
+
+	for side in [-1.0, 1.0]:
+		var limb := MeshInstance3D.new()
+		var limb_mesh := CapsuleMesh.new()
+		limb_mesh.radius = 0.16
+		limb_mesh.height = 0.78
+		limb.mesh = limb_mesh
+		limb.position = Vector3(side * 0.53, 0.46, 0.08)
+		limb.rotation_degrees.z = side * 18
+		limb.material_override = hide_mat
+		add_child(limb)
 
 	var eye := MeshInstance3D.new()
 	var eye_mesh := SphereMesh.new()
@@ -46,11 +82,11 @@ func _ready() -> void:
 	eye_mat.emission_enabled = true
 	eye_mat.emission = Color(0.03, 0.55, 0.9) if creature_kind == "Riftmaw" else Color(0.8, 0.12, 0.015)
 	eye.material_override = eye_mat
-	eye.position = Vector3(0, 1.08, -0.54)
+	eye.position = Vector3(0, 1.17, -0.98)
 	add_child(eye)
 
 	var glow := OmniLight3D.new()
-	glow.position = Vector3(0, 1.0, -0.65)
+	glow.position = Vector3(0, 1.05, -0.98)
 	glow.light_color = Color(0.05, 0.65, 0.9) if creature_kind == "Riftmaw" else Color(1.0, 0.2, 0.04)
 	glow.light_energy = 0.45
 	glow.omni_range = 3.0
