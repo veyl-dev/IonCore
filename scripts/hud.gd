@@ -3,7 +3,7 @@ extends CanvasLayer
 const LobbyBackdropScript = preload("res://scripts/lobby_backdrop.gd")
 
 var player
-var stats_label: Label
+var vitals_display: VitalDisplay
 var inventory_label: Label
 var quest_label: Label
 var message_label: Label
@@ -49,20 +49,21 @@ func _build_hud() -> void:
 
 	var top_panel := PanelContainer.new()
 	top_panel.position = Vector2(22, 18)
-	top_panel.custom_minimum_size = Vector2(330, 76)
+	top_panel.custom_minimum_size = Vector2(340, 108)
 	top_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.015, 0.045, 0.065, 0.82), Color(0.18, 0.68, 0.76, 0.75)))
 	root.add_child(top_panel)
 	var stats_column := VBoxContainer.new()
 	stats_column.add_theme_constant_override("separation", 5)
 	top_panel.add_child(stats_column)
-	stats_label = _label(18, Color("#d9f7fa"))
-	stats_column.add_child(stats_label)
-	inventory_label = _label(13, Color("#b8d2d8"))
+	vitals_display = VitalDisplay.new()
+	vitals_display.custom_minimum_size = Vector2(306, 72)
+	stats_column.add_child(vitals_display)
+	inventory_label = _label(12, Color("#b8d2d8"))
 	stats_column.add_child(inventory_label)
 
 	quest_label = _label(15, Color("#f1d39a"))
-	quest_label.position = Vector2(24, 108)
-	quest_label.custom_minimum_size = Vector2(440, 48)
+	quest_label.position = Vector2(24, 132)
+	quest_label.custom_minimum_size = Vector2(440, 44)
 	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(quest_label)
 
@@ -370,9 +371,9 @@ func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Ve
 	mobile_buttons.append(button)
 
 func _refresh() -> void:
-	if not is_instance_valid(stats_label):
+	if not is_instance_valid(vitals_display):
 		return
-	stats_label.text = "VITALS   ♥ %d     FOOD %d     WATER %d" % [int(GameState.health), int(GameState.hunger), int(GameState.thirst)]
+	vitals_display.set_values(GameState.health, GameState.hunger, GameState.thirst)
 	var parts: Array[String] = []
 	for key in GameState.inventory:
 		var amount := int(GameState.inventory[key])
@@ -417,6 +418,49 @@ func _on_joystick(value: Vector2) -> void:
 func _on_look_drag(delta_pixels: Vector2) -> void:
 	if is_instance_valid(player):
 		player.apply_look(delta_pixels)
+
+class VitalDisplay:
+	extends Control
+	var current_values := Vector3(100.0, 100.0, 100.0)
+	var target_values := Vector3(100.0, 100.0, 100.0)
+	var row_labels := ["HEALTH", "NUTRITION", "HYDRATION"]
+	var row_icons := ["♥", "✦", "◆"]
+	var row_colors := [Color("#f17d9a"), Color("#ffb45f"), Color("#55e8f2")]
+
+	func set_values(health: float, food: float, water: float) -> void:
+		target_values = Vector3(clampf(health, 0.0, 100.0), clampf(food, 0.0, 100.0), clampf(water, 0.0, 100.0))
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		var previous := current_values
+		current_values = current_values.lerp(target_values, 1.0 - exp(-delta * 7.0))
+		if previous.distance_to(current_values) > 0.08:
+			queue_redraw()
+
+	func _draw() -> void:
+		var values := [current_values.x, current_values.y, current_values.z]
+		var segment_count := 12
+		var left := 104.0
+		var right_margin := 34.0
+		var gap := 3.0
+		var segment_width := maxf(5.0, (size.x - left - right_margin - gap * float(segment_count - 1)) / float(segment_count))
+		for row in range(3):
+			var y := 4.0 + float(row) * 22.0
+			var tint: Color = row_colors[row]
+			draw_string(ThemeDB.fallback_font, Vector2(12, y + 14), row_icons[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tint)
+			draw_string(ThemeDB.fallback_font, Vector2(34, y + 13), row_labels[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#b8d4dc"))
+			var filled := int(roundf(float(values[row]) / 100.0 * float(segment_count)))
+			for segment in range(segment_count):
+				var x := left + float(segment) * (segment_width + gap)
+				var segment_color := tint if segment < filled else Color(0.07, 0.15, 0.2, 0.92)
+				draw_rect(Rect2(Vector2(x, y + 4.0), Vector2(segment_width, 8.0)), segment_color, true)
+				if segment < filled:
+					draw_rect(Rect2(Vector2(x, y + 4.0), Vector2(segment_width, 1.0)), tint.lightened(0.34), true)
+			draw_string(ThemeDB.fallback_font, Vector2(size.x - 30, y + 13), "%d" % int(roundf(float(values[row]))), HORIZONTAL_ALIGNMENT_RIGHT, 26, 10, Color("#e5f8fa"))
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			queue_redraw()
 
 class CharacterPreview:
 	extends Control
