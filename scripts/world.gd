@@ -43,7 +43,7 @@ func _build_landscape() -> void:
 	_add_box("South Boundary", Vector3(0, 5, 50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
 	_add_box("East Boundary", Vector3(50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
 	_add_box("West Boundary", Vector3(-50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
-	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
+	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))\n\t_build_cinderfold_cavern()
 	for i in range(18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
@@ -175,3 +175,42 @@ func _spawn_wildlife() -> void:
 		creature.set_script(RiftmawScript)
 		creature.position = spawn_position
 		add_child(creature)
+
+func _build_cinderfold_cavern() -> void:
+	# A walkable basalt passage leads into a small mineral-rich frontier chamber.
+	_add_box("Cinderfold Left Wall", Vector3(35, 2.4, -4.2), Vector3(27, 4.8, 0.9), Color(0.12, 0.13, 0.16), true)
+	_add_box("Cinderfold Right Wall", Vector3(35, 2.4, 4.2), Vector3(27, 4.8, 0.9), Color(0.12, 0.13, 0.16), true)
+	_add_box("Cinderfold Roof", Vector3(35, 5.0, 0), Vector3(27, 0.9, 8.5), Color(0.08, 0.1, 0.13), true)
+	_add_box("Cinderfold Back Wall", Vector3(48.2, 2.4, 0), Vector3(0.9, 4.8, 8.5), Color(0.12, 0.13, 0.16), true)
+	_add_box("Cinderfold Signpost", Vector3(20.5, 1.5, 0), Vector3(0.25, 3.0, 0.25), Color(0.27, 0.2, 0.13), true)
+	var sign := Label3D.new()
+	sign.text = "CINDERFOLD  →"
+	sign.font_size = 48
+	sign.pixel_size = 0.008
+	sign.position = Vector3(20.5, 3.3, 0)
+	sign.rotation_degrees.y = 90
+	sign.modulate = Color(1.0, 0.55, 0.25)
+	add_child(sign)
+	for point in [Vector3(27, 2.8, 0), Vector3(37, 2.8, 0), Vector3(45, 2.8, 0)]:
+		var lamp := OmniLight3D.new()
+		lamp.position = point
+		lamp.light_color = Color(1.0, 0.28, 0.09)
+		lamp.light_energy = 1.15
+		lamp.omni_range = 8.0
+		add_child(lamp)
+	for i in range(7):
+		var vent := MeshInstance3D.new()
+		var vent_mesh := CylinderMesh.new()
+		vent_mesh.top_radius = 0.65
+		vent_mesh.bottom_radius = 0.9
+		vent_mesh.height = 0.5
+		vent.mesh = vent_mesh
+		vent.position = Vector3(randf_range(27, 45), 0.25, randf_range(-2.8, 2.8))
+		vent.material_override = _material(Color(0.22, 0.16, 0.14))
+		add_child(vent)
+		var vent_light := OmniLight3D.new()
+		vent_light.position = vent.position + Vector3(0, 0.5, 0)
+		vent_light.light_color = Color(1.0, 0.2, 0.045)
+		vent_light.light_energy = 0.7
+		vent_light.omni_range = 3.5
+		add_child(vent_light)
