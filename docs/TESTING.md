@@ -16,7 +16,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Let a Riftmaw approach; verify it damages the player.
 - [ ] Strike a Riftmaw until defeated; verify it drops an Ion Shard.
 - [ ] Encounter the faster Ash Stalker in Cinderfold; verify it is tougher and drops Cinder Ore.
-- [ ] Eat a Glowberry and craft a Field Meal.
+- [ ] Eat a Glowberry and craft a Field Meal.\n- [ ] Consume a Field Meal and verify hunger, thirst, and health increase.
 - [ ] Gather 3 Driftwood and 4 Basalt Shards; craft a Flint Edge and confirm damage increases.
 - [ ] Gather an Ion Shard; use Resonance and confirm nearby rare deposits glow.
 - [ ] Explore the Cinderfold passage and gather Mireglass, Cinder Ore, and Auralith Bloom.
