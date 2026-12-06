@@ -154,9 +154,7 @@ func _make_point(local_x: float, local_z: float) -> Vector3:
 func _add_vertex(surface: SurfaceTool, point: Vector3) -> void:
 	var global_x := position.x + point.x
 	var global_z := position.z + point.z
-	var biome_key: String = generator.sample_biome(global_x, global_z)
-	var profile: Dictionary = generator.get_biome_profile(biome_key)
-	var tint: Color = profile.get("ground_color", Color("#385b42"))
+	var tint: Color = generator.get_blended_biome_color(global_x, global_z)
 	var river_distance: float = generator.sample_river_distance(global_x, global_z)
 	var shore_t := clampf((12.0 - river_distance) / 8.0, 0.0, 1.0)
 	shore_t = shore_t * shore_t * (3.0 - 2.0 * shore_t)
