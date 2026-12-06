@@ -66,7 +66,7 @@ func _build_landscape() -> void:
 	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
 	_build_cinderfold_cavern()
 	_build_auralith_canopy()
-	for i in range(18):
+	for i in range(10 if OS.has_feature("mobile") else 18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
 		if Vector2(x, z).length() < 9.0:
@@ -150,8 +150,8 @@ func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
 	var light := OmniLight3D.new()
 	light.position = crystal.position
 	light.light_color = Color(0.1, 0.7, 0.9)
-	light.light_energy = 0.6
-	light.omni_range = 5.0
+	light.light_energy = 0.25 if OS.has_feature("mobile") else 0.6
+	light.omni_range = 3.5 if OS.has_feature("mobile") else 5.0
 	add_child(light)
 
 func _spawn_resources() -> void:
@@ -234,14 +234,15 @@ func _build_cinderfold_cavern() -> void:
 	sign.rotation_degrees.y = 90
 	sign.modulate = Color(1.0, 0.55, 0.25)
 	add_child(sign)
-	for point in [Vector3(27, 2.8, 0), Vector3(37, 2.8, 0), Vector3(45, 2.8, 0)]:
+	for point in [Vector3(29, 2.8, 0), Vector3(43, 2.8, 0)]:
 		var lamp := OmniLight3D.new()
 		lamp.position = point
 		lamp.light_color = Color(1.0, 0.28, 0.09)
 		lamp.light_energy = 1.15
 		lamp.omni_range = 8.0
 		add_child(lamp)
-	for i in range(7):
+	var vent_count := 3 if OS.has_feature("mobile") else 7
+	for i in range(vent_count):
 		var vent := MeshInstance3D.new()
 		var vent_mesh := CylinderMesh.new()
 		vent_mesh.top_radius = 0.65
@@ -254,8 +255,8 @@ func _build_cinderfold_cavern() -> void:
 		var vent_light := OmniLight3D.new()
 		vent_light.position = vent.position + Vector3(0, 0.5, 0)
 		vent_light.light_color = Color(1.0, 0.2, 0.045)
-		vent_light.light_energy = 0.7
-		vent_light.omni_range = 3.5
+		vent_light.light_energy = 0.35 if OS.has_feature("mobile") else 0.7
+		vent_light.omni_range = 2.5 if OS.has_feature("mobile") else 3.5
 		add_child(vent_light)
 
 func _spawn_eira() -> void:
@@ -267,8 +268,9 @@ func _spawn_eira() -> void:
 
 func _build_auralith_canopy() -> void:
 	var center := Vector3(-31, 0, -29)
-	for i in range(8):
-		var angle := TAU * float(i) / 8.0
+	var crystal_count := 6 if OS.has_feature("mobile") else 8
+	for i in range(crystal_count):
+		var angle := TAU * float(i) / float(crystal_count)
 		var radius := 8.0 + float(i % 2) * 2.0
 		var position := center + Vector3(cos(angle) * radius, 0, sin(angle) * radius)
 		_add_auralith_growth(position, 3.0 if i % 2 == 0 else 2.2)
