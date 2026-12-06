@@ -331,7 +331,7 @@ class MiniMap:
 			draw_line(center, center + Vector2(cos(angle), sin(angle)) * radius, Color(0.35, 0.7, 0.75, 0.18), 1)
 		if not is_instance_valid(player_ref):
 			return
-		var heading := player_ref.rotation.y
+		var heading: float = float(player_ref.rotation.y)
 		var world_points := [
 			[Vector3(-5, 0, 4), Color("#f4d18b")],
 			[Vector3(-31, 0, -29), Color("#63d8ed")],
