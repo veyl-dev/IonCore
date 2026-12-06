@@ -79,7 +79,83 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	_add_swamp_vegetation()
 	_add_volcanic_features()
 	_add_mushroom_jungle_features()
+	_add_floating_islands()
 
+func _add_floating_islands() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(chunk_coord.x * 83492791 + chunk_coord.y * 19349663 + 2302026)
+	var candidates := 2 if OS.has_feature("mobile") else 4
+	var created_island := false
+	for index in range(candidates):
+		var local_x := rng.randf_range(4.0, chunk_size - 4.0)
+		var local_z := rng.randf_range(4.0, chunk_size - 4.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "floating_islands":
+			continue
+		var ground_height: float = generator.sample_height(global_x, global_z)
+		var island_y := ground_height + rng.randf_range(7.0, 10.0)
+		var island := MeshInstance3D.new()
+		island.name = "FloatingSkyland"
+		var island_mesh := SphereMesh.new()
+		island_mesh.radius = 3.0
+		island_mesh.height = 1.3
+		island_mesh.radial_segments = 9
+		island_mesh.rings = 5
+		island.mesh = island_mesh
+		island.position = Vector3(local_x, island_y, local_z)
+		island.scale = Vector3(1.25, 0.9, 1.25)
+		var island_material := StandardMaterial3D.new()
+		island_material.albedo_color = Color("#637e78")
+		island_material.roughness = 0.9
+		island.material_override = island_material
+		add_child(island)
+
+		var underside := MeshInstance3D.new()
+		var underside_mesh := CylinderMesh.new()
+		underside_mesh.top_radius = 0.12
+		underside_mesh.bottom_radius = 1.45
+		underside_mesh.height = 4.2
+		underside_mesh.radial_segments = 7
+		underside.mesh = underside_mesh
+		underside.position = Vector3(local_x, island_y - 2.45, local_z)
+		var underside_material := StandardMaterial3D.new()
+		underside_material.albedo_color = Color("#435b59")
+		underside_material.roughness = 0.98
+		underside.material_override = underside_material
+		add_child(underside)
+
+		var anchor_crystal := MeshInstance3D.new()
+		var crystal_mesh := PrismMesh.new()
+		crystal_mesh.size = Vector3(0.48, 1.5, 0.48)
+		anchor_crystal.mesh = crystal_mesh
+		anchor_crystal.position = Vector3(local_x, island_y + 1.05, local_z)
+		var crystal_material := StandardMaterial3D.new()
+		crystal_material.albedo_color = Color("#7fd8d1")
+		crystal_material.emission_enabled = true
+		crystal_material.emission = Color("#277f85")
+		anchor_crystal.material_override = crystal_material
+		anchor_crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(anchor_crystal)
+
+		var platform_body := StaticBody3D.new()
+		platform_body.name = "SkylandPlatformCollision"
+		platform_body.position = island.position
+		var platform_shape := CollisionShape3D.new()
+		var platform_box := BoxShape3D.new()
+		platform_box.size = Vector3(7.0, 1.0, 7.0)
+		platform_shape.shape = platform_box
+		platform_body.add_child(platform_shape)
+		add_child(platform_body)
+		created_island = true
+
+	if created_island and not OS.has_feature("mobile"):
+		var sky_light := OmniLight3D.new()
+		sky_light.position = Vector3(chunk_size * 0.5, 9.0, chunk_size * 0.5)
+		sky_light.light_color = Color("#65c9c7")
+		sky_light.light_energy = 0.22
+		sky_light.omni_range = 7.0
+		add_child(sky_light)
 func _add_mushroom_jungle_features() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(chunk_coord.x * 73856093 + chunk_coord.y * 83492791 + 2202026)
