@@ -233,6 +233,7 @@ func _build_landscape() -> void:
 	_build_auralith_canopy()
 	_build_murkglass_fen()
 	_build_ground_details()
+	_build_bioluminescent_groundlife()
 	for i in range(10 if OS.has_feature("mobile") else 18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
@@ -311,6 +312,116 @@ func _add_hub_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
 		color = color.lerp(Palette.MOSS_GLOW, 0.18)
 	surface.set_color(color)
 	surface.add_vertex(point)
+
+func _build_bioluminescent_groundlife() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 935170
+	var moss_transforms: Array[Transform3D] = []
+	var grass_transforms: Array[Transform3D] = []
+	var flower_transforms: Array[Transform3D] = []
+	var mushroom_stem_transforms: Array[Transform3D] = []
+	var mushroom_cap_transforms: Array[Transform3D] = []
+	var rock_transforms: Array[Transform3D] = []
+	var mobile := OS.has_feature("mobile")
+	var candidates := 82 if mobile else 150
+	for index in range(candidates):
+		var x := rng.randf_range(-45.0, 45.0)
+		var z := rng.randf_range(-45.0, 45.0)
+		if Vector2(x, z).length() < 10.0:
+			continue
+		if absf(x) < 2.2 and z > 0.0 and z < 20.0:
+			continue
+		if x > 21.0 and absf(z) < 6.0:
+			continue
+		var ground_y := _hub_ground_height(x, z)
+		var scale_value := rng.randf_range(0.62, 1.3)
+		var rotation := rng.randf_range(0.0, TAU)
+		var position := Vector3(x, ground_y, z)
+
+		if index % 2 == 0:
+			var moss_scale := rng.randf_range(0.75, 1.6)
+			var moss_basis := Basis(Vector3.UP, rotation).scaled(Vector3(moss_scale, 0.025, moss_scale * rng.randf_range(0.65, 1.2)))
+			moss_transforms.append(Transform3D(moss_basis, position + Vector3(0, 0.025, 0)))
+
+		if index % 3 == 0:
+			var grass_basis := Basis(Vector3.UP, rotation).scaled(Vector3(scale_value, scale_value, scale_value))
+			grass_transforms.append(Transform3D(grass_basis, position + Vector3(0, 0.24 * scale_value, 0)))
+
+		if index % 7 == 0:
+			var stem_scale := rng.randf_range(0.7, 1.25)
+			var stem_basis := Basis(Vector3.UP, rotation).scaled(Vector3(stem_scale, stem_scale, stem_scale))
+			var cap_basis := Basis(Vector3.UP, rotation).scaled(Vector3(stem_scale, stem_scale * 0.62, stem_scale))
+			mushroom_stem_transforms.append(Transform3D(stem_basis, position + Vector3(0, 0.34 * stem_scale, 0)))
+			mushroom_cap_transforms.append(Transform3D(cap_basis, position + Vector3(0, 0.76 * stem_scale, 0)))
+
+		if index % 4 == 0:
+			var rock_scale := rng.randf_range(0.45, 0.9)
+			var rock_basis := Basis(Vector3.UP, rotation).scaled(Vector3(rock_scale * 1.2, rock_scale * 0.7, rock_scale))
+			rock_transforms.append(Transform3D(rock_basis, position + Vector3(0, 0.22 * rock_scale, 0)))
+
+	# All repeated ground life is batched into a handful of low-poly MultiMeshes.
+	var moss_mesh := CylinderMesh.new()
+	moss_mesh.top_radius = 0.72
+	moss_mesh.bottom_radius = 0.72
+	moss_mesh.height = 0.035
+	moss_mesh.radial_segments = 7
+	var moss_material := _material(Palette.MOSS)
+	moss_material.roughness = 1.0
+	_add_world_multimesh("BioluminescentMoss", moss_mesh, moss_material, moss_transforms)
+
+	var grass_mesh := PrismMesh.new()
+	grass_mesh.size = Vector3(0.11, 0.52, 0.1)
+	var grass_material := _material(Color("#315e59"))
+	grass_material.roughness = 0.9
+	grass_material.emission_enabled = true
+	grass_material.emission = Color("#164f4c")
+	grass_material.emission_energy_multiplier = 0.22
+	_add_world_multimesh("AlienGrassBlades", grass_mesh, grass_material, grass_transforms)
+
+	var stem_mesh := CylinderMesh.new()
+	stem_mesh.top_radius = 0.07
+	stem_mesh.bottom_radius = 0.11
+	stem_mesh.height = 0.68
+	stem_mesh.radial_segments = 5
+	var stem_material := _material(Color("#a5b6a8"))
+	_add_world_multimesh("GlowMushroomStems", stem_mesh, stem_material, mushroom_stem_transforms)
+
+	var cap_mesh := SphereMesh.new()
+	cap_mesh.radius = 0.46
+	cap_mesh.height = 0.42
+	cap_mesh.radial_segments = 7
+	cap_mesh.rings = 4
+	var cap_material := _material(Palette.ION_VIOLET)
+	cap_material.roughness = 0.3
+	cap_material.emission_enabled = true
+	cap_material.emission = Palette.VIOLET_DEEP
+	cap_material.emission_energy_multiplier = 0.72
+	_add_world_multimesh("VioletGlowMushroomCaps", cap_mesh, cap_material, mushroom_cap_transforms)
+
+	var rock_mesh := SphereMesh.new()
+	rock_mesh.radius = 0.48
+	rock_mesh.height = 0.62
+	rock_mesh.radial_segments = 6
+	rock_mesh.rings = 3
+	var rock_material := _material(Palette.BASALT)
+	rock_material.roughness = 0.98
+	_add_world_multimesh("LowPolyBasaltScatter", rock_mesh, rock_material, rock_transforms)
+
+func _add_world_multimesh(batch_name: String, source_mesh: Mesh, material: Material, transforms: Array[Transform3D]) -> void:
+	if transforms.is_empty():
+		return
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = source_mesh
+	multimesh.instance_count = transforms.size()
+	for index in range(transforms.size()):
+		multimesh.set_instance_transform(index, transforms[index])
+	var instance := MultiMeshInstance3D.new()
+	instance.name = batch_name
+	instance.multimesh = multimesh
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(instance)
 
 func _add_cliff_formation(label: String, center: Vector3, requested_count: int, spread: Vector2, max_height: float, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
