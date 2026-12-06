@@ -1,0 +1,70 @@
+extends RefCounted
+## Deterministic noise sampler used by future streamed terrain chunks.
+
+var world_seed := 8102026
+var height_noise: FastNoiseLite
+var detail_noise: FastNoiseLite
+var heat_noise: FastNoiseLite
+var moisture_noise: FastNoiseLite
+var cavern_noise: FastNoiseLite
+
+func configure(seed_value: int = 8102026) -> void:
+	world_seed = seed_value
+	height_noise = _make_noise(world_seed, 0.009, 5, 0.48)
+	detail_noise = _make_noise(world_seed + 17, 0.038, 3, 0.52)
+	heat_noise = _make_noise(world_seed + 31, 0.0022, 3, 0.5)
+	moisture_noise = _make_noise(world_seed + 47, 0.0028, 3, 0.5)
+	cavern_noise = _make_noise(world_seed + 71, 0.018, 4, 0.5)
+
+func _make_noise(seed_value: int, frequency_value: float, octaves: int, gain: float) -> FastNoiseLite:
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = frequency_value
+	noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	noise.fractal_octaves = octaves
+	noise.fractal_gain = gain
+	noise.fractal_lacunarity = 2.0
+	return noise
+
+func sample_height(x: float, z: float) -> float:
+	if height_noise == null or detail_noise == null:
+		configure(world_seed)
+	var continents := height_noise.get_noise_2d(x, z)
+	var surface_detail := detail_noise.get_noise_2d(x, z)
+	return continents * 7.5 + surface_detail * 1.35
+
+func sample_biome(x: float, z: float, depth: float = 0.0) -> String:
+	if heat_noise == null or moisture_noise == null or cavern_noise == null:
+		configure(world_seed)
+	if depth > 12.0 and cavern_noise.get_noise_2d(x, z) > 0.12:
+		return "crystal_caves"
+
+	var heat := heat_noise.get_noise_2d(x, z)
+	var moisture := moisture_noise.get_noise_2d(x, z)
+	if heat < -0.48:
+		return "snowy_tundra"
+	if heat > 0.5 and moisture < -0.28:
+		return "desert"
+	if heat > 0.48 and moisture > 0.08:
+		return "volcanic_wasteland"
+	if moisture > 0.48 and heat > -0.18:
+		return "swamp"
+	if moisture > 0.32 and heat < 0.24:
+		return "mushroom_jungle"
+	if heat < -0.12 and moisture < -0.58:
+		return "floating_islands"
+	return "lush_forest"
+
+func get_biome_profile(biome_key: String) -> Dictionary:
+	var profiles := {
+		"lush_forest": {"ground_color": Color("#385b42"), "rock_color": Color("#53615a"), "ambient_frequency": 72.0},
+		"desert": {"ground_color": Color("#b38a55"), "rock_color": Color("#8a704f"), "ambient_frequency": 48.0},
+		"snowy_tundra": {"ground_color": Color("#b8d1d7"), "rock_color": Color("#7b969f"), "ambient_frequency": 62.0},
+		"swamp": {"ground_color": Color("#334d3d"), "rock_color": Color("#46564a"), "ambient_frequency": 38.0},
+		"volcanic_wasteland": {"ground_color": Color("#49322f"), "rock_color": Color("#57413d"), "ambient_frequency": 29.0},
+		"mushroom_jungle": {"ground_color": Color("#624a69"), "rock_color": Color("#64516a"), "ambient_frequency": 84.0},
+		"floating_islands": {"ground_color": Color("#637e78"), "rock_color": Color("#718b91"), "ambient_frequency": 96.0},
+		"crystal_caves": {"ground_color": Color("#293f5b"), "rock_color": Color("#496b88"), "ambient_frequency": 112.0}
+	}
+	return profiles.get(biome_key, profiles["lush_forest"])
