@@ -2,8 +2,10 @@ extends CanvasLayer
 
 const LobbyBackdropScript = preload("res://scripts/lobby_backdrop.gd")
 const Palette = preload("res://scripts/ion_palette.gd")
+const IonUIThemeScript = preload("res://scripts/ion_ui_theme.gd")
 
 var player
+var shared_ui_theme: Theme
 var vitals_display: VitalDisplay
 var inventory_label: Label
 var quest_label: Label
@@ -30,9 +32,11 @@ const SKIN_NAMES := ["GLACIER", "EMBER", "VIOLET", "WILDBLOOM", "ASHEN", "CRIMSO
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
+	shared_ui_theme = IonUIThemeScript.create_theme()
 	_build_hud()
 	_build_touch_controls()
 	_build_main_menu()
+	menu_layer.theme = shared_ui_theme
 	hud_root.visible = false
 	GameState.stats_changed.connect(_refresh)
 	GameState.inventory_changed.connect(_refresh)
@@ -51,6 +55,7 @@ func _build_hud() -> void:
 	var root := hud_root
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.theme = shared_ui_theme
 	add_child(root)
 
 	var top_panel := PanelContainer.new()
@@ -393,16 +398,7 @@ func _label(font_size: int, color: Color) -> Label:
 	return label
 
 func _panel_style(color: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	return style
+	return IonUIThemeScript.panel_style(color, border)
 
 func _style_button(button: Button, color: Color) -> void:
 	button.add_theme_font_size_override("font_size", 16)
