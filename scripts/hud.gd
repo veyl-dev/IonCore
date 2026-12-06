@@ -11,6 +11,10 @@ var minimap: MiniMap
 var mobile_buttons: Array[Button] = []
 var touch_controls: Array[Control] = []
 var menu_layer: Control
+var play_button: Button
+var inventory_panel: PanelContainer
+var inventory_details_label: Label
+var hotbar_buttons: Array[Button] = []
 var selected_skin := 0
 
 const SKIN_COLORS: Array[Color] = [
@@ -80,6 +84,58 @@ func _build_hud() -> void:
 	minimap.offset_right = -22
 	minimap.offset_bottom = 170
 	root.add_child(minimap)
+
+	var pack_button := Button.new()
+	pack_button.text = "PACK"
+	pack_button.anchor_left = 1.0
+	pack_button.anchor_right = 1.0
+	pack_button.anchor_top = 0.0
+	pack_button.anchor_bottom = 0.0
+	pack_button.offset_left = -190
+	pack_button.offset_top = 180
+	pack_button.offset_right = -112
+	pack_button.offset_bottom = 220
+	_style_button(pack_button, Color("#174552"))
+	pack_button.pressed.connect(_toggle_inventory)
+	root.add_child(pack_button)
+
+	var pause_button := Button.new()
+	pause_button.text = "PAUSE"
+	pause_button.anchor_left = 1.0
+	pause_button.anchor_right = 1.0
+	pause_button.anchor_top = 0.0
+	pause_button.anchor_bottom = 0.0
+	pause_button.offset_left = -100
+	pause_button.offset_top = 180
+	pause_button.offset_right = -22
+	pause_button.offset_bottom = 220
+	_style_button(pause_button, Color("#174552"))
+	pause_button.pressed.connect(open_pause_menu)
+	root.add_child(pause_button)
+
+	inventory_panel = PanelContainer.new()
+	inventory_panel.anchor_left = 1.0
+	inventory_panel.anchor_right = 1.0
+	inventory_panel.anchor_top = 0.0
+	inventory_panel.anchor_bottom = 0.0
+	inventory_panel.offset_left = -260
+	inventory_panel.offset_top = 230
+	inventory_panel.offset_right = -22
+	inventory_panel.offset_bottom = 430
+	inventory_panel.visible = false
+	inventory_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.035, 0.052, 0.94), Color("#55d4e5")))
+	root.add_child(inventory_panel)
+	var inventory_column := VBoxContainer.new()
+	inventory_column.add_theme_constant_override("separation", 6)
+	inventory_panel.add_child(inventory_column)
+	var inventory_title := _label(14, Color("#7edce8"))
+	inventory_title.text = "FIELD PACK / INVENTORY"
+	inventory_column.add_child(inventory_title)
+	inventory_details_label = _label(13, Color("#d9f7fa"))
+	inventory_details_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inventory_column.add_child(inventory_details_label)
+
+	_build_hotbar(root)
 
 func _build_touch_controls() -> void:
 	var root := get_child(0) as Control
@@ -199,16 +255,59 @@ func _build_main_menu() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(spacer)
-	var play := Button.new()
-	play.text = "▶    ENTER THE FRONTIER"
-	play.custom_minimum_size = Vector2(0, 52 if compact_layout else 58)
-	_style_button(play, Color("#126a79"))
-	play.pressed.connect(_start_game)
-	content.add_child(play)
+	play_button = Button.new()
+	play_button.text = "▶    ENTER THE FRONTIER"
+	play_button.custom_minimum_size = Vector2(0, 52 if compact_layout else 58)
+	_style_button(play_button, Color("#126a79"))
+	play_button.pressed.connect(_start_game)
+	content.add_child(play_button)
 	var footer := _label(11, Color("#7899a4"))
 	footer.text = "MOBILE + PC  •  EXPLORATION BUILD"
 	content.add_child(footer)
 
+func _build_hotbar(root: Control) -> void:
+	var bar := HBoxContainer.new()
+	bar.anchor_left = 0.5
+	bar.anchor_right = 0.5
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_left = -206
+	bar.offset_top = -70
+	bar.offset_right = 206
+	bar.offset_bottom = -12
+	bar.add_theme_constant_override("separation", 6)
+	root.add_child(bar)
+	var actions: Array[Callable] = [
+		func(): GameState.consume_berry(),
+		func(): GameState.craft_field_meal(),
+		func(): GameState.craft_flint_edge(),
+		func(): GameState.consume_field_meal()
+	]
+	for i in range(4):
+		var slot := Button.new()
+		slot.custom_minimum_size = Vector2(98, 54)
+		slot.text = str(i + 1)
+		slot.add_theme_font_size_override("font_size", 12)
+		_style_button(slot, Color("#102f3c"))
+		slot.pressed.connect(actions[i])
+		bar.add_child(slot)
+		hotbar_buttons.append(slot)
+
+func _toggle_inventory() -> void:
+	if is_instance_valid(inventory_panel):
+		inventory_panel.visible = not inventory_panel.visible
+
+func open_pause_menu() -> void:
+	if not is_instance_valid(menu_layer) or menu_layer.visible:
+		return
+	get_tree().paused = true
+	menu_layer.visible = true
+	if is_instance_valid(player):
+		player.set_physics_process(false)
+		player.set_process_unhandled_input(false)
+	if is_instance_valid(play_button):
+		play_button.text = "▶    RESUME EXPEDITION"
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 func _select_skin(index: int, preview: Control, name_label: Label) -> void:
 	GameState.player_skin_index = index
 	GameState.save_game()
@@ -220,6 +319,8 @@ func _select_skin(index: int, preview: Control, name_label: Label) -> void:
 func _start_game() -> void:
 	get_tree().paused = false
 	menu_layer.visible = false
+	if is_instance_valid(play_button):
+		play_button.text = "▶    RESUME EXPEDITION"
 	if is_instance_valid(player):
 		player.set_physics_process(true)
 		player.set_process_unhandled_input(true)
@@ -278,6 +379,13 @@ func _refresh() -> void:
 		if amount > 0:
 			parts.append("%s %d" % [key, amount])
 	inventory_label.text = "PACK  /  " + "   ·   ".join(PackedStringArray(parts))
+	if is_instance_valid(inventory_details_label):
+		inventory_details_label.text = "\n".join(PackedStringArray(parts)) if not parts.is_empty() else "Your pack is empty."
+	if hotbar_buttons.size() >= 4:
+		hotbar_buttons[0].text = "1  BERRY\nx%d" % int(GameState.inventory.get("Glowberry", 0))
+		hotbar_buttons[1].text = "2  MEAL\nCRAFT"
+		hotbar_buttons[2].text = "3  EDGE\n%s" % ("READY" if GameState.flint_edge_unlocked else "CRAFT")
+		hotbar_buttons[3].text = "4  EAT\nx%d" % int(GameState.inventory.get("Field Meal", 0))
 	quest_label.text = "CURRENT EXPEDITION   /   " + GameState.quest_objective()
 	if is_instance_valid(minimap):
 		minimap.queue_redraw()
