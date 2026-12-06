@@ -58,13 +58,19 @@ func _ready() -> void:
 
 	var name_tag := Label3D.new()
 	name_tag.text = creature_kind
-	name_tag.font_size = 28
-	name_tag.pixel_size = 0.009
+	name_tag.font_size = 18
+	name_tag.pixel_size = 0.0045
+	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_tag.outline_size = 6
+	name_tag.outline_modulate = Color(0.015, 0.035, 0.045, 0.95)
 	name_tag.position.y = 2.0
 	name_tag.modulate = Color(0.35, 0.85, 1.0) if creature_kind == "Riftmaw" else Color(1.0, 0.45, 0.2)
 	add_child(name_tag)
+	name_tag.visible = false
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(target):
+		name_tag.visible = global_position.distance_to(target.global_position) < 11.0
 	attack_timer = maxf(0.0, attack_timer - delta)
 	if not is_instance_valid(target):
 		var players := get_tree().get_nodes_in_group("player")
