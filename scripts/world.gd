@@ -194,7 +194,8 @@ func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PlayerScript)
-	player.position = Vector3(0, 1.0, 7.0)
+	player.position = GameState.player_position
+	player.rotation.y = GameState.player_yaw
 	add_child(player)
 
 func _material(color: Color) -> StandardMaterial3D:
