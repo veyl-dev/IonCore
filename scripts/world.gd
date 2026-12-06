@@ -25,9 +25,9 @@ func _process(delta: float) -> void:
 	var daylight := clampf(cos(day_time * TAU) * 0.5 + 0.5, 0.08, 1.0)
 	if is_instance_valid(sun):
 		sun.rotation_degrees = Vector3(-90.0 + day_time * 360.0, -32.0, 0.0)
-		sun.light_energy = daylight * 1.15
+		sun.light_energy = daylight * 1.8
 	if is_instance_valid(world_environment):
-		world_environment.environment.ambient_light_energy = 0.2 + daylight * 0.48
+		world_environment.environment.ambient_light_energy = 0.55 + daylight * 0.65
 		sky_material.sky_top_color = Color(0.006, 0.014, 0.035).lerp(Color(0.025, 0.09, 0.16), daylight)
 		sky_material.sky_horizon_color = Color(0.025, 0.04, 0.07).lerp(Color(0.23, 0.43, 0.48), daylight)
 
@@ -45,18 +45,21 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.42, 0.62, 0.7)
-	env.ambient_light_energy = 0.65
+	env.ambient_light_energy = 1.05
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.24, 0.39, 0.43)
+	env.fog_density = 0.006
 	world_environment.environment = env
 	add_child(world_environment)
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.8
 	sun.shadow_enabled = true
 	add_child(sun)
 
 func _build_landscape() -> void:
-	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.16, 0.24, 0.22), true)
+	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.24, 0.32, 0.28), true)
 	_add_box("Basalt Ridge", Vector3(-18, 2.5, -24), Vector3(18, 6, 7), Color(0.18, 0.23, 0.27), true)
 	_add_box("Murkglass Shelf", Vector3(25, 1.0, 17), Vector3(20, 3, 12), Color(0.12, 0.25, 0.26), true)
 	_add_box("North Boundary", Vector3(0, 5, -50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
@@ -64,6 +67,8 @@ func _build_landscape() -> void:
 	_add_box("East Boundary", Vector3(50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
 	_add_box("West Boundary", Vector3(-50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
 	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
+	_build_shardsfall_ruins()
+	_build_trail_markers()
 	_build_cinderfold_cavern()
 	_build_auralith_canopy()
 	_build_murkglass_fen()
@@ -341,3 +346,55 @@ func _add_fen_pool(position: Vector3, dimensions: Vector3) -> void:
 	water.material_override = water_mat
 	water.position = position
 	add_child(water)
+
+func _build_shardsfall_ruins() -> void:
+	# A readable landmark frames the starting camp and gives the player a visual anchor.
+	var stone := Color(0.29, 0.36, 0.39)
+	for x in [-4.8, 4.8]:
+		for z in [-8.0, -2.0]:
+			_add_box("Ruined Beacon Pillar", Vector3(x, 2.0, z), Vector3(0.85, 4.0, 0.85), stone, true)
+			_add_box("Pillar Cap", Vector3(x, 4.15, z), Vector3(1.25, 0.35, 1.25), Color(0.42, 0.52, 0.53), false)
+	_add_box("Ruined Beacon Lintel", Vector3(0, 4.0, -8.0), Vector3(10.2, 0.75, 0.9), stone, true)
+	_add_box("Beacon Pedestal", Vector3(0, 0.45, -5.0), Vector3(2.4, 0.9, 2.4), Color(0.22, 0.31, 0.34), true)
+	var core := MeshInstance3D.new()
+	var core_mesh := PrismMesh.new()
+	core_mesh.size = Vector3(0.75, 1.9, 0.75)
+	core.mesh = core_mesh
+	core.position = Vector3(0, 1.8, -5.0)
+	var core_mat := _material(Color(0.08, 0.65, 0.8))
+	core_mat.emission_enabled = true
+	core_mat.emission = Color(0.02, 0.42, 0.62)
+	core.material_override = core_mat
+	add_child(core)
+	var beacon_light := OmniLight3D.new()
+	beacon_light.position = Vector3(0, 2.1, -5.0)
+	beacon_light.light_color = Color(0.08, 0.72, 1.0)
+	beacon_light.light_energy = 1.4
+	beacon_light.omni_range = 12.0
+	add_child(beacon_light)
+
+func _build_trail_markers() -> void:
+	var path_mat := _material(Color(0.34, 0.38, 0.35))
+	for i in range(9):
+		var slab := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(2.8, 0.12, 1.6)
+		slab.mesh = mesh
+		slab.material_override = path_mat
+		slab.position = Vector3(0, 0.02, 1.5 + float(i) * 2.1)
+		slab.rotation_degrees.y = randf_range(-5.0, 5.0)
+		add_child(slab)
+	for point in [Vector3(-13, 0, -13), Vector3(13, 0, -13), Vector3(-13, 0, 13), Vector3(13, 0, 13)]:
+		_add_rock_cluster(point)
+	
+func _add_rock_cluster(center: Vector3) -> void:
+	for i in range(4):
+		var rock := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = randf_range(0.5, 1.1)
+		mesh.height = mesh.radius * 1.4
+		rock.mesh = mesh
+		rock.position = center + Vector3(randf_range(-1.5, 1.5), mesh.height * 0.35, randf_range(-1.5, 1.5))
+		rock.scale = Vector3(1.0, randf_range(0.7, 1.3), 1.0)
+		rock.material_override = _material(Color(0.24, 0.29, 0.31))
+		add_child(rock)
