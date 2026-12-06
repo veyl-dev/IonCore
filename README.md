@@ -15,7 +15,9 @@
 - First-person 3D movement and camera.
 - Keyboard/mouse controls for PC.
 - Touch joystick, touch look zone, and on-screen action buttons for mobile.
-- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.\n- Auralith Canopy landmark grove and a Cinderfold mineral cavern.\n- A 8-minute day/night lighting and sky cycle.
+- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.
+- Auralith Canopy landmark grove and a Cinderfold mineral cavern.
+- An eight-minute day/night lighting and sky cycle.
 - Cinderfold mineral cavern with a signposted passage, glowing vents, and rare deposits.
 - Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
 - Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
@@ -45,7 +47,12 @@ This is an early prototype, not a finished production release. It has not yet be
 | Look | Mouse | Drag in upper-right look zone |
 | Jump | Space | Jump button |
 | Harvest / interact | E | Use / Harvest |
-| Strike | F | Strike |\n| Eat Glowberry | 1 | Eat |\n| Craft Field Meal | 2 | Craft Meal |\n| Craft Flint Edge | 3 | Flint Edge |\n| Resonance pulse | R | Resonance |\n| Toggle Ion Lantern | L | Lantern |
+| Strike | F | Strike |
+| Eat Glowberry | 1 | Eat |
+| Craft Field Meal | 2 | Craft Meal |
+| Craft Flint Edge | 3 | Flint Edge |
+| Resonance pulse | R | Resonance |
+| Toggle Ion Lantern | L | Lantern |
 | Eat Glowberry | — | Eat |
 | Craft Field Meal | — | Craft Meal |
 
