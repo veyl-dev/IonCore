@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 @export var creature_kind := "Riftmaw"
 @export var move_speed := 2.7
+@export var aggro_range := 28.0
 @export var max_health := 70.0
 @export var attack_damage := 8.0
 @export var reward_item := "Ion Shard"
@@ -75,17 +76,20 @@ func _physics_process(delta: float) -> void:
 		var offset := target.global_position - global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance > 1.5:
+		if distance <= aggro_range and distance > 1.5:
 			var direction := offset.normalized()
 			velocity.x = direction.x * move_speed
 			velocity.z = direction.z * move_speed
 			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
-		else:
+		elif distance <= 1.5:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
 			if attack_timer <= 0.0:
 				GameState.take_damage(attack_damage)
 				attack_timer = 1.6
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * 2.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed * 2.0 * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta)
