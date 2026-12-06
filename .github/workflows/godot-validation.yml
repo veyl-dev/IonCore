@@ -1,4 +1,4 @@
-name: Godot validation and Android build
+name: Godot validation and multiplatform builds
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   pull_request:
 
 jobs:
-  validate:
+  validate-and-export:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -47,16 +47,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Export Windows debug build
+      - name: Export Windows debug executable
         run: |
           mkdir -p build/windows
-          docker run --rm \\
-            -v "$PWD:/project" \\
-            -w /project \\
-            barichello/godot-ci:4.3 \\
+          docker run --rm \
+            -v "$PWD:/project" \
+            -w /project \
+            barichello/godot-ci:4.3 \
             godot --headless --path . --export-debug "Windows Desktop" build/windows/IonCore.exe
 
-      - name: Upload Windows debug build
+      - name: Upload Windows debug executable
         uses: actions/upload-artifact@v4
         with:
           name: IonCore-Windows-debug
