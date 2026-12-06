@@ -286,12 +286,12 @@ func _build_hotbar(root: Control) -> void:
 	root.add_child(bar)
 	var actions: Array[Callable] = [
 		func(): GameState.consume_berry(),
-		func(): GameState.consume_field_meal(),
+		func(): GameState.craft_field_meal(),
 		func(): GameState.craft_flint_edge(),
-		func(): GameState.craft_field_meal()
+		func(): GameState.consume_field_meal()
 	]
-	var icons := ["✦", "✚", "⚔", "◆"]
-	var labels := ["GLOWBERRY", "FIELD MEAL", "FLINT EDGE", "CRAFT MEAL"]
+	var icons := ["✦", "⚒", "⚔", "✚"]
+	var labels := ["GLOWBERRY", "CRAFT MEAL", "FLINT EDGE", "FIELD MEAL"]
 	var rarities := [Color("#a987ff"), Color("#ffb45f"), Color("#55e8f2"), Color("#63d9b4")]
 	for i in range(4):
 		var slot := HotbarSlot.new()
@@ -436,9 +436,9 @@ func _refresh() -> void:
 	if hotbar_buttons.size() >= 4:
 		var counts := [
 			"x%d" % int(GameState.inventory.get("Glowberry", 0)),
-			"x%d" % int(GameState.inventory.get("Field Meal", 0)),
+			"CRAFT",
 			"READY" if GameState.flint_edge_unlocked else "LOCKED",
-			"CRAFT"
+			"x%d" % int(GameState.inventory.get("Field Meal", 0))
 		]
 		for index in range(4):
 			var slot := hotbar_buttons[index] as HotbarSlot
