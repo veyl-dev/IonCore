@@ -17,6 +17,7 @@ var mobile_buttons: Array[Button] = []
 var touch_controls: Array[Control] = []
 var menu_layer: Control
 var hud_root: Control
+var lobby_backdrop: Control
 var play_button: Button
 var inventory_panel: PanelContainer
 var inventory_details_label: Label
@@ -39,6 +40,8 @@ func _ready() -> void:
 	_build_main_menu()
 	menu_layer.theme = shared_ui_theme
 	hud_root.visible = false
+	hud_root.process_mode = Node.PROCESS_MODE_DISABLED
+	lobby_backdrop.set_process(true)
 	GameState.stats_changed.connect(_refresh)
 	GameState.inventory_changed.connect(_refresh)
 	GameState.quest_changed.connect(_refresh)
@@ -222,11 +225,11 @@ func _build_main_menu() -> void:
 	shade.color = Color(0.008, 0.025, 0.04, 0.78)
 	menu_layer.add_child(shade)
 
-	var backdrop := Control.new()
-	backdrop.set_script(LobbyBackdropScript)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu_layer.add_child(backdrop)
+	lobby_backdrop = Control.new()
+	lobby_backdrop.set_script(LobbyBackdropScript)
+	lobby_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lobby_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_layer.add_child(lobby_backdrop)
 
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var compact_layout := viewport_size.x < 980.0 or viewport_size.y > viewport_size.x
@@ -355,6 +358,9 @@ func open_pause_menu() -> void:
 	IonAudioScript.play(self, "tap")
 	if is_instance_valid(hud_root):
 		hud_root.visible = false
+		hud_root.process_mode = Node.PROCESS_MODE_DISABLED
+	if is_instance_valid(lobby_backdrop):
+		lobby_backdrop.set_process(true)
 	menu_layer.visible = true
 	menu_layer.modulate.a = 0.0
 	var menu_tween := create_tween()
@@ -378,8 +384,11 @@ func _start_game() -> void:
 	IonAudioScript.play(self, "confirm")
 	get_tree().paused = false
 	if is_instance_valid(hud_root):
+		hud_root.process_mode = Node.PROCESS_MODE_INHERIT
 		hud_root.visible = true
 		hud_root.modulate.a = 0.0
+	if is_instance_valid(lobby_backdrop):
+		lobby_backdrop.set_process(false)
 		var hud_tween := create_tween()
 		hud_tween.tween_property(hud_root, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(menu_layer):
