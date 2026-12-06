@@ -26,7 +26,7 @@ Rule: extend existing systems; do not remove working features without an explici
 14. **DONE** — Add chunk unloading and safe resource/node lifecycle handling.
 15. **DONE** — Add river paths and shoreline blending.
 16. **DONE** — Add cave density sampling and underground entrances.
-17. **TODO** — Implement lush forest biome profile and smooth boundary blending.
+17. **DONE** — Implement lush forest biome profile and smooth boundary blending.
 18. **TODO** — Implement desert biome profile and vegetation.
 19. **TODO** — Implement snowy tundra biome profile and snow mood.
 20. **TODO** — Implement swamp biome profile and water/reed variation.
@@ -65,9 +65,9 @@ Rule: extend existing systems; do not remove working features without an explici
 47. **TODO** — Run final Godot import, headless smoke test, Android export, and Windows export; fix any failures.
 
 ## STATUS
-- DONE: Tasks 1–16.
-- IN PROGRESS: Task 17.
-- TODO: Tasks 17–47.
+- DONE: Tasks 1–17.
+- IN PROGRESS: Task 18.
+- TODO: Tasks 18–47.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -87,6 +87,7 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added chunk-coordinate metadata and distance-based unloading with a one-chunk hysteresis margin; freed nodes and collisions are removed from the streamer dictionary. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added meandering river paths, noise-carved channels, animated water patches, and sand-tinted shore transitions to procedural chunks. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added 3D cave-density sampling and deterministic cave entrance placement. Streamed chunks can now generate a dark cave-mouth arch, glowing crystal markers, and a cave trigger area. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added normalized climate-based biome weights and blended vertex colors across biome borders. Lush forest retains its own ground/rock palette while transitions become gradual. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
