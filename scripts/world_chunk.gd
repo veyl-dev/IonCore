@@ -9,6 +9,7 @@ var resolution := 8
 var generator
 var river_surface_material: ShaderMaterial
 var swamp_water_material: ShaderMaterial
+var lava_surface_material: ShaderMaterial
 
 func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, world_generator) -> void:
 	chunk_coord = coord
@@ -17,6 +18,7 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	generator = world_generator
 	river_surface_material = WaterSurfaceScript.create_material(Color(0.035, 0.34, 0.48, 0.82), 0.28)
 	swamp_water_material = WaterSurfaceScript.create_material(Color(0.025, 0.22, 0.16, 0.86), 0.18)
+	lava_surface_material = WaterSurfaceScript.create_material(Color(0.92, 0.16, 0.025, 0.94), 0.12)
 	position = Vector3(float(coord.x) * chunk_size, 0.0, float(coord.y) * chunk_size)
 	name = "TerrainChunk_%d_%d" % [coord.x, coord.y]
 	set_meta("chunk_coord", coord)
@@ -75,7 +77,65 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	_add_desert_vegetation()
 	_add_snowy_tundra_vegetation()
 	_add_swamp_vegetation()
+	_add_volcanic_features()
 
+func _add_volcanic_features() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(chunk_coord.x * 19349663 + chunk_coord.y * 73856093 + 7102026)
+	var spire_transforms: Array[Transform3D] = []
+	var candidates := 14 if OS.has_feature("mobile") else 28
+	for index in range(candidates):
+		var local_x := rng.randf_range(1.0, chunk_size - 1.0)
+		var local_z := rng.randf_range(1.0, chunk_size - 1.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "volcanic_wasteland":
+			continue
+		if generator.sample_river_distance(global_x, global_z) < 8.0:
+			continue
+		var scale_value := rng.randf_range(0.65, 1.35)
+		var height: float = generator.sample_height(global_x, global_z)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(scale_value, scale_value, scale_value))
+		spire_transforms.append(Transform3D(basis, Vector3(local_x, height + 0.9 * scale_value, local_z)))
+	if not spire_transforms.is_empty():
+		var spire_mesh := PrismMesh.new()
+		spire_mesh.size = Vector3(0.82, 1.8, 0.82)
+		var spire_material := StandardMaterial3D.new()
+		spire_material.albedo_color = Color("#3b2929")
+		spire_material.roughness = 0.88
+		spire_material.emission_enabled = true
+		spire_material.emission = Color("#40180f")
+		_add_multimesh_batch("ObsidianSpireBatch", spire_mesh, spire_material, spire_transforms)
+
+	var fissure_candidates := 3 if OS.has_feature("mobile") else 6
+	var added_light := false
+	for index in range(fissure_candidates):
+		var local_x := rng.randf_range(2.0, chunk_size - 2.0)
+		var local_z := rng.randf_range(2.0, chunk_size - 2.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "volcanic_wasteland":
+			continue
+		var fissure_mesh := PlaneMesh.new()
+		fissure_mesh.size = Vector2(rng.randf_range(2.0, 3.8), rng.randf_range(0.55, 1.2))
+		fissure_mesh.subdivide_width = 3
+		fissure_mesh.subdivide_depth = 2
+		var fissure := MeshInstance3D.new()
+		fissure.name = "LavaFissure"
+		fissure.mesh = fissure_mesh
+		fissure.position = Vector3(local_x, generator.sample_height(global_x, global_z) + 0.035, local_z)
+		fissure.rotation.y = rng.randf_range(0.0, TAU)
+		fissure.material_override = lava_surface_material
+		fissure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fissure)
+		if not added_light and not OS.has_feature("mobile"):
+			var heat_light := OmniLight3D.new()
+			heat_light.position = fissure.position + Vector3(0, 0.35, 0)
+			heat_light.light_color = Color("#ff5a24")
+			heat_light.light_energy = 0.38
+			heat_light.omni_range = 4.2
+			add_child(heat_light)
+			added_light = true
 func _add_swamp_vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(chunk_coord.x * 83492791 + chunk_coord.y * 73856093 + 3102026)
