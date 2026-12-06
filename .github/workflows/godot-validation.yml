@@ -1,0 +1,73 @@
+name: Godot validation and multiplatform builds
+
+on:
+  push:
+    branches:
+      - main
+      - godot/standalone-foundation
+  pull_request:
+    branches:
+      - main
+      - godot/standalone-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ioncore-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Import project and parse scripts
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/project" -w /project barichello/godot-ci:4.3 godot --headless --editor --path . --quit 2>&1 | tee godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|Compile Error|Failed to load script" godot-import.log; then
+            echo "Godot import reported script or project errors."
+            exit 1
+          fi
+
+      - name: Run headless scene smoke test
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/project" -w /project barichello/godot-ci:4.3 godot --headless --path . --quit-after 10 2>&1 | tee godot-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|Compile Error|Failed to load script|Invalid call|Invalid set index|Invalid get index" godot-smoke.log; then
+            echo "Godot smoke test reported runtime errors."
+            exit 1
+          fi
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build/android
+          docker run --rm -v "$PWD:/project" -w /project barichello/godot-ci:4.3 godot --headless --path . --export-debug "Android" build/android/IonCore-debug.apk
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IonCore-Android-debug
+          path: build/android/IonCore-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Export Windows debug executable
+        run: |
+          mkdir -p build/windows
+          docker run --rm -v "$PWD:/project" -w /project barichello/godot-ci:4.3 godot --headless --path . --export-debug "Windows Desktop" build/windows/IonCore.exe
+
+      - name: Upload Windows debug executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: IonCore-Windows-debug
+          path: build/windows/IonCore.exe
+          if-no-files-found: error
+          retention-days: 14
