@@ -121,7 +121,7 @@ func _make_emitter(emitter_name: String, particle_count: int, duration: float, e
 func _update_biome_tint() -> void:
 	if world_generator == null or not is_instance_valid(follow_target) or emitters.size() < 2:
 		return
-	var biome := world_generator.sample_biome(follow_target.global_position.x, follow_target.global_position.z)
+	var biome: String = world_generator.sample_biome(follow_target.global_position.x, follow_target.global_position.z)
 	var firefly_material := Color("#7d65df")
 	var spore_material := Color("#167d83")
 	match biome:
