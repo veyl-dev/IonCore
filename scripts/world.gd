@@ -5,6 +5,11 @@ const ResourceScript = preload("res://scripts/resource_node.gd")
 const RiftmawScript = preload("res://scripts/riftmaw.gd")
 const EiraScript = preload("res://scripts/eira_venn.gd")
 
+var world_environment: WorldEnvironment
+var sky_material: ProceduralSkyMaterial
+var sun: DirectionalLight3D
+var day_time := 0.18
+
 func _ready() -> void:
 	_build_environment()
 	_build_landscape()
@@ -13,12 +18,23 @@ func _ready() -> void:
 	_spawn_wildlife()
 	_spawn_eira()
 
+func _process(delta: float) -> void:
+	day_time = fposmod(day_time + delta / 480.0, 1.0)
+	var daylight := clampf(cos(day_time * TAU) * 0.5 + 0.5, 0.08, 1.0)
+	if is_instance_valid(sun):
+		sun.rotation_degrees = Vector3(-90.0 + day_time * 360.0, -32.0, 0.0)
+		sun.light_energy = daylight * 1.15
+	if is_instance_valid(world_environment):
+		world_environment.environment.ambient_light_energy = 0.2 + daylight * 0.48
+		sky_material.sky_top_color = Color(0.006, 0.014, 0.035).lerp(Color(0.025, 0.09, 0.16), daylight)
+		sky_material.sky_horizon_color = Color(0.025, 0.04, 0.07).lerp(Color(0.23, 0.43, 0.48), daylight)
+
 func _build_environment() -> void:
-	var environment := WorldEnvironment.new()
+	world_environment = WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
+	sky_material = ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color(0.025, 0.09, 0.16)
 	sky_material.sky_horizon_color = Color(0.23, 0.43, 0.48)
 	sky_material.ground_bottom_color = Color(0.025, 0.045, 0.05)
@@ -29,9 +45,9 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.42, 0.62, 0.7)
 	env.ambient_light_energy = 0.65
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.environment = env
-	add_child(environment)
-	var sun := DirectionalLight3D.new()
+	world_environment.environment = env
+	add_child(world_environment)
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
@@ -47,6 +63,7 @@ func _build_landscape() -> void:
 	_add_box("West Boundary", Vector3(-50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
 	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
 	_build_cinderfold_cavern()
+	_build_auralith_canopy()
 	for i in range(18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
@@ -206,12 +223,12 @@ func _build_cinderfold_cavern() -> void:
 	_add_box("Cinderfold Right Wall", Vector3(35, 2.4, 4.2), Vector3(27, 4.8, 0.9), Color(0.12, 0.13, 0.16), true)
 	_add_box("Cinderfold Roof", Vector3(35, 5.0, 0), Vector3(27, 0.9, 8.5), Color(0.08, 0.1, 0.13), true)
 	_add_box("Cinderfold Back Wall", Vector3(48.2, 2.4, 0), Vector3(0.9, 4.8, 8.5), Color(0.12, 0.13, 0.16), true)
-	_add_box("Cinderfold Signpost", Vector3(20.5, 1.5, 0), Vector3(0.25, 3.0, 0.25), Color(0.27, 0.2, 0.13), true)
+	_add_box("Cinderfold Signpost", Vector3(20.5, 1.5, -6.0), Vector3(0.25, 3.0, 0.25), Color(0.27, 0.2, 0.13), true)
 	var sign := Label3D.new()
 	sign.text = "CINDERFOLD  →"
 	sign.font_size = 48
 	sign.pixel_size = 0.008
-	sign.position = Vector3(20.5, 3.3, 0)
+	sign.position = Vector3(20.5, 3.3, -6.0)
 	sign.rotation_degrees.y = 90
 	sign.modulate = Color(1.0, 0.55, 0.25)
 	add_child(sign)
@@ -245,3 +262,24 @@ func _spawn_eira() -> void:
 	eira.set_script(EiraScript)
 	eira.position = Vector3(-5, 0, 4)
 	add_child(eira)
+
+func _build_auralith_canopy() -> void:
+	var center := Vector3(-31, 0, -29)
+	for i in range(8):
+		var angle := TAU * float(i) / 8.0
+		var radius := 8.0 + float(i % 2) * 2.0
+		var position := center + Vector3(cos(angle) * radius, 0, sin(angle) * radius)
+		_add_auralith_growth(position, 3.0 if i % 2 == 0 else 2.2)
+	var canopy_sign := Label3D.new()
+	canopy_sign.text = "AURALITH CANOPY"
+	canopy_sign.font_size = 44
+	canopy_sign.pixel_size = 0.008
+	canopy_sign.position = Vector3(-31, 3.2, -17)
+	canopy_sign.modulate = Color(0.45, 0.9, 1.0)
+	add_child(canopy_sign)
+	var heart := OmniLight3D.new()
+	heart.position = center + Vector3(0, 2.0, 0)
+	heart.light_color = Color(0.12, 0.65, 1.0)
+	heart.light_energy = 1.1
+	heart.omni_range = 18.0
+	add_child(heart)
