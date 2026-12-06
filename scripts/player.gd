@@ -52,6 +52,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				GameState.craft_field_meal()
 			KEY_3:
 				GameState.craft_flint_edge()
+			KEY_4:
+				GameState.consume_field_meal()
 			KEY_R:
 				GameState.trigger_resonance()
 			KEY_L:
