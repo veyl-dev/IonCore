@@ -75,6 +75,7 @@ func _build_landscape() -> void:
 	_build_cinderfold_cavern()
 	_build_auralith_canopy()
 	_build_murkglass_fen()
+	_build_ground_details()
 	for i in range(10 if OS.has_feature("mobile") else 18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
@@ -86,6 +87,65 @@ func _build_landscape() -> void:
 		var z := randf_range(-46, 46)
 		if Vector2(x, z).length() > 11.0:
 			_add_tree(Vector3(x, 0, z), randf_range(0.75, 1.3))
+
+func _build_ground_details() -> void:
+	# Small, low-poly surface accents break up the large flat ground without heavy draw calls.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 72419
+	var pebble_count := 34 if OS.has_feature("mobile") else 72
+	var pebble_colors := [Color("#46534e"), Color("#59615a"), Color("#6a6254"), Color("#354b4b")]
+	for i in range(pebble_count):
+		var x := rng.randf_range(-46.0, 46.0)
+		var z := rng.randf_range(-46.0, 46.0)
+		if Vector2(x, z).length() < 10.0:
+			continue
+		if x > 22.0 and x < 49.0 and absf(z) < 5.8:
+			continue
+		var pebble := MeshInstance3D.new()
+		var pebble_mesh := SphereMesh.new()
+		pebble_mesh.radius = rng.randf_range(0.16, 0.42)
+		pebble_mesh.height = pebble_mesh.radius * rng.randf_range(0.55, 1.1)
+		pebble_mesh.radial_segments = 6
+		pebble_mesh.rings = 3
+		pebble.mesh = pebble_mesh
+		pebble.position = Vector3(x, 0.015 + pebble_mesh.height * 0.28, z)
+		pebble.rotation_degrees = Vector3(rng.randf_range(-18, 18), rng.randf_range(0, 180), rng.randf_range(-18, 18))
+		pebble.scale = Vector3(rng.randf_range(0.8, 1.5), rng.randf_range(0.65, 1.0), rng.randf_range(0.8, 1.4))
+		pebble.material_override = _material(pebble_colors[rng.randi_range(0, pebble_colors.size() - 1)])
+		pebble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(pebble)
+
+	var patch_count := 12 if OS.has_feature("mobile") else 24
+	for i in range(patch_count):
+		var x := rng.randf_range(-43.0, 43.0)
+		var z := rng.randf_range(-43.0, 43.0)
+		if Vector2(x, z).length() < 12.0:
+			continue
+		var patch := MeshInstance3D.new()
+		var patch_mesh := CylinderMesh.new()
+		patch_mesh.top_radius = rng.randf_range(0.8, 1.8)
+		patch_mesh.bottom_radius = patch_mesh.top_radius
+		patch_mesh.height = 0.035
+		patch_mesh.radial_segments = 7
+		patch.mesh = patch_mesh
+		patch.position = Vector3(x, -0.075, z)
+		patch.rotation_degrees.y = rng.randf_range(0.0, 180.0)
+		patch.material_override = _material(Color("#344d3d") if i % 2 == 0 else Color("#46513b"))
+		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(patch)
+
+	# A few angular outcrops frame the route and make the horizon less box-like.
+	for cluster in [Vector3(-39, 0, -12), Vector3(-39, 0, 16), Vector3(12, 0, -42), Vector3(-12, 0, 42)]:
+		for rock_index in range(3):
+			var rock := MeshInstance3D.new()
+			var rock_mesh := PrismMesh.new()
+			rock_mesh.size = Vector3(rng.randf_range(1.4, 2.8), rng.randf_range(1.0, 2.6), rng.randf_range(1.4, 2.8))
+			rock.mesh = rock_mesh
+			rock.position = cluster + Vector3(rng.randf_range(-1.4, 1.4), rock_mesh.size.y * 0.48, rng.randf_range(-1.4, 1.4))
+			rock.rotation_degrees = Vector3(rng.randf_range(-12, 12), rng.randf_range(0, 180), rng.randf_range(-12, 12))
+			rock.material_override = _material(Color("#303e40") if rock_index == 0 else Color("#465252"))
+			rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(rock)
 
 func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, collision: bool) -> void:
 	var body := StaticBody3D.new() if collision else Node3D.new()
