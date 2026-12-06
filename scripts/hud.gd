@@ -31,7 +31,7 @@ func _ready() -> void:
 	_make_button(root, "STRIKE", Vector2(-170, -78), Vector2(150, 54), func(): if is_instance_valid(player): player.attack())
 	_make_button(root, "JUMP", Vector2(-335, -80), Vector2(110, 54), func(): if is_instance_valid(player) and player.is_on_floor(): player.velocity.y = 5.2)
 	_make_button(root, "EAT", Vector2(20, -78), Vector2(90, 48), func(): GameState.consume_berry())
-	_make_button(root, "CRAFT MEAL", Vector2(20, -135), Vector2(130, 48), func(): GameState.craft_field_meal())
+	_make_button(root, "CRAFT MEAL", Vector2(20, -135), Vector2(130, 48), func(): GameState.craft_field_meal())\n\t_make_button(root, "FLINT EDGE", Vector2(20, -192), Vector2(130, 48), func(): GameState.craft_flint_edge())\n\t_make_button(root, "RESONANCE", Vector2(-170, -210), Vector2(150, 48), func(): GameState.trigger_resonance())
 	joystick = TouchJoystick.new()
 	joystick.anchor_left = 0.0
 	joystick.anchor_right = 0.0
