@@ -22,7 +22,7 @@ Rule: extend existing systems; do not remove working features without an explici
 
 ### World and biomes
 12. **DONE** — Add deterministic FastNoiseLite terrain height and biome sampling.
-13. **TODO** — Add chunk coordinate model, chunk generation, and near-player chunk loading.
+13. **DONE** — Add chunk coordinate model, chunk generation, and near-player chunk loading.
 14. **TODO** — Add chunk unloading and safe resource/node lifecycle handling.
 15. **TODO** — Add river paths and shoreline blending.
 16. **TODO** — Add cave density sampling and underground entrances.
@@ -87,7 +87,8 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added player camera shake on damage/strikes, creature material hit flashes, and short CPU particle impact bursts. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added an original vector-painted frontier backdrop, responsive centered lobby layout for portrait screens, updated outfit swatches, and a more detailed character preview. Fixed CanvasLayer viewport sizing after CI caught an invalid get_viewport_rect() call. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added a four-slot interactive hotbar, inventory popover panel, pause/resume button and Escape-key pause flow, plus a 50m minimap radius with range rings and throttled redraw. CI passed import, smoke test, Android APK export, and Windows EXE export.
-- 2026-12-06 — Added deterministic FastNoiseLite height, detail, heat, moisture, and cavern noise samplers with eight biome profiles. Connected the sampler to seeded world setup and procedural ground scatter. Fixed the missing world_generator field caught by CI; latest full build passed.
+- 2026-12-06 — Added deterministic FastNoiseLite height, detail, heat, moisture, and cavern noise samplers with eight biome profiles. Connected the sampler to seeded world setup and procedural ground scatter. Fixed the missing world_generator field caught by CI; full build passed.
+- 2026-12-06 — Added WorldChunk mesh/collision generation and a player-centered ChunkStreamer. The streamer keeps the handcrafted 100×100 hub intact and loads 24-unit terrain tiles outside it. Mobile uses lower mesh resolution. CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The current playable world is a fixed 100×100 handcrafted area; deterministic noise sampling is ready, but streamed terrain chunks are not yet integrated.
