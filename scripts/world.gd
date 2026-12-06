@@ -326,9 +326,9 @@ func _spawn_ambient_emitters() -> void:
 		var emitter := AudioStreamPlayer3D.new()
 		emitter.name = String(region[0]).replace(" ", "") + "Ambience"
 		emitter.set_script(AmbientAudioScript)
-		emitter.biome_key = String(region[0]).to_lower().replace(" ", "_")
-		emitter.base_frequency = float(region[2])
-		emitter.noise_amount = float(region[3])
+		emitter.set("biome_key", String(region[0]).to_lower().replace(" ", "_"))
+		emitter.set("base_frequency", float(region[2]))
+		emitter.set("noise_amount", float(region[3]))
 		emitter.position = region[1]
 		add_child(emitter)
 
