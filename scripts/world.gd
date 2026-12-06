@@ -9,6 +9,7 @@ const AtmosphereScript = preload("res://scripts/atmosphere_polish.gd")
 const WaterSurfaceScript = preload("res://scripts/water_surface.gd")
 const FoliageSwayScript = preload("res://scripts/foliage_sway.gd")
 const WeatherControllerScript = preload("res://scripts/weather_controller.gd")
+const AmbientAudioScript = preload("res://scripts/ambient_audio.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_spawn_resources()
 	_spawn_player()
 	_spawn_weather()
+	_spawn_ambient_emitters()
 	_spawn_wildlife()
 	_spawn_eira()
 	_restore_beacons()
@@ -312,6 +314,23 @@ func _spawn_weather() -> void:
 	add_child(weather_controller)
 	var player_node := get_tree().get_first_node_in_group("player") as Node3D
 	weather_controller.setup(player_node, world_environment)
+
+func _spawn_ambient_emitters() -> void:
+	var regions := [
+		["Shardsfall", Vector3(0, 2, 0), 52.0, 0.004],
+		["Auralith Canopy", Vector3(-31, 2, -29), 84.0, 0.003],
+		["Murkglass Fen", Vector3(34, 2, -31), 38.0, 0.007],
+		["Cinderfold", Vector3(36, 2, 0), 29.0, 0.005]
+	]
+	for region in regions:
+		var emitter := AudioStreamPlayer3D.new()
+		emitter.name = String(region[0]).replace(" ", "") + "Ambience"
+		emitter.set_script(AmbientAudioScript)
+		emitter.biome_key = String(region[0]).to_lower().replace(" ", "_")
+		emitter.base_frequency = float(region[2])
+		emitter.noise_amount = float(region[3])
+		emitter.position = region[1]
+		add_child(emitter)
 
 func _spawn_wildlife() -> void:
 	for spawn_position in [Vector3(14, 0.2, -4), Vector3(-21, 0.2, -17)]:
