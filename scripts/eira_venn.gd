@@ -9,17 +9,19 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.9
 	add_child(collision)
+
 	var body := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.42
 	mesh.height = 1.8
 	body.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.72, 0.55, 0.34)
-	mat.roughness = 0.82
-	body.material_override = mat
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color(0.72, 0.55, 0.34)
+	body_mat.roughness = 0.82
+	body.material_override = body_mat
 	body.position.y = 0.9
 	add_child(body)
+
 	var hood := MeshInstance3D.new()
 	var hood_mesh := SphereMesh.new()
 	hood_mesh.radius = 0.48
@@ -30,6 +32,7 @@ func _ready() -> void:
 	hood.material_override = hood_mat
 	hood.position.y = 1.62
 	add_child(hood)
+
 	var name_tag := Label3D.new()
 	name_tag.text = "EIRA VENN  •  EXPEDITION GUIDE"
 	name_tag.font_size = 36
@@ -44,21 +47,21 @@ func interact() -> void:
 			GameState.advance_quest(1)
 			GameState.message_requested.emit("Eira: The Shardsfall has changed. Help me gather supplies for the first expedition.")
 		1:
-			var cost := {"Driftwood": 5, "Basalt Shard": 3, "Ion Shard": 2}
-			if not GameState.has_items(cost):
+			var first_expedition_cost := {"Driftwood": 5, "Basalt Shard": 3, "Ion Shard": 2}
+			if not GameState.has_items(first_expedition_cost):
 				GameState.message_requested.emit("Eira: I still need 5 Driftwood, 3 Basalt Shards, and 2 Ion Shards.")
 				return
-			GameState.spend_items(cost)
+			GameState.spend_items(first_expedition_cost)
 			GameState.add_item("Ion Lantern", 1)
 			GameState.add_item("Glowberry", 3)
 			GameState.advance_quest(2)
 			GameState.message_requested.emit("Eira: Excellent. Take this Ion Lantern. Now survey the Cinderfold deposits.")
 		2:
-			var cost := {"Mireglass": 2, "Cinder Ore": 2, "Auralith Bloom": 2}
-			if not GameState.has_items(cost):
+			var survey_cost := {"Mireglass": 2, "Cinder Ore": 2, "Auralith Bloom": 2}
+			if not GameState.has_items(survey_cost):
 				GameState.message_requested.emit("Eira: Bring me 2 Mireglass, 2 Cinder Ore, and 2 Auralith Bloom from Cinderfold.")
 				return
-			GameState.spend_items(cost)
+			GameState.spend_items(survey_cost)
 			GameState.add_item("Ion Shard", 4)
 			GameState.add_item("Glowberry", 5)
 			GameState.advance_quest(3)
