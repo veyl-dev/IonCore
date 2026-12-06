@@ -30,7 +30,7 @@ Rule: extend existing systems; do not remove working features without an explici
 18. **DONE** — Implement desert biome profile and vegetation.
 19. **DONE** — Implement snowy tundra biome profile and snow mood.
 20. **DONE** — Implement swamp biome profile and water/reed variation.
-21. **TODO** — Implement volcanic wasteland biome profile and heat accents.
+21. **DONE** — Implement volcanic wasteland biome profile and heat accents.
 22. **TODO** — Implement mushroom jungle biome profile and bioluminescence.
 23. **TODO** — Implement floating-island biome landmarks.
 24. **TODO** — Implement crystal cave biome profile.
@@ -65,9 +65,9 @@ Rule: extend existing systems; do not remove working features without an explici
 47. **TODO** — Run final Godot import, headless smoke test, Android export, and Windows export; fix any failures.
 
 ## STATUS
-- DONE: Tasks 1–20.
-- IN PROGRESS: Task 21.
-- TODO: Tasks 21–47.
+- DONE: Tasks 1–21.
+- IN PROGRESS: Task 22.
+- TODO: Tasks 22–47.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -90,7 +90,8 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added normalized climate-based biome weights and blended vertex colors across biome borders. Lush forest retains its own ground/rock palette while transitions become gradual. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added desert dune ripples, a dedicated arid vegetation palette, and deterministic MultiMesh succulent clusters in desert chunks. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added snowy tundra snow-drift shaping, a cold vegetation palette, batched snow pine trunks/canopies, and biome-aware automatic snow weather. CI passed import, smoke test, Android APK export, and Windows EXE export.
-- 2026-12-06 — Added swamp marsh mounds, swamp-tinted river water, small animated marsh pools, and batched reed/cattail vegetation. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added swamp marsh mounds, swamp-tinted river water, small animated marsh pools, and batched reed/cattail vegetation. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added volcanic ridge shaping, batched obsidian spires, animated lava fissure surfaces, and a single desktop-only heat accent light per chunk. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
