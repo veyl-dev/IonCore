@@ -13,6 +13,8 @@ var attack_timer := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var target: Node3D
 var name_tag: Label3D
+var body_material: StandardMaterial3D
+var body_base_color := Color("#0b1a20")
 
 func _ready() -> void:
 	add_to_group("hostile")
@@ -31,10 +33,11 @@ func _ready() -> void:
 	mesh.height = 1.35
 	body.mesh = mesh
 	body.scale = Vector3(1.0, 0.92, 1.28)
-	var hide_mat := StandardMaterial3D.new()
-	hide_mat.albedo_color = Color(0.11, 0.16, 0.2) if creature_kind == "Riftmaw" else Color(0.25, 0.11, 0.07)
-	hide_mat.roughness = 0.55
-	body.material_override = hide_mat
+	body_material = StandardMaterial3D.new()
+	body_base_color = Color(0.11, 0.16, 0.2) if creature_kind == "Riftmaw" else Color(0.25, 0.11, 0.07)
+	body_material.albedo_color = body_base_color
+	body_material.roughness = 0.55
+	body.material_override = body_material
 	body.position.y = 0.82
 	add_child(body)
 
@@ -45,7 +48,7 @@ func _ready() -> void:
 	skull.mesh = skull_mesh
 	skull.position = Vector3(0, 1.12, -0.62)
 	skull.scale = Vector3(1.0, 0.85, 1.15)
-	skull.material_override = hide_mat
+	skull.material_override = body_material
 	add_child(skull)
 
 	for side in [-1.0, 1.0]:
@@ -70,7 +73,7 @@ func _ready() -> void:
 		limb.mesh = limb_mesh
 		limb.position = Vector3(side * 0.53, 0.46, 0.08)
 		limb.rotation_degrees.z = side * 18
-		limb.material_override = hide_mat
+		limb.material_override = body_material
 		add_child(limb)
 
 	var eye := MeshInstance3D.new()
@@ -140,7 +143,47 @@ func _physics_process(delta: float) -> void:
 
 func take_damage(amount: float) -> void:
 	health -= amount
+	_spawn_hit_sparks()
+	_flash_hit()
 	if health <= 0.0:
 		GameState.add_item(reward_item, reward_amount)
 		GameState.message_requested.emit("%s defeated. +%d %s" % [creature_kind, reward_amount, reward_item])
 		queue_free()
+
+func _flash_hit() -> void:
+	if not is_instance_valid(body_material):
+		return
+	var flash_tween := create_tween()
+	flash_tween.tween_property(body_material, "albedo_color", Color("#e9fbff"), 0.055)
+	flash_tween.tween_property(body_material, "albedo_color", body_base_color, 0.16)
+
+func _spawn_hit_sparks() -> void:
+	var sparks := CPUParticles3D.new()
+	sparks.name = "CreatureHitSparks"
+	sparks.amount = 8 if OS.has_feature("mobile") else 14
+	sparks.lifetime = 0.28
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.emitting = true
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3.UP
+	process.spread = 180.0
+	process.gravity = Vector3(0, -4.5, 0)
+	process.initial_velocity_min = 1.2
+	process.initial_velocity_max = 3.4
+	process.scale_min = 0.55
+	process.scale_max = 1.0
+	sparks.process_material = process
+	var spark_mesh := SphereMesh.new()
+	spark_mesh.radius = 0.055
+	spark_mesh.height = 0.11
+	var spark_material := StandardMaterial3D.new()
+	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.albedo_color = Color("#63dff2") if creature_kind == "Riftmaw" else Color("#ff9a52")
+	spark_material.emission_enabled = true
+	spark_material.emission = spark_material.albedo_color
+	spark_mesh.material = spark_material
+	sparks.draw_pass_1 = spark_mesh
+	sparks.position = global_position + Vector3(0, 1.0, 0)
+	sparks.finished.connect(sparks.queue_free)
+	get_tree().current_scene.add_child(sparks)
