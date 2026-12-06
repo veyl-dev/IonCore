@@ -858,14 +858,15 @@ func _build_cinderfold_cavern() -> void:
 	sign.modulate = Palette.AMBER
 	add_child(sign)
 
-	for point in [Vector3(29, 2.8, 0), Vector3(43, 2.8, 0)]:
-		var lamp := OmniLight3D.new()
-		lamp.position = point
-		lamp.light_color = Palette.AMBER
-		lamp.light_energy = 0.62
-		lamp.omni_range = 7.0
-		lamp.shadow_enabled = false
-		add_child(lamp)
+	if not OS.has_feature("mobile"):
+		for point in [Vector3(29, 2.8, 0), Vector3(43, 2.8, 0)]:
+			var lamp := OmniLight3D.new()
+			lamp.position = point
+			lamp.light_color = Palette.AMBER
+			lamp.light_energy = 0.62
+			lamp.omni_range = 7.0
+			lamp.shadow_enabled = false
+			add_child(lamp)
 
 	var vent_count := 3 if OS.has_feature("mobile") else 7
 	for i in range(vent_count):
@@ -876,15 +877,20 @@ func _build_cinderfold_cavern() -> void:
 		vent_mesh.height = 0.5
 		vent.mesh = vent_mesh
 		vent.position = Vector3(randf_range(27, 45), 0.25, randf_range(-2.8, 2.8))
-		vent.material_override = _material(Palette.SOIL_MID)
+		var vent_material := _material(Palette.SOIL_MID)
+		vent_material.emission_enabled = true
+		vent_material.emission = Palette.AMBER_DARK
+		vent_material.emission_energy_multiplier = 0.42
+		vent.material_override = vent_material
 		add_child(vent)
-		var vent_light := OmniLight3D.new()
-		vent_light.position = vent.position + Vector3(0, 0.5, 0)
-		vent_light.light_color = Palette.AMBER
-		vent_light.light_energy = 0.3 if OS.has_feature("mobile") else 0.52
-		vent_light.omni_range = 2.8
-		vent_light.shadow_enabled = false
-		add_child(vent_light)
+		if not OS.has_feature("mobile"):
+			var vent_light := OmniLight3D.new()
+			vent_light.position = vent.position + Vector3(0, 0.5, 0)
+			vent_light.light_color = Palette.AMBER
+			vent_light.light_energy = 0.52
+			vent_light.omni_range = 2.8
+			vent_light.shadow_enabled = false
+			add_child(vent_light)
 
 func _spawn_eira() -> void:
 	var eira := StaticBody3D.new()
@@ -908,12 +914,13 @@ func _build_auralith_canopy() -> void:
 	canopy_sign.position = Vector3(-31, 3.2, -17)
 	canopy_sign.modulate = Color(0.45, 0.9, 1.0)
 	add_child(canopy_sign)
-	var heart := OmniLight3D.new()
-	heart.position = center + Vector3(0, 2.0, 0)
-	heart.light_color = Color(0.12, 0.65, 1.0)
-	heart.light_energy = 1.1
-	heart.omni_range = 18.0
-	add_child(heart)
+	if not OS.has_feature("mobile"):
+		var heart := OmniLight3D.new()
+		heart.position = center + Vector3(0, 2.0, 0)
+		heart.light_color = Palette.CYAN
+		heart.light_energy = 1.1
+		heart.omni_range = 18.0
+		add_child(heart)
 
 func _restore_beacons() -> void:
 	for saved_position in GameState.placed_beacons:
@@ -944,12 +951,13 @@ func _build_murkglass_fen() -> void:
 		reed.rotation_degrees.z = randf_range(-12, 12)
 		reed.material_override = _material(Color(0.15, 0.38, 0.27))
 		add_child(reed)
-	var fen_glow := OmniLight3D.new()
-	fen_glow.position = Vector3(34, 1.8, -31)
-	fen_glow.light_color = Color(0.1, 0.8, 0.55)
-	fen_glow.light_energy = 0.45 if OS.has_feature("mobile") else 0.8
-	fen_glow.omni_range = 10.0
-	add_child(fen_glow)
+	if not OS.has_feature("mobile"):
+		var fen_glow := OmniLight3D.new()
+		fen_glow.position = Vector3(34, 1.8, -31)
+		fen_glow.light_color = Palette.MOSS_GLOW
+		fen_glow.light_energy = 0.8
+		fen_glow.omni_range = 10.0
+		add_child(fen_glow)
 
 func _add_fen_pool(position: Vector3, dimensions: Vector3) -> void:
 	var water := MeshInstance3D.new()
