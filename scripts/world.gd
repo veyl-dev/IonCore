@@ -229,12 +229,30 @@ func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
 	mat.emission = Color(0.02, 0.3, 0.42)
 	crystal.material_override = mat
 	add_child(crystal)
-	var light := OmniLight3D.new()
-	light.position = crystal.position
-	light.light_color = Color(0.1, 0.7, 0.9)
-	light.light_energy = 0.25 if OS.has_feature("mobile") else 0.6
-	light.omni_range = 3.5 if OS.has_feature("mobile") else 5.0
-	add_child(light)
+
+	# Smaller offset shards create a layered geode silhouette without textures.
+	for side in [-1.0, 1.0]:
+		var facet := MeshInstance3D.new()
+		var facet_mesh := PrismMesh.new()
+		facet_mesh.size = Vector3(0.34, 1.55, 0.34) * scale_value
+		facet.mesh = facet_mesh
+		facet.position = crystal.position + Vector3(side * 0.42 * scale_value, -0.42 * scale_value, side * 0.14 * scale_value)
+		facet.rotation_degrees = Vector3(0, side * 18.0, side * 8.0)
+		var facet_material := _material(Color("#1a8c9c") if side < 0.0 else Color("#58d6e2"))
+		facet_material.emission_enabled = true
+		facet_material.emission = Color("#087d9b")
+		facet.material_override = facet_material
+		facet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(facet)
+
+	# Emission carries the glow on phones; reserve dynamic point lights for desktop.
+	if not OS.has_feature("mobile"):
+		var light := OmniLight3D.new()
+		light.position = crystal.position
+		light.light_color = Color(0.1, 0.7, 0.9)
+		light.light_energy = 0.6
+		light.omni_range = 5.0
+		add_child(light)
 
 func _spawn_resources() -> void:
 	var rng := RandomNumberGenerator.new()
