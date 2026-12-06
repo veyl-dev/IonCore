@@ -6,6 +6,7 @@ const RiftmawScript = preload("res://scripts/riftmaw.gd")
 const EiraScript = preload("res://scripts/eira_venn.gd")
 const BeaconScript = preload("res://scripts/beacon.gd")
 const AtmosphereScript = preload("res://scripts/atmosphere_polish.gd")
+const WaterSurfaceScript = preload("res://scripts/water_surface.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -109,14 +110,13 @@ func _add_water(pos: Vector3, dimensions: Vector3) -> void:
 	area.position = pos + Vector3(0, 1.2, 0)
 	area.add_to_group("water")
 	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(dimensions.x, dimensions.z)
+	mesh.subdivide_width = 24 if OS.has_feature("mobile") else 40
+	mesh.subdivide_depth = 24 if OS.has_feature("mobile") else 40
 	mesh_instance.position.y = -1.15
 	mesh_instance.mesh = mesh
-	var mat := _material(Color(0.05, 0.42, 0.55, 0.62))
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.18
-	mesh_instance.material_override = mat
+	mesh_instance.material_override = WaterSurfaceScript.create_material(Color(0.05, 0.42, 0.55, 0.78), 1.0)
 	area.add_child(mesh_instance)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -338,15 +338,13 @@ func _build_murkglass_fen() -> void:
 
 func _add_fen_pool(position: Vector3, dimensions: Vector3) -> void:
 	var water := MeshInstance3D.new()
-	var water_mesh := BoxMesh.new()
-	water_mesh.size = dimensions
+	var water_mesh := PlaneMesh.new()
+	water_mesh.size = Vector2(dimensions.x, dimensions.z)
+	water_mesh.subdivide_width = 18 if OS.has_feature("mobile") else 28
+	water_mesh.subdivide_depth = 18 if OS.has_feature("mobile") else 28
 	water.mesh = water_mesh
-	var water_mat := StandardMaterial3D.new()
-	water_mat.albedo_color = Color(0.04, 0.32, 0.27, 0.72)
-	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water_mat.roughness = 0.22
-	water.material_override = water_mat
-	water.position = position
+	water.material_override = WaterSurfaceScript.create_material(Color(0.035, 0.27, 0.22, 0.76), 0.72)
+	water.position = position + Vector3(0, 0.045, 0)
 	add_child(water)
 
 func _build_shardsfall_ruins() -> void:
