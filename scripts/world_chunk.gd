@@ -70,7 +70,49 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	if generator.should_place_cave_entrance(chunk_coord):
 		var entrance_offset: Vector2 = generator.get_cave_entrance_offset(chunk_coord, chunk_size)
 		_add_cave_entrance(entrance_offset)
+	_add_desert_vegetation()
 
+func _add_desert_vegetation() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(chunk_coord.x * 73856093 + chunk_coord.y * 19349663 + 8102026)
+	var transforms: Array[Transform3D] = []
+	var candidates := 18 if OS.has_feature("mobile") else 34
+	for index in range(candidates):
+		var local_x := rng.randf_range(1.0, chunk_size - 1.0)
+		var local_z := rng.randf_range(1.0, chunk_size - 1.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "desert":
+			continue
+		if generator.sample_river_distance(global_x, global_z) < 8.0:
+			continue
+		var scale_value := rng.randf_range(0.72, 1.28)
+		var height: float = generator.sample_height(global_x, global_z)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(scale_value, scale_value, scale_value))
+		transforms.append(Transform3D(basis, Vector3(local_x, height + 0.65 * scale_value, local_z)))
+	if transforms.is_empty():
+		return
+
+	var plant_mesh := CylinderMesh.new()
+	plant_mesh.top_radius = 0.11
+	plant_mesh.bottom_radius = 0.24
+	plant_mesh.height = 1.3
+	plant_mesh.radial_segments = 6
+	var plant_material := StandardMaterial3D.new()
+	plant_material.albedo_color = Color("#66885b")
+	plant_material.roughness = 0.94
+	plant_mesh.material = plant_material
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = plant_mesh
+	multimesh.instance_count = transforms.size()
+	for index in range(transforms.size()):
+		multimesh.set_instance_transform(index, transforms[index])
+	var plants := MultiMeshInstance3D.new()
+	plants.name = "DesertSucculents"
+	plants.multimesh = multimesh
+	plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(plants)
 func _add_cave_entrance(local_offset: Vector2) -> void:
 	var global_x := position.x + local_offset.x
 	var global_z := position.z + local_offset.y
