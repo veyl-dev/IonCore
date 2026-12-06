@@ -78,7 +78,73 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	_add_snowy_tundra_vegetation()
 	_add_swamp_vegetation()
 	_add_volcanic_features()
+	_add_mushroom_jungle_features()
 
+func _add_mushroom_jungle_features() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(chunk_coord.x * 73856093 + chunk_coord.y * 83492791 + 2202026)
+	var stem_transforms: Array[Transform3D] = []
+	var cap_transforms: Array[Transform3D] = []
+	var spot_transforms: Array[Transform3D] = []
+	var candidates := 8 if OS.has_feature("mobile") else 16
+	for index in range(candidates):
+		var local_x := rng.randf_range(2.0, chunk_size - 2.0)
+		var local_z := rng.randf_range(2.0, chunk_size - 2.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "mushroom_jungle":
+			continue
+		if generator.sample_river_distance(global_x, global_z) < 7.0:
+			continue
+		var scale_value := rng.randf_range(0.78, 1.3)
+		var height: float = generator.sample_height(global_x, global_z)
+		var rotation := rng.randf_range(0.0, TAU)
+		var stem_basis := Basis(Vector3.UP, rotation).scaled(Vector3(0.48, 1.5, 0.48) * scale_value)
+		var cap_basis := Basis(Vector3.UP, rotation).scaled(Vector3(1.22, 0.58, 1.22) * scale_value)
+		stem_transforms.append(Transform3D(stem_basis, Vector3(local_x, height + 1.0 * scale_value, local_z)))
+		cap_transforms.append(Transform3D(cap_basis, Vector3(local_x, height + 2.35 * scale_value, local_z)))
+		for spot_index in range(3):
+			var spot_angle := float(spot_index) * TAU / 3.0 + rotation
+			var spot_position := Vector3(local_x + cos(spot_angle) * 0.48 * scale_value, height + 2.62 * scale_value, local_z + sin(spot_angle) * 0.48 * scale_value)
+			spot_transforms.append(Transform3D(Basis().scaled(Vector3.ONE * scale_value), spot_position))
+	if stem_transforms.is_empty():
+		return
+
+	var stem_mesh := CylinderMesh.new()
+	stem_mesh.top_radius = 0.24
+	stem_mesh.bottom_radius = 0.34
+	stem_mesh.height = 1.9
+	stem_mesh.radial_segments = 7
+	var stem_material := StandardMaterial3D.new()
+	stem_material.albedo_color = Color("#e5c9bc")
+	stem_material.roughness = 0.96
+	stem_mesh.material = stem_material
+	_add_multimesh_batch("GiantMushroomStems", stem_mesh, stem_material, stem_transforms)
+
+	var cap_mesh := SphereMesh.new()
+	cap_mesh.radius = 1.12
+	cap_mesh.height = 0.82
+	cap_mesh.radial_segments = 9
+	cap_mesh.rings = 5
+	var cap_material := StandardMaterial3D.new()
+	cap_material.albedo_color = Color("#a74c79")
+	cap_material.roughness = 0.78
+	cap_material.emission_enabled = true
+	cap_material.emission = Color("#351025")
+	cap_mesh.material = cap_material
+	_add_multimesh_batch("GiantMushroomCaps", cap_mesh, cap_material, cap_transforms)
+
+	var spot_mesh := SphereMesh.new()
+	spot_mesh.radius = 0.12
+	spot_mesh.height = 0.12
+	spot_mesh.radial_segments = 5
+	spot_mesh.rings = 3
+	var spot_material := StandardMaterial3D.new()
+	spot_material.albedo_color = Color("#f4d5a1")
+	spot_material.emission_enabled = true
+	spot_material.emission = Color("#9b5a38")
+	spot_mesh.material = spot_material
+	_add_multimesh_batch("MushroomGlowSpots", spot_mesh, spot_material, spot_transforms)
 func _add_volcanic_features() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(chunk_coord.x * 19349663 + chunk_coord.y * 73856093 + 7102026)
