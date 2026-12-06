@@ -15,9 +15,9 @@
 - First-person 3D movement and camera.
 - Keyboard/mouse controls for PC.
 - Touch joystick, touch look zone, and on-screen action buttons for mobile.
-- Shardsfall test region with basalt shelves, water, trees, and glowing Auralith growths.
+- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.\n- Cinderfold mineral cavern with a signposted passage, glowing vents, and rare deposits.
 - Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
-- Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
+- Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.\n- Flint Edge crafting with a persistent melee damage upgrade.\n- Resonance pulse that consumes an Ion Shard and temporarily reveals nearby rare resources.\n- Rare Mireglass, Cinder Ore, and Auralith Bloom deposits.
 - Local save file for inventory and survival stats.
 - Resource nodes respawn after harvesting.\n- Riftmaw creatures pursue the player, attack at close range, and can be defeated for an Ion Shard.
 
