@@ -65,9 +65,9 @@ Rule: extend existing systems; do not remove working features without an explici
 47. **TODO** — Run final Godot import, headless smoke test, Android export, and Windows export; fix any failures.
 
 ## STATUS
-- DONE: Tasks 1–22.
-- IN PROGRESS: Task 23.
-- TODO: Tasks 23–47.
+- DONE: Tasks 1–23.
+- IN PROGRESS: Task 24.
+- TODO: Tasks 24–47.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -92,11 +92,13 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added snowy tundra snow-drift shaping, a cold vegetation palette, batched snow pine trunks/canopies, and biome-aware automatic snow weather. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added swamp marsh mounds, swamp-tinted river water, small animated marsh pools, and batched reed/cattail vegetation. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added volcanic ridge shaping, batched obsidian spires, animated lava fissure surfaces, and a single desktop-only heat accent light per chunk. CI passed import, smoke test, Android APK export, and Windows EXE export.
-- 2026-12-06 — Added fungal terrain mounds, giant mushroom stems/caps, emissive cap materials, and batched glow spots. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added fungal terrain mounds, giant mushroom stems/caps, emissive cap materials, and batched glow spots. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added floating-island terrain variation and suspended skyland platforms with hanging rock spires, crystal anchors, and platform collision. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
 - Cave entrances are visual landmarks with trigger areas; full traversable underground chambers and exit paths remain to be implemented.
+- Floating skylands have platform collision but no dedicated lift, glider, or traversal skill yet.
 - Existing biome regions are handcrafted and fewer than the requested eight.
 - Atmospheric, animated-water, ground-detail, foliage, crystal, weather, procedural ambience, combat feedback, lobby, hotbar, inventory, and minimap changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
 - Existing mobs are primitive procedural meshes and have limited AI/animation.
