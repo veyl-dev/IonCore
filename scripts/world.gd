@@ -219,7 +219,7 @@ void fragment() {
 		sky_decor_root.add_child(aurora)
 
 func _build_landscape() -> void:
-	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.24, 0.32, 0.28), true)
+	_build_hub_ground()
 	_add_box("Basalt Ridge", Vector3(-18, 2.5, -24), Vector3(18, 6, 7), Color(0.18, 0.23, 0.27), true)
 	_add_box("Murkglass Shelf", Vector3(25, 1.0, 17), Vector3(20, 3, 12), Color(0.12, 0.25, 0.26), true)
 	_add_box("North Boundary", Vector3(0, 5, -50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
@@ -244,6 +244,73 @@ func _build_landscape() -> void:
 		var z := randf_range(-46, 46)
 		if Vector2(x, z).length() > 11.0:
 			_add_tree(Vector3(x, 0, z), randf_range(0.75, 1.3))
+
+func _build_hub_ground() -> void:
+	# Keep the original 100m hub footprint and collision coverage, but replace its flat top with a gentle noise-shaped surface.
+	var terrain_body := StaticBody3D.new()
+	terrain_body.name = "Shardsfall Ground"
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var resolution := 34 if OS.has_feature("mobile") else 48
+	var half_size := 50.0
+	var step := 100.0 / float(resolution)
+	for z_index in range(resolution):
+		for x_index in range(resolution):
+			var x0 := -half_size + float(x_index) * step
+			var x1 := x0 + step
+			var z0 := -half_size + float(z_index) * step
+			var z1 := z0 + step
+			var a := Vector3(x0, _hub_ground_height(x0, z0), z0)
+			var b := Vector3(x1, _hub_ground_height(x1, z0), z0)
+			var c := Vector3(x0, _hub_ground_height(x0, z1), z1)
+			var d := Vector3(x1, _hub_ground_height(x1, z1), z1)
+			_add_hub_ground_vertex(surface, a)
+			_add_hub_ground_vertex(surface, c)
+			_add_hub_ground_vertex(surface, b)
+			_add_hub_ground_vertex(surface, b)
+			_add_hub_ground_vertex(surface, c)
+			_add_hub_ground_vertex(surface, d)
+	surface.generate_normals()
+	surface.index()
+	var terrain_mesh := surface.commit()
+	var terrain_visual := MeshInstance3D.new()
+	terrain_visual.name = "LayeredMineralSoil"
+	terrain_visual.mesh = terrain_mesh
+	var terrain_material := StandardMaterial3D.new()
+	terrain_material.vertex_color_use_as_albedo = true
+	terrain_material.roughness = 0.94
+	terrain_material.metallic = 0.035
+	terrain_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	terrain_visual.material_override = terrain_material
+	terrain_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	terrain_body.add_child(terrain_visual)
+	var collision := CollisionShape3D.new()
+	collision.name = "ShardsfallTerrainCollision"
+	collision.shape = terrain_mesh.create_trimesh_shape()
+	terrain_body.add_child(collision)
+	add_child(terrain_body)
+
+func _hub_ground_height(x: float, z: float) -> float:
+	var broad := world_generator.sample_base_height(x, z)
+	var detail := world_generator.detail_noise.get_noise_2d(x * 1.35, z * 1.35)
+	return clampf(broad * 0.065 + detail * 0.12, -0.48, 0.48)
+
+func _add_hub_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
+	var biome_weights := world_generator.sample_biome_weights(point.x, point.z)
+	var moss_weight := float(biome_weights.get("lush_forest", 0.0)) * 0.22
+	moss_weight += float(biome_weights.get("swamp", 0.0)) * 0.38
+	moss_weight += float(biome_weights.get("mushroom_jungle", 0.0)) * 0.2
+	var height_tint := clampf((point.y + 0.48) / 0.96, 0.0, 1.0)
+	var color := Palette.SOIL.lerp(Palette.SOIL_MID, height_tint * 0.62)
+	color = color.lerp(Palette.MOSS, moss_weight)
+	var vein_noise := world_generator.detail_noise.get_noise_2d(point.x * 2.4, point.z * 2.4)
+	var vein_signal := absf(sin((point.x + point.z * 0.58) * 0.19 + vein_noise * 2.1))
+	if vein_signal < 0.045:
+		color = color.lerp(Palette.CYAN_DEEP, 0.48)
+	elif vein_signal < 0.075:
+		color = color.lerp(Palette.MOSS_GLOW, 0.18)
+	surface.set_color(color)
+	surface.add_vertex(point)
 
 func _build_ground_details() -> void:
 	# Small, low-poly surface accents break up the large flat ground without heavy draw calls.
