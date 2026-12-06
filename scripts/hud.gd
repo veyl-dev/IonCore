@@ -47,7 +47,8 @@ func _ready() -> void:
 	_add_button(root, "USE / HARVEST", Vector2(-170, -220), Vector2(150, 52), func(): _player_action("interact"))
 	_add_button(root, "STRIKE", Vector2(-170, -160), Vector2(150, 52), func(): _player_action("attack"))
 	_add_button(root, "JUMP", Vector2(-170, -100), Vector2(150, 52), func(): _jump())
-	_add_button(root, "EAT", Vector2(-330, -100), Vector2(140, 46), func(): GameState.consume_berry())
+	_add_button(root, "EAT BERRY", Vector2(-330, -100), Vector2(140, 46), func(): GameState.consume_berry())
+	_add_button(root, "USE MEAL", Vector2(-330, -424), Vector2(140, 46), func(): GameState.consume_field_meal())
 	_add_button(root, "CRAFT MEAL", Vector2(-330, -154), Vector2(140, 46), func(): GameState.craft_field_meal())
 	_add_button(root, "FLINT EDGE", Vector2(-330, -208), Vector2(140, 46), func(): GameState.craft_flint_edge())
 	_add_button(root, "RESONANCE", Vector2(-330, -262), Vector2(140, 46), func(): GameState.trigger_resonance())
@@ -89,7 +90,7 @@ func _ready() -> void:
 		look_area.visible = false
 		for button in mobile_buttons:
 			button.visible = false
-		message_label.text = "WASD move • Mouse look • E interact • F strike • Space jump • 1 eat • 2 meal • 3 Flint Edge • R Resonance • L lantern • B beacon"
+		message_label.text = "WASD move • Mouse look • E interact • F strike • Space jump • 1 eat • 2 meal • 3 Flint Edge • 4 use meal • R Resonance • L lantern • B beacon"
 
 func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Vector2, callback: Callable) -> void:
 	var button := Button.new()
