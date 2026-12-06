@@ -71,7 +71,68 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 		var entrance_offset: Vector2 = generator.get_cave_entrance_offset(chunk_coord, chunk_size)
 		_add_cave_entrance(entrance_offset)
 	_add_desert_vegetation()
+	_add_snowy_tundra_vegetation()
 
+func _add_snowy_tundra_vegetation() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(chunk_coord.x * 19349663 + chunk_coord.y * 83492791 + 5102026)
+	var trunk_transforms: Array[Transform3D] = []
+	var canopy_transforms: Array[Transform3D] = []
+	var candidates := 14 if OS.has_feature("mobile") else 26
+	for index in range(candidates):
+		var local_x := rng.randf_range(1.5, chunk_size - 1.5)
+		var local_z := rng.randf_range(1.5, chunk_size - 1.5)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "snowy_tundra":
+			continue
+		if generator.sample_river_distance(global_x, global_z) < 9.0:
+			continue
+		var scale_value := rng.randf_range(0.78, 1.28)
+		var height: float = generator.sample_height(global_x, global_z)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(scale_value, scale_value, scale_value))
+		trunk_transforms.append(Transform3D(basis, Vector3(local_x, height + 0.58 * scale_value, local_z)))
+		canopy_transforms.append(Transform3D(basis, Vector3(local_x, height + 1.75 * scale_value, local_z)))
+	if trunk_transforms.is_empty():
+		return
+
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.1
+	trunk_mesh.bottom_radius = 0.2
+	trunk_mesh.height = 1.15
+	trunk_mesh.radial_segments = 6
+	var trunk_material := StandardMaterial3D.new()
+	trunk_material.albedo_color = Color("#46545a")
+	trunk_material.roughness = 0.96
+	trunk_mesh.material = trunk_material
+	_add_multimesh_batch("SnowPineTrunks", trunk_mesh, trunk_material, trunk_transforms)
+
+	var canopy_mesh := CylinderMesh.new()
+	canopy_mesh.top_radius = 0.04
+	canopy_mesh.bottom_radius = 0.78
+	canopy_mesh.height = 2.8
+	canopy_mesh.radial_segments = 5
+	var canopy_material := StandardMaterial3D.new()
+	canopy_material.albedo_color = Color("#d4e8eb")
+	canopy_material.roughness = 0.92
+	canopy_mesh.material = canopy_material
+	_add_multimesh_batch("SnowPineCanopies", canopy_mesh, canopy_material, canopy_transforms)
+
+func _add_multimesh_batch(batch_name: String, source_mesh: Mesh, material: Material, transforms: Array[Transform3D]) -> void:
+	if transforms.is_empty():
+		return
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = source_mesh
+	multimesh.instance_count = transforms.size()
+	for index in range(transforms.size()):
+		multimesh.set_instance_transform(index, transforms[index])
+	var instance := MultiMeshInstance3D.new()
+	instance.name = batch_name
+	instance.multimesh = multimesh
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(instance)
 func _add_desert_vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(chunk_coord.x * 73856093 + chunk_coord.y * 19349663 + 8102026)
