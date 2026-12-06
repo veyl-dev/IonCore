@@ -134,7 +134,7 @@ func _refresh() -> void:
 		var amount := int(GameState.inventory[key])
 		if amount > 0:
 			parts.append("%s: %d" % [key, amount])
-	inventory_label.text = "PACK  •  " + PackedStringArray(parts).join("   |   ")
+	inventory_label.text = "PACK  •  " + "   |   ".join(PackedStringArray(parts))
 	quest_label.text = "EXPEDITION  •  " + GameState.quest_objective()
 
 func _show_message(text_value: String) -> void:
