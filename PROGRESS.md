@@ -80,15 +80,15 @@ The following tasks supersede earlier visual-completion assumptions where the re
 58. **DONE** — Replace mobile action text column with compact glowing icon controls arranged around thumb zones.
 59. **DONE** — Upgrade hotbar item icons, stack counts, rarity borders, and selected-slot feedback.
 60. **DONE** — Upgrade quest tracker and minimap/radar with clear icons, range ring, and heading indicator.
-61. **TODO** — Upgrade lobby transitions and ensure no HUD/gameplay controls appear behind the menu.
+61. **DONE** — Upgrade lobby transitions and ensure no HUD/gameplay controls appear behind the menu.
 62. **TODO** — Add consistent UI typography, spacing, panel corners, focus states, and press feedback.
 63. **TODO** — Add restrained audio/visual feedback for UI actions, harvesting, footsteps, and combat.
 64. **TODO** — Run a focused visual/performance pass on all upgraded effects and reduce mobile overdraw/light cost.
 
 ## STATUS
 - DONE: Tasks 1–23.
-- IN PROGRESS: Task 61.
-- TODO: Tasks 61–64, plus remaining RPG and stability tasks.
+- IN PROGRESS: Task 62.
+- TODO: Tasks 62–64, plus remaining RPG and stability tasks.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -128,6 +128,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - 2026-12-06 — Replaced the tall text-action column with icon-only mobile controls in a primary thumb arc and compact utility ring; added circular glass styling, tooltips, and press-scale feedback. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Rebuilt the hotbar as four compact icon slots with stack/status counts, rarity-colored borders, selected-slot glow, and synchronized touch/keyboard selection. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added a compact glass quest card with an objective glyph and redesigned the minimap with a rotating sweep ring, range rings, compass ticks, glowing landmarks, and a fixed player marker. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Hid the entire gameplay HUD while the lobby/pause menu is open, added fade transitions, and upgraded the lobby background with slow layered parallax, twinkling stars, aurora bands, and pulsing foreground shards. CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
