@@ -11,6 +11,8 @@ var health: float = 100.0
 var flint_edge_unlocked := false
 var quest_stage := 0
 var placed_beacons: Array[Vector3] = []
+var player_position := Vector3(0, 1, 7)
+var player_yaw := 0.0
 var elapsed: float = 0.0
 var save_path := "user://ioncore_save.cfg"
 
@@ -151,6 +153,10 @@ func save_game() -> void:
 	cfg.set_value("player", "flint_edge_unlocked", flint_edge_unlocked)
 	cfg.set_value("player", "quest_stage", quest_stage)
 	cfg.set_value("world", "placed_beacons", placed_beacons)
+	var player_node := get_tree().get_first_node_in_group("player") as Node3D
+	if player_node != null:
+		cfg.set_value("player", "position", player_node.global_position)
+		cfg.set_value("player", "rotation_y", player_node.rotation.y)
 	var err := cfg.save(save_path)
 	if err != OK:
 		push_warning("IonCore save failed: %s" % error_string(err))
@@ -165,6 +171,10 @@ func load_game() -> void:
 	health = float(cfg.get_value("player", "health", 100.0))
 	flint_edge_unlocked = bool(cfg.get_value("player", "flint_edge_unlocked", false))
 	quest_stage = int(cfg.get_value("player", "quest_stage", 0))
+	player_position = cfg.get_value("player", "position", player_position)
+	player_yaw = float(cfg.get_value("player", "rotation_y", player_yaw))
+	if player_position.y < -5.0 or player_position.y > 20.0 or absf(player_position.x) > 48.0 or absf(player_position.z) > 48.0:
+		player_position = Vector3(0, 1, 7)
 	placed_beacons.clear()
 	for position in cfg.get_value("world", "placed_beacons", []):
 		if position is Vector3:
