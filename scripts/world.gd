@@ -5,6 +5,7 @@ const ResourceScript = preload("res://scripts/resource_node.gd")
 const RiftmawScript = preload("res://scripts/riftmaw.gd")
 const EiraScript = preload("res://scripts/eira_venn.gd")
 const BeaconScript = preload("res://scripts/beacon.gd")
+const AtmosphereScript = preload("res://scripts/atmosphere_polish.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -13,6 +14,7 @@ var day_time := 0.18
 
 func _ready() -> void:
 	_build_environment()
+	AtmosphereScript.apply_profile(world_environment, sky_material, sun)
 	_build_landscape()
 	_spawn_resources()
 	_spawn_player()
