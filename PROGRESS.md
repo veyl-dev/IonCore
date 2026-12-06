@@ -90,6 +90,7 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added deterministic FastNoiseLite height, detail, heat, moisture, and cavern noise samplers with eight biome profiles. Connected the sampler to seeded world setup and procedural ground scatter. Fixed the missing world_generator field caught by CI; full build passed.
 - 2026-12-06 — Added WorldChunk mesh/collision generation and a player-centered ChunkStreamer. The streamer keeps the handcrafted 100×100 hub intact and loads 24-unit terrain tiles outside it. Mobile uses lower mesh resolution. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added chunk-coordinate metadata and distance-based unloading with a one-chunk hysteresis margin; freed nodes and collisions are removed from the streamer dictionary. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added chunk-coordinate metadata and distance-based unloading with a one-chunk hysteresis margin; freed nodes and collisions are removed from the streamer dictionary. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks currently extend beyond it, while rivers, caves, and biome blending remain future tasks.
