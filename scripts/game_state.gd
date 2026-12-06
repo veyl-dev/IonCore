@@ -74,6 +74,19 @@ func craft_field_meal() -> bool:
 	message_requested.emit("Field Meal crafted.")
 	return true
 
+func consume_field_meal() -> bool:
+	if int(inventory.get("Field Meal", 0)) <= 0:
+		message_requested.emit("No Field Meals in your pack.")
+		return false
+	inventory["Field Meal"] -= 1
+	hunger = minf(100.0, hunger + 42.0)
+	thirst = minf(100.0, thirst + 18.0)
+	health = minf(100.0, health + 8.0)
+	inventory_changed.emit()
+	stats_changed.emit()
+	message_requested.emit("Field Meal consumed. You feel restored.")
+	return true
+
 func craft_flint_edge() -> bool:
 	if flint_edge_unlocked:
 		message_requested.emit("Flint Edge is already crafted.")
