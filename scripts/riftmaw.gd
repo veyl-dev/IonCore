@@ -23,7 +23,7 @@ func _ready() -> void:
 	mesh.height = 1.7
 	body.mesh = mesh
 	var hide_mat := StandardMaterial3D.new()
-	hide_mat.albedo_color = Color(0.11, 0.16, 0.2)
+	hide_mat.albedo_color = Color(0.11, 0.16, 0.2) if creature_kind == "Riftmaw" else Color(0.25, 0.11, 0.07)
 	hide_mat.roughness = 0.55
 	body.material_override = hide_mat
 	body.position.y = 0.85
@@ -34,15 +34,15 @@ func _ready() -> void:
 	eye_mesh.height = 0.24
 	eye.mesh = eye_mesh
 	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(0.08, 0.85, 1.0)
+	eye_mat.albedo_color = Color(0.08, 0.85, 1.0) if creature_kind == "Riftmaw" else Color(1.0, 0.26, 0.06)
 	eye_mat.emission_enabled = true
-	eye_mat.emission = Color(0.03, 0.55, 0.9)
+	eye_mat.emission = Color(0.03, 0.55, 0.9) if creature_kind == "Riftmaw" else Color(0.8, 0.12, 0.015)
 	eye.material_override = eye_mat
 	eye.position = Vector3(0, 1.08, -0.54)
 	add_child(eye)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 1.0, -0.65)
-	glow.light_color = Color(0.05, 0.65, 0.9)
+	glow.light_color = Color(0.05, 0.65, 0.9) if creature_kind == "Riftmaw" else Color(1.0, 0.2, 0.04)
 	glow.light_energy = 0.45
 	glow.omni_range = 3.0
 	add_child(glow)
@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
 			if attack_timer <= 0.0:
-				GameState.take_damage(8.0)
+				GameState.take_damage(attack_damage)
 				attack_timer = 1.6
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
