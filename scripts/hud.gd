@@ -13,6 +13,7 @@ var minimap: MiniMap
 var mobile_buttons: Array[Button] = []
 var touch_controls: Array[Control] = []
 var menu_layer: Control
+var hud_root: Control
 var play_button: Button
 var inventory_panel: PanelContainer
 var inventory_details_label: Label
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_build_hud()
 	_build_touch_controls()
 	_build_main_menu()
+	hud_root.visible = false
 	GameState.stats_changed.connect(_refresh)
 	GameState.inventory_changed.connect(_refresh)
 	GameState.quest_changed.connect(_refresh)
@@ -45,7 +47,8 @@ func _ready() -> void:
 		message_label.text = "WASD move  •  Mouse look  •  E interact  •  F strike  •  Space jump  •  1–4 items  •  R resonance  •  L lantern  •  B beacon"
 
 func _build_hud() -> void:
-	var root := Control.new()
+	hud_root = Control.new()
+	var root := hud_root
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(root)
@@ -342,7 +345,12 @@ func open_pause_menu() -> void:
 	if not is_instance_valid(menu_layer) or menu_layer.visible:
 		return
 	get_tree().paused = true
+	if is_instance_valid(hud_root):
+		hud_root.visible = false
 	menu_layer.visible = true
+	menu_layer.modulate.a = 0.0
+	var menu_tween := create_tween()
+	menu_tween.tween_property(menu_layer, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(player):
 		player.set_physics_process(false)
 		player.set_process_unhandled_input(false)
@@ -359,7 +367,16 @@ func _select_skin(index: int, preview: Control, name_label: Label) -> void:
 
 func _start_game() -> void:
 	get_tree().paused = false
-	menu_layer.visible = false
+	if is_instance_valid(hud_root):
+		hud_root.visible = true
+		hud_root.modulate.a = 0.0
+		var hud_tween := create_tween()
+		hud_tween.tween_property(hud_root, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(menu_layer):
+		menu_layer.visible = true
+		var menu_tween := create_tween()
+		menu_tween.tween_property(menu_layer, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		menu_tween.finished.connect(func(): menu_layer.visible = false)
 	if is_instance_valid(play_button):
 		play_button.text = "▶    RESUME EXPEDITION"
 	if is_instance_valid(player):
