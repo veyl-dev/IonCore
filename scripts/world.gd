@@ -322,7 +322,6 @@ func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
 	crystal_group.set_script(CrystalPulseScript)
 	crystal_group.base_emission_energy = 1.9
 	crystal_group.base_light_energy = 0.78
-	add_child(crystal_group)
 
 	var ground_glow := MeshInstance3D.new()
 	ground_glow.name = "CrystalGroundBounce"
@@ -412,6 +411,7 @@ func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
 		light.omni_range = 6.8 * scale_value
 		light.shadow_enabled = false
 		crystal_group.add_child(light)
+	add_child(crystal_group)
 
 func _spawn_resources() -> void:
 	var rng := RandomNumberGenerator.new()
