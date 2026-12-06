@@ -291,19 +291,19 @@ func _build_hub_ground() -> void:
 	add_child(terrain_body)
 
 func _hub_ground_height(x: float, z: float) -> float:
-	var broad := world_generator.sample_base_height(x, z)
-	var detail := world_generator.detail_noise.get_noise_2d(x * 1.35, z * 1.35)
+	var broad: float = world_generator.sample_base_height(x, z)
+	var detail: float = world_generator.detail_noise.get_noise_2d(x * 1.35, z * 1.35)
 	return clampf(broad * 0.065 + detail * 0.12, -0.48, 0.48)
 
 func _add_hub_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
-	var biome_weights := world_generator.sample_biome_weights(point.x, point.z)
+	var biome_weights: Dictionary = world_generator.sample_biome_weights(point.x, point.z)
 	var moss_weight := float(biome_weights.get("lush_forest", 0.0)) * 0.22
 	moss_weight += float(biome_weights.get("swamp", 0.0)) * 0.38
 	moss_weight += float(biome_weights.get("mushroom_jungle", 0.0)) * 0.2
 	var height_tint := clampf((point.y + 0.48) / 0.96, 0.0, 1.0)
 	var color := Palette.SOIL.lerp(Palette.SOIL_MID, height_tint * 0.62)
 	color = color.lerp(Palette.MOSS, moss_weight)
-	var vein_noise := world_generator.detail_noise.get_noise_2d(point.x * 2.4, point.z * 2.4)
+	var vein_noise: float = world_generator.detail_noise.get_noise_2d(point.x * 2.4, point.z * 2.4)
 	var vein_signal := absf(sin((point.x + point.z * 0.58) * 0.19 + vein_noise * 2.1))
 	if vein_signal < 0.045:
 		color = color.lerp(Palette.CYAN_DEEP, 0.48)
