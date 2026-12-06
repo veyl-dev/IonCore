@@ -52,6 +52,7 @@ func _ready() -> void:
 	_add_button(root, "FLINT EDGE", Vector2(-330, -208), Vector2(140, 46), func(): GameState.craft_flint_edge())
 	_add_button(root, "RESONANCE", Vector2(-330, -262), Vector2(140, 46), func(): GameState.trigger_resonance())
 	_add_button(root, "LANTERN", Vector2(-330, -316), Vector2(140, 46), func(): _player_action("lantern"))
+	_add_button(root, "BEACON", Vector2(-330, -370), Vector2(140, 46), func(): _player_action("beacon"))
 
 	var joystick := TouchJoystick.new()
 	joystick.anchor_left = 0.0
@@ -88,7 +89,7 @@ func _ready() -> void:
 		look_area.visible = false
 		for button in mobile_buttons:
 			button.visible = false
-		message_label.text = "WASD move • Mouse look • E interact • F strike • Space jump • 1 eat • 2 meal • 3 Flint Edge • R Resonance • L lantern"
+		message_label.text = "WASD move • Mouse look • E interact • F strike • Space jump • 1 eat • 2 meal • 3 Flint Edge • R Resonance • L lantern • B beacon"
 
 func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Vector2, callback: Callable) -> void:
 	var button := Button.new()
@@ -149,6 +150,7 @@ func _player_action(action: String) -> void:
 		"interact": player.interact()
 		"attack": player.attack()
 		"lantern": player.toggle_lantern()
+		"beacon": player.place_beacon()
 
 func _jump() -> void:
 	if is_instance_valid(player) and player.is_on_floor():
