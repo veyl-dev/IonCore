@@ -104,10 +104,10 @@ func trigger_resonance() -> bool:
 	if int(inventory.get("Ion Shard", 0)) < 1:
 		message_requested.emit("Resonance needs 1 Ion Shard.")
 		return false
-	spend_items({"Ion Shard": 1})
-	var player := get_tree().get_first_node_in_group("player")
+	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return false
+	spend_items({"Ion Shard": 1})
 	var revealed := 0
 	for node in get_tree().get_nodes_in_group("harvestable"):
 		if node is Node3D and node.global_position.distance_to(player.global_position) <= 24.0:
