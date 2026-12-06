@@ -14,7 +14,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Aim at the spring pool and use E; verify thirst increases.
 - [ ] Let a Riftmaw approach; verify it damages the player.
 - [ ] Strike a Riftmaw until defeated; verify it drops an Ion Shard.
-- [ ] Eat a Glowberry and craft a Field Meal.
+- [ ] Eat a Glowberry and craft a Field Meal.\n- [ ] Gather 3 Driftwood and 4 Basalt Shards; craft a Flint Edge and confirm damage increases.\n- [ ] Gather an Ion Shard; use Resonance and confirm nearby rare deposits glow.\n- [ ] Explore the Cinderfold passage and gather Mireglass, Cinder Ore, and Auralith Bloom.
 - [ ] Close and relaunch; verify inventory and survival stats persist.
 
 ## Android device test
