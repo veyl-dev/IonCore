@@ -17,6 +17,8 @@ const SKIN_COLORS: Array[Color] = [
 const SKIN_NAMES := ["GLACIER", "EMBER", "VIOLET", "WILDBLOOM", "ASHEN", "CRIMSON"]
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
 	_build_hud()
 	_build_touch_controls()
 	_build_main_menu()
@@ -196,6 +198,7 @@ func _select_skin(index: int, preview: Control, name_label: Label) -> void:
 	name_label.text = SKIN_NAMES[index]
 
 func _start_game() -> void:
+	get_tree().paused = false
 	menu_layer.visible = false
 	if is_instance_valid(player):
 		player.set_physics_process(true)
