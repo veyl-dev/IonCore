@@ -4,6 +4,7 @@ const SPEED := 6.0
 const JUMP_VELOCITY := 5.2
 const LOOK_SENSITIVITY := 0.0025
 const Palette = preload("res://scripts/ion_palette.gd")
+const IonAudioScript = preload("res://scripts/ion_audio.gd")
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var touch_move := Vector2.ZERO
@@ -18,6 +19,7 @@ var hud
 var hand_rig: Node3D
 var hand_clock := 0.0
 var hand_action_timer := 0.0
+var footstep_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -124,10 +126,50 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 5.0 * delta)
 	move_and_slide()
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if is_on_floor() and horizontal_speed > 0.75:
+		footstep_timer -= delta
+		if footstep_timer <= 0.0:
+			IonAudioScript.play(self, "step")
+			_spawn_footstep_dust()
+			footstep_timer = 0.46
+	else:
+		footstep_timer = minf(footstep_timer, 0.12)
 	if Input.is_action_just_pressed("interact"):
 		interact()
 	if Input.is_action_just_pressed("attack"):
 		attack()
+
+func _spawn_footstep_dust() -> void:
+	var dust := CPUParticles3D.new()
+	dust.name = "IonSoilFootstepDust"
+	dust.amount = 3 if OS.has_feature("mobile") else 5
+	dust.lifetime = 0.22
+	dust.one_shot = true
+	dust.explosiveness = 0.9
+	dust.emitting = true
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3.UP
+	process.spread = 65.0
+	process.gravity = Vector3(0, -0.55, 0)
+	process.initial_velocity_min = 0.18
+	process.initial_velocity_max = 0.48
+	process.scale_min = 0.35
+	process.scale_max = 0.7
+	process.color = Color("#6c9a9a")
+	dust.process_material = process
+	var mote_mesh := SphereMesh.new()
+	mote_mesh.radius = 0.035
+	mote_mesh.height = 0.07
+	var mote_material := StandardMaterial3D.new()
+	mote_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote_material.albedo_color = Color("#8eb6b5")
+	mote_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mote_mesh.material = mote_material
+	dust.draw_pass_1 = mote_mesh
+	dust.position = Vector3(0, 0.12, 0.1)
+	add_child(dust)
+	dust.finished.connect(dust.queue_free)
 
 func apply_look(delta_pixels: Vector2) -> void:
 	rotate_y(-delta_pixels.x * LOOK_SENSITIVITY)
@@ -156,6 +198,7 @@ func interact() -> void:
 	elif target != null and target.is_in_group("npc") and target.has_method("interact"):
 		target.interact()
 	elif target != null and target.is_in_group("water"):
+		IonAudioScript.play(self, "pickup")
 		GameState.thirst = minf(100.0, GameState.thirst + 25.0)
 		GameState.stats_changed.emit()
 		GameState.message_requested.emit("You drank clean spring water.")
@@ -189,6 +232,7 @@ func place_beacon() -> void:
 	beacon.position = placement
 	get_tree().current_scene.add_child(beacon)
 	GameState.register_beacon(placement)
+	IonAudioScript.play(self, "confirm")
 	GameState.message_requested.emit("Field Beacon deployed. Interact with it to dismantle it.")
 
 func toggle_lantern() -> void:
@@ -196,9 +240,11 @@ func toggle_lantern() -> void:
 		GameState.message_requested.emit("You have not earned an Ion Lantern yet.")
 		return
 	lantern.visible = not lantern.visible
+	IonAudioScript.play(self, "tap")
 	GameState.message_requested.emit("Ion Lantern " + ("on." if lantern.visible else "off."))
 
 func attack() -> void:
+	IonAudioScript.play(self, "strike")
 	hand_action_timer = 0.22
 	var hit := _camera_ray(3.0)
 	if hit.is_empty():
