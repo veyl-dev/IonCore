@@ -2,7 +2,8 @@ extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
 const ResourceScript = preload("res://scripts/resource_node.gd")
-const RiftmawScript = preload("res://scripts/riftmaw.gd")\nconst EiraScript = preload("res://scripts/eira_venn.gd")
+const RiftmawScript = preload("res://scripts/riftmaw.gd")
+const EiraScript = preload("res://scripts/eira_venn.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -43,7 +44,8 @@ func _build_landscape() -> void:
 	_add_box("South Boundary", Vector3(0, 5, 50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
 	_add_box("East Boundary", Vector3(50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
 	_add_box("West Boundary", Vector3(-50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
-	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))\n\t_build_cinderfold_cavern()
+	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
+	_build_cinderfold_cavern()
 	for i in range(18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
@@ -139,7 +141,10 @@ func _spawn_resources() -> void:
 		["Driftwood", 18, 2],
 		["Basalt Shard", 16, 2],
 		["Ion Shard", 7, 1],
-		["Glowberry", 12, 2],\n\t\t["Mireglass", 5, 1],\n\t\t["Cinder Ore", 5, 1],\n\t\t["Auralith Bloom", 3, 1]
+		["Glowberry", 12, 2],
+		["Mireglass", 5, 1],
+		["Cinder Ore", 5, 1],
+		["Auralith Bloom", 3, 1]
 	]
 	for definition in definitions:
 		for i in range(definition[1]):
