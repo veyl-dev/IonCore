@@ -13,7 +13,9 @@ var hud
 
 func _ready() -> void:
 	add_to_group("player")
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not OS.has_feature("mobile") else Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	set_physics_process(false)
+	set_process_unhandled_input(false)
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
@@ -35,6 +37,8 @@ func _ready() -> void:
 	hud = preload("res://scripts/hud.gd").new()
 	add_child(hud)
 	hud.player = self
+	hud.minimap.player_ref = self
+	_add_first_person_gloves()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -160,3 +164,18 @@ func attack() -> void:
 		target.take_damage(45.0 if GameState.flint_edge_unlocked else 25.0)
 	else:
 		GameState.message_requested.emit("Your strike hits nothing useful.")
+
+func _add_first_person_gloves() -> void:
+	var glove_material := StandardMaterial3D.new()
+	var skin_colors := [Color("#58c9d8"), Color("#d99b65"), Color("#b88be8"), Color("#83c69a"), Color("#e2d9c5"), Color("#d66d76")]
+	glove_material.albedo_color = skin_colors[clampi(GameState.player_skin_index, 0, skin_colors.size() - 1)]
+	glove_material.roughness = 0.72
+	for side in [-1.0, 1.0]:
+		var glove := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.16, 0.13, 0.48)
+		glove.mesh = mesh
+		glove.position = Vector3(side * 0.34, -0.38, -0.48)
+		glove.rotation_degrees.x = -12
+		glove.material_override = glove_material
+		camera.add_child(glove)
