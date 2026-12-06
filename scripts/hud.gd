@@ -138,7 +138,7 @@ func _build_main_menu() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_layer.add_child(backdrop)
 
-	var viewport_size := get_viewport_rect().size
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var compact_layout := viewport_size.x < 980.0 or viewport_size.y > viewport_size.x
 	var panel_width := minf(430.0, viewport_size.x - 28.0)
 	var left := PanelContainer.new()
