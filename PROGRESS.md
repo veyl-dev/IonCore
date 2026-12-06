@@ -11,9 +11,9 @@ Rule: extend existing systems; do not remove working features without an explici
 1. **DONE** — Review current project, scenes, scripts, autoloads, project settings, and workflow.
 2. **DONE** — Upgrade global atmosphere: filmic color palette, sky, fog, sun, ambient light, and night mood.
 3. **DONE** — Add mobile-safe animated water material and varied shoreline details.
-4. **TODO** — Add stylized ground detail, rock formations, and layered terrain silhouettes.
-5. **TODO** — Improve forest trees with layered canopies and subtle low-cost sway.
-6. **TODO** — Improve crystal growths with emissive facets and controlled lighting.
+4. **DONE** — Add stylized ground detail, rock formations, and layered terrain silhouettes.
+5. **DONE** — Improve forest trees with layered canopies and subtle low-cost sway.
+6. **DONE** — Improve crystal growths with emissive facets and controlled lighting.
 7. **TODO** — Add weather controller for rain, snow, and storm moods with capped particles.
 8. **TODO** — Add ambient biome audio hooks and spatial sound emitters.
 9. **TODO** — Add combat feedback: hit flash, impact particles, and restrained camera shake.
@@ -66,9 +66,9 @@ Rule: extend existing systems; do not remove working features without an explici
 
 ## STATUS
 - DONE: Task 1.
-- DONE: Tasks 1–3.
-- IN PROGRESS: Task 4.
-- TODO: Tasks 3–47.
+- DONE: Tasks 1–6.
+- IN PROGRESS: Task 7.
+- TODO: Tasks 7–47.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -76,11 +76,13 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Created this implementation plan; preserved the existing project and branch.
 - 2026-12-06 — Added a separate atmosphere profile and applied filmic grading, richer sky/ground colors, tuned fog, warm directional sunlight, and bounded shadow distance without replacing the existing day/night controller.
 - 2026-12-06 — Replaced visible water surfaces with subdivided PlaneMesh geometry and a shared animated ShaderMaterial; retained the existing water Area3D and collision shape. Godot import, headless smoke test, Android export, and Windows export passed.
+- 2026-12-06 — Added seeded low-poly ground scatter, moss patches, and angular rock outcrops; validated with a successful full CI run.
+- 2026-12-06 — Added layered tree canopy lobes and subtle sway animation; added emissive crystal facets and disabled extra crystal point lights on mobile. Latest CI run passed Godot import, scene smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The current playable world is a fixed 100×100 handcrafted area; it is not yet chunk-streamed.
 - Existing biome regions are handcrafted and fewer than the requested eight.
-- Atmospheric and animated-water changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
+- Atmospheric, animated-water, ground-detail, foliage, and crystal changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
 - Existing mobs are primitive procedural meshes and have limited AI/animation.
 - No physical Android/Windows device test can be performed from this development environment; user testing is required.
 - Do not claim a task is physically tested based only on a successful headless CI run.
