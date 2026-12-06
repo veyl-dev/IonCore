@@ -15,6 +15,7 @@ var play_button: Button
 var inventory_panel: PanelContainer
 var inventory_details_label: Label
 var hotbar_buttons: Array[Button] = []
+var selected_hotbar_slot := 0
 var selected_skin := 0
 
 const SKIN_COLORS: Array[Color] = [
@@ -277,27 +278,43 @@ func _build_hotbar(root: Control) -> void:
 	bar.anchor_right = 0.5
 	bar.anchor_top = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_left = -206
-	bar.offset_top = -70
-	bar.offset_right = 206
-	bar.offset_bottom = -12
-	bar.add_theme_constant_override("separation", 6)
+	bar.offset_left = -158
+	bar.offset_top = -72
+	bar.offset_right = 158
+	bar.offset_bottom = -10
+	bar.add_theme_constant_override("separation", 7)
 	root.add_child(bar)
 	var actions: Array[Callable] = [
 		func(): GameState.consume_berry(),
-		func(): GameState.craft_field_meal(),
+		func(): GameState.consume_field_meal(),
 		func(): GameState.craft_flint_edge(),
-		func(): GameState.consume_field_meal()
+		func(): GameState.craft_field_meal()
 	]
+	var icons := ["✦", "✚", "⚔", "◆"]
+	var labels := ["GLOWBERRY", "FIELD MEAL", "FLINT EDGE", "CRAFT MEAL"]
+	var rarities := [Color("#a987ff"), Color("#ffb45f"), Color("#55e8f2"), Color("#63d9b4")]
 	for i in range(4):
-		var slot := Button.new()
-		slot.custom_minimum_size = Vector2(98, 54)
-		slot.text = str(i + 1)
-		slot.add_theme_font_size_override("font_size", 12)
-		_style_button(slot, Color("#102f3c"))
-		slot.pressed.connect(actions[i])
+		var slot := HotbarSlot.new()
+		slot.slot_index = i
+		slot.icon_text = icons[i]
+		slot.tooltip_text = labels[i]
+		slot.rarity_color = rarities[i]
+		slot.custom_minimum_size = Vector2(72, 60)
+		slot.text = ""
+		slot.focus_mode = Control.FOCUS_NONE
+		slot.add_theme_stylebox_override("normal", _panel_style(Color(0.012, 0.04, 0.06, 0.9), rarities[i]))
+		slot.add_theme_stylebox_override("hover", _panel_style(Color(0.035, 0.09, 0.12, 0.96), rarities[i].lightened(0.2)))
+		slot.add_theme_stylebox_override("pressed", _panel_style(Color(0.04, 0.12, 0.15, 0.98), rarities[i]))
+		slot.pressed.connect(func():
+			select_hotbar_slot(i)
+			actions[i].call()
+		)
 		bar.add_child(slot)
 		hotbar_buttons.append(slot)
+
+func select_hotbar_slot(index: int) -> void:
+	selected_hotbar_slot = clampi(index, 0, 3)
+	_refresh()
 
 func _toggle_inventory() -> void:
 	if is_instance_valid(inventory_panel):
@@ -417,10 +434,18 @@ func _refresh() -> void:
 	if is_instance_valid(inventory_details_label):
 		inventory_details_label.text = "\n".join(PackedStringArray(parts)) if not parts.is_empty() else "Your pack is empty."
 	if hotbar_buttons.size() >= 4:
-		hotbar_buttons[0].text = "1  BERRY\nx%d" % int(GameState.inventory.get("Glowberry", 0))
-		hotbar_buttons[1].text = "2  MEAL\nCRAFT"
-		hotbar_buttons[2].text = "3  EDGE\n%s" % ("READY" if GameState.flint_edge_unlocked else "CRAFT")
-		hotbar_buttons[3].text = "4  EAT\nx%d" % int(GameState.inventory.get("Field Meal", 0))
+		var counts := [
+			"x%d" % int(GameState.inventory.get("Glowberry", 0)),
+			"x%d" % int(GameState.inventory.get("Field Meal", 0)),
+			"READY" if GameState.flint_edge_unlocked else "LOCKED",
+			"CRAFT"
+		]
+		for index in range(4):
+			var slot := hotbar_buttons[index] as HotbarSlot
+			if slot != null:
+				slot.count_text = counts[index]
+				slot.selected = index == selected_hotbar_slot
+				slot.queue_redraw()
 	quest_label.text = "CURRENT EXPEDITION   /   " + GameState.quest_objective()
 	if is_instance_valid(minimap):
 		minimap.queue_redraw()
@@ -452,6 +477,26 @@ func _on_joystick(value: Vector2) -> void:
 func _on_look_drag(delta_pixels: Vector2) -> void:
 	if is_instance_valid(player):
 		player.apply_look(delta_pixels)
+
+class HotbarSlot:
+	extends Button
+	var slot_index := 0
+	var icon_text := "◆"
+	var count_text := ""
+	var rarity_color := Color("#55e8f2")
+	var selected := false
+
+	func _draw() -> void:
+		if selected:
+			draw_rect(Rect2(Vector2(1.5, 1.5), size - Vector2(3.0, 3.0)), rarity_color, false, 2.4, true)
+			draw_rect(Rect2(Vector2(4.0, 4.0), size - Vector2(8.0, 8.0)), Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.16), false, 1.0, true)
+		draw_string(ThemeDB.fallback_font, Vector2(8, 14), str(slot_index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#9dbbc4"))
+		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 10.0, size.y * 0.5 + 8.0), icon_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, rarity_color)
+		draw_string(ThemeDB.fallback_font, Vector2(size.x - 7.0, size.y - 7.0), count_text, HORIZONTAL_ALIGNMENT_RIGHT, -1, 9, Color("#e5f8fa"))
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			queue_redraw()
 
 class VitalDisplay:
 	extends Control
