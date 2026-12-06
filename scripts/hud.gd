@@ -75,7 +75,7 @@ func _ready() -> void:
 	look_area.offset_left = -330
 	look_area.offset_right = -15
 	look_area.offset_top = 80
-	look_area.offset_bottom = 310
+	look_area.offset_bottom = 230
 	root.add_child(look_area)
 	look_area.dragged.connect(_on_look_drag)
 
