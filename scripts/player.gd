@@ -3,6 +3,7 @@ extends CharacterBody3D
 const SPEED := 6.0
 const JUMP_VELOCITY := 5.2
 const LOOK_SENSITIVITY := 0.0025
+const Palette = preload("res://scripts/ion_palette.gd")
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var touch_move := Vector2.ZERO
@@ -14,6 +15,9 @@ var shake_timer := 0.0
 var shake_strength := 0.0
 var shake_phase := 0.0
 var hud
+var hand_rig: Node3D
+var hand_clock := 0.0
+var hand_action_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -57,6 +61,14 @@ func _process(delta: float) -> void:
 	else:
 		camera.position = camera_rest_position
 		shake_strength = 0.0
+	if is_instance_valid(hand_rig):
+		hand_clock += delta
+		hand_action_timer = maxf(0.0, hand_action_timer - delta)
+		var movement := clampf(Vector2(velocity.x, velocity.z).length() / SPEED, 0.0, 1.0)
+		var bob := sin(hand_clock * (4.0 + movement * 7.0)) * 0.012 * movement
+		var action_weight := clampf(hand_action_timer / 0.22, 0.0, 1.0)
+		hand_rig.position = Vector3(0.0, bob, -action_weight * 0.075)
+		hand_rig.rotation.x = action_weight * -0.22
 
 func trigger_camera_shake(strength: float, duration: float = 0.18) -> void:
 	shake_strength = maxf(shake_strength, clampf(strength, 0.0, 0.14))
@@ -183,6 +195,7 @@ func toggle_lantern() -> void:
 	GameState.message_requested.emit("Ion Lantern " + ("on." if lantern.visible else "off."))
 
 func attack() -> void:
+	hand_action_timer = 0.22
 	var hit := _camera_ray(3.0)
 	if hit.is_empty():
 		GameState.message_requested.emit("Your strike hits nothing useful.")
@@ -195,16 +208,93 @@ func attack() -> void:
 		GameState.message_requested.emit("Your strike hits nothing useful.")
 
 func _add_first_person_gloves() -> void:
-	var glove_material := StandardMaterial3D.new()
+	hand_rig = Node3D.new()
+	hand_rig.name = "IonCoreExpeditionGauntlets"
+	camera.add_child(hand_rig)
+
 	var skin_colors := [Color("#58c9d8"), Color("#d99b65"), Color("#b88be8"), Color("#83c69a"), Color("#e2d9c5"), Color("#d66d76")]
-	glove_material.albedo_color = skin_colors[clampi(GameState.player_skin_index, 0, skin_colors.size() - 1)]
-	glove_material.roughness = 0.72
+	var skin_material := StandardMaterial3D.new()
+	skin_material.albedo_color = skin_colors[clampi(GameState.player_skin_index, 0, skin_colors.size() - 1)]
+	skin_material.roughness = 0.64
+	var armor_material := StandardMaterial3D.new()
+	armor_material.albedo_color = Palette.DEEP_INDIGO
+	armor_material.roughness = 0.38
+	armor_material.metallic = 0.24
+	var trim_material := StandardMaterial3D.new()
+	trim_material.albedo_color = Palette.CYAN_DEEP
+	trim_material.roughness = 0.22
+	trim_material.metallic = 0.12
+	trim_material.emission_enabled = true
+	trim_material.emission = Palette.CYAN_DEEP
+	trim_material.emission_energy_multiplier = 1.25
+
 	for side in [-1.0, 1.0]:
-		var glove := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.16, 0.13, 0.48)
-		glove.mesh = mesh
-		glove.position = Vector3(side * 0.34, -0.38, -0.48)
-		glove.rotation_degrees.x = -12
-		glove.material_override = glove_material
-		camera.add_child(glove)
+		var hand := Node3D.new()
+		hand.name = "LeftGauntlet" if side < 0.0 else "RightGauntlet"
+		hand.position = Vector3(side * 0.34, -0.42, -0.56)
+		hand.rotation_degrees.y = side * -5.0
+		hand_rig.add_child(hand)
+
+		var forearm := MeshInstance3D.new()
+		var forearm_mesh := CapsuleMesh.new()
+		forearm_mesh.radius = 0.105
+		forearm_mesh.height = 0.44
+		forearm_mesh.radial_segments = 6
+		forearm.mesh = forearm_mesh
+		forearm.rotation_degrees.x = 90.0
+		forearm.position = Vector3(0, -0.005, 0.17)
+		forearm.material_override = armor_material
+		hand.add_child(forearm)
+
+		var shell := MeshInstance3D.new()
+		var shell_mesh := PrismMesh.new()
+		shell_mesh.size = Vector3(0.25, 0.18, 0.34)
+		shell.mesh = shell_mesh
+		shell.position = Vector3(0, 0.005, -0.055)
+		shell.material_override = armor_material
+		hand.add_child(shell)
+
+		var palm := MeshInstance3D.new()
+		var palm_mesh := BoxMesh.new()
+		palm_mesh.size = Vector3(0.18, 0.1, 0.22)
+		palm.mesh = palm_mesh
+		palm.position = Vector3(0, -0.105, -0.19)
+		palm.material_override = skin_material
+		hand.add_child(palm)
+
+		for finger_index in range(4):
+			var finger := MeshInstance3D.new()
+			var finger_mesh := BoxMesh.new()
+			finger_mesh.size = Vector3(0.034, 0.055, 0.12)
+			finger.mesh = finger_mesh
+			finger.position = Vector3(-0.064 + float(finger_index) * 0.043, -0.145, -0.31)
+			finger.material_override = armor_material
+			hand.add_child(finger)
+
+		var dorsal_plate := MeshInstance3D.new()
+		var plate_mesh := PrismMesh.new()
+		plate_mesh.size = Vector3(0.19, 0.045, 0.2)
+		dorsal_plate.mesh = plate_mesh
+		dorsal_plate.position = Vector3(0, 0.105, -0.055)
+		dorsal_plate.material_override = skin_material
+		hand.add_child(dorsal_plate)
+
+		var ion_inlay := MeshInstance3D.new()
+		var inlay_mesh := BoxMesh.new()
+		inlay_mesh.size = Vector3(0.14, 0.022, 0.045)
+		ion_inlay.mesh = inlay_mesh
+		ion_inlay.position = Vector3(0, 0.135, -0.06)
+		ion_inlay.material_override = trim_material
+		hand.add_child(ion_inlay)
+
+		var wrist_ring := MeshInstance3D.new()
+		var ring_mesh := CylinderMesh.new()
+		ring_mesh.top_radius = 0.13
+		ring_mesh.bottom_radius = 0.13
+		ring_mesh.height = 0.055
+		ring_mesh.radial_segments = 8
+		wrist_ring.mesh = ring_mesh
+		wrist_ring.rotation_degrees.x = 90.0
+		wrist_ring.position = Vector3(0, 0, 0.28)
+		wrist_ring.material_override = trim_material
+		hand.add_child(wrist_ring)
