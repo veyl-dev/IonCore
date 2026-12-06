@@ -74,7 +74,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				if is_instance_valid(hud) and hud.has_method("open_pause_menu"):
+					hud.open_pause_menu()
+				else:
+					Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			KEY_1:
 				GameState.consume_berry()
 			KEY_2:
