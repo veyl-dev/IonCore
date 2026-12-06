@@ -36,7 +36,9 @@ func sample_base_height(x: float, z: float) -> float:
 		configure(world_seed)
 	var continents := height_noise.get_noise_2d(x, z)
 	var surface_detail := detail_noise.get_noise_2d(x, z)
-	return continents * 7.5 + surface_detail * 1.35
+	var desert_weight := float(sample_biome_weights(x, z).get("desert", 0.0))
+	var dune_ripples := sin((x + z) * 0.035) * 0.55 + sin((x - z) * 0.021) * 0.35
+	return continents * 7.5 + surface_detail * 1.35 + dune_ripples * desert_weight
 
 func sample_river_distance(x: float, z: float) -> float:
 	if river_noise == null:
@@ -134,7 +136,7 @@ func get_blended_biome_color(x: float, z: float, depth: float = 0.0) -> Color:
 func get_biome_profile(biome_key: String) -> Dictionary:
 	var profiles := {
 		"lush_forest": {"ground_color": Color("#385b42"), "rock_color": Color("#53615a"), "ambient_frequency": 72.0},
-		"desert": {"ground_color": Color("#b38a55"), "rock_color": Color("#8a704f"), "ambient_frequency": 48.0},
+		"desert": {"ground_color": Color("#b38a55"), "rock_color": Color("#8a704f"), "plant_color": Color("#66885b"), "ambient_frequency": 48.0},
 		"snowy_tundra": {"ground_color": Color("#b8d1d7"), "rock_color": Color("#7b969f"), "ambient_frequency": 62.0},
 		"swamp": {"ground_color": Color("#334d3d"), "rock_color": Color("#46564a"), "ambient_frequency": 38.0},
 		"volcanic_wasteland": {"ground_color": Color("#49322f"), "rock_color": Color("#57413d"), "ambient_frequency": 29.0},
