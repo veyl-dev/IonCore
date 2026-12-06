@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const Palette = preload("res://scripts/ion_palette.gd")
+
 @export var creature_kind := "Riftmaw"
 @export var move_speed := 2.7
 @export var aggro_range := 28.0
@@ -14,7 +16,15 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var target: Node3D
 var name_tag: Label3D
 var body_material: StandardMaterial3D
-var body_base_color := Color("#0b1a20")
+var body_base_color := Palette.DEEP_INDIGO
+var torso_visual: MeshInstance3D
+var head_visual: MeshInstance3D
+var limb_visuals: Array[MeshInstance3D] = []
+var core_material: StandardMaterial3D
+var animation_clock := 0.0
+var attack_pose := 0.0
+var is_dead := false
+var ai_state := "idle"
 
 func _ready() -> void:
 	add_to_group("hostile")
@@ -27,74 +37,147 @@ func _ready() -> void:
 	collision.position.y = 0.85
 	add_child(collision)
 
-	var body := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.78
-	mesh.height = 1.35
-	body.mesh = mesh
-	body.scale = Vector3(1.0, 0.92, 1.28)
-	body_material = StandardMaterial3D.new()
-	body_base_color = Color(0.11, 0.16, 0.2) if creature_kind == "Riftmaw" else Color(0.25, 0.11, 0.07)
-	body_material.albedo_color = body_base_color
-	body_material.roughness = 0.55
-	body.material_override = body_material
-	body.position.y = 0.82
-	add_child(body)
+	var is_ash := creature_kind == "Ash Stalker"
+	body_base_color = Palette.BASALT if is_ash else Palette.MIDNIGHT_TEAL
+	var core_color := Palette.CRYSTAL_AMBER if is_ash else Palette.CRYSTAL_CYAN
+	var glow_color := Palette.AMBER_DARK if is_ash else Palette.CYAN_DEEP
 
-	var skull := MeshInstance3D.new()
-	var skull_mesh := SphereMesh.new()
-	skull_mesh.radius = 0.43
-	skull_mesh.height = 0.58
-	skull.mesh = skull_mesh
-	skull.position = Vector3(0, 1.12, -0.62)
-	skull.scale = Vector3(1.0, 0.85, 1.15)
-	skull.material_override = body_material
-	add_child(skull)
+	# Broad shoulder silhouette, tapered low-poly torso, and plated back.
+	torso_visual = MeshInstance3D.new()
+	torso_visual.name = "ArmoredTorso"
+	var torso_mesh := SphereMesh.new()
+	torso_mesh.radius = 0.78
+	torso_mesh.height = 1.42
+	torso_mesh.radial_segments = 8
+	torso_mesh.rings = 5
+	torso_visual.mesh = torso_mesh
+	torso_visual.scale = Vector3(1.0, 0.88, 1.3)
+	torso_visual.position.y = 0.82
+	body_material = StandardMaterial3D.new()
+	body_material.albedo_color = body_base_color
+	body_material.roughness = 0.72
+	body_material.metallic = 0.08
+	torso_visual.material_override = body_material
+	add_child(torso_visual)
+
+	for side in [-1.0, 1.0]:
+		var shoulder := MeshInstance3D.new()
+		var shoulder_mesh := PrismMesh.new()
+		shoulder_mesh.size = Vector3(0.48, 0.38, 0.58)
+		shoulder.mesh = shoulder_mesh
+		shoulder.position = Vector3(side * 0.62, 1.12, -0.1)
+		shoulder.rotation_degrees = Vector3(0, side * 12.0, side * -9.0)
+		var armor_material := StandardMaterial3D.new()
+		armor_material.albedo_color = Palette.DEEP_INDIGO if not is_ash else Color("#4a302c")
+		armor_material.roughness = 0.58
+		shoulder.material_override = armor_material
+		add_child(shoulder)
+
+	# Four jointed limbs create a readable, grounded creature gait.
+	for limb_index in range(4):
+		var side := -1.0 if limb_index % 2 == 0 else 1.0
+		var front := -0.34 if limb_index < 2 else 0.38
+		var limb := MeshInstance3D.new()
+		limb.name = "Leg_%d" % limb_index
+		var limb_mesh := CapsuleMesh.new()
+		limb_mesh.radius = 0.16 if limb_index < 2 else 0.19
+		limb_mesh.height = 0.76
+		limb_mesh.radial_segments = 6
+		limb.mesh = limb_mesh
+		limb.position = Vector3(side * 0.48, 0.43, front)
+		limb.rotation_degrees.z = side * 13.0
+		limb.material_override = body_material
+		add_child(limb)
+		limb_visuals.append(limb)
+
+	# Head, split jaw, backward horns, and twin luminous eyes.
+	head_visual = MeshInstance3D.new()
+	head_visual.name = "CrestedHead"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.46
+	head_mesh.height = 0.62
+	head_mesh.radial_segments = 8
+	head_mesh.rings = 5
+	head_visual.mesh = head_mesh
+	head_visual.position = Vector3(0, 1.18, -0.68)
+	head_visual.scale = Vector3(1.05, 0.86, 1.18)
+	head_visual.material_override = body_material
+	add_child(head_visual)
+
+	var jaw := MeshInstance3D.new()
+	var jaw_mesh := PrismMesh.new()
+	jaw_mesh.size = Vector3(0.52, 0.22, 0.42)
+	jaw.mesh = jaw_mesh
+	jaw.position = Vector3(0, 0.91, -0.99)
+	jaw.material_override = body_material
+	add_child(jaw)
 
 	for side in [-1.0, 1.0]:
 		var horn := MeshInstance3D.new()
-		var horn_mesh := CylinderMesh.new()
-		horn_mesh.top_radius = 0.015
-		horn_mesh.bottom_radius = 0.17
-		horn_mesh.height = 0.62
+		var horn_mesh := PrismMesh.new()
+		horn_mesh.size = Vector3(0.2, 0.72, 0.22)
 		horn.mesh = horn_mesh
-		horn.position = Vector3(side * 0.29, 1.48, -0.55)
-		horn.rotation_degrees = Vector3(-24, 0, side * 24)
-		var horn_mat := StandardMaterial3D.new()
-		horn_mat.albedo_color = Color("#273944") if creature_kind == "Riftmaw" else Color("#4a2116")
-		horn.material_override = horn_mat
+		horn.position = Vector3(side * 0.31, 1.55, -0.42)
+		horn.rotation_degrees = Vector3(-24.0, 0.0, side * 25.0)
+		var horn_material := StandardMaterial3D.new()
+		horn_material.albedo_color = Palette.SOIL_MID if not is_ash else Palette.AMBER_DARK
+		horn_material.roughness = 0.82
+		horn.material_override = horn_material
 		add_child(horn)
 
-	for side in [-1.0, 1.0]:
-		var limb := MeshInstance3D.new()
-		var limb_mesh := CapsuleMesh.new()
-		limb_mesh.radius = 0.16
-		limb_mesh.height = 0.78
-		limb.mesh = limb_mesh
-		limb.position = Vector3(side * 0.53, 0.46, 0.08)
-		limb.rotation_degrees.z = side * 18
-		limb.material_override = body_material
-		add_child(limb)
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.105
+		eye_mesh.height = 0.2
+		eye_mesh.radial_segments = 6
+		eye_mesh.rings = 3
+		eye.mesh = eye_mesh
+		var eye_material := StandardMaterial3D.new()
+		eye_material.albedo_color = core_color
+		eye_material.emission_enabled = true
+		eye_material.emission = core_color
+		eye_material.emission_energy_multiplier = 2.2
+		eye.material_override = eye_material
+		eye.position = Vector3(side * 0.2, 1.25, -1.055)
+		add_child(eye)
 
-	var eye := MeshInstance3D.new()
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.12
-	eye_mesh.height = 0.24
-	eye.mesh = eye_mesh
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(0.08, 0.85, 1.0) if creature_kind == "Riftmaw" else Color(1.0, 0.26, 0.06)
-	eye_mat.emission_enabled = true
-	eye_mat.emission = Color(0.03, 0.55, 0.9) if creature_kind == "Riftmaw" else Color(0.8, 0.12, 0.015)
-	eye.material_override = eye_mat
-	eye.position = Vector3(0, 1.17, -0.98)
-	add_child(eye)
+	# A visible chest core makes the hostile readable at distance.
+	var core := MeshInstance3D.new()
+	core.name = "ResonanceCore"
+	var core_mesh := PrismMesh.new()
+	core_mesh.size = Vector3(0.36, 0.52, 0.2)
+	core.mesh = core_mesh
+	core.position = Vector3(0, 0.88, -0.78)
+	core_material = StandardMaterial3D.new()
+	core_material.albedo_color = core_color
+	core_material.roughness = 0.16
+	core_material.emission_enabled = true
+	core_material.emission = glow_color
+	core_material.emission_energy_multiplier = 1.7
+	core.material_override = core_material
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(core)
 
-	var glow := OmniLight3D.new()
-	glow.position = Vector3(0, 1.05, -0.98)
-	glow.light_color = Color(0.05, 0.65, 0.9) if creature_kind == "Riftmaw" else Color(1.0, 0.2, 0.04)
-	glow.light_energy = 0.45
-	glow.omni_range = 3.0
-	add_child(glow)
+	# Tail spines break the round silhouette and reinforce the alien design.
+	for index in range(3):
+		var spine := MeshInstance3D.new()
+		var spine_mesh := PrismMesh.new()
+		spine_mesh.size = Vector3(0.2, 0.48, 0.22)
+		spine.mesh = spine_mesh
+		spine.position = Vector3(0, 1.28 + float(index % 2) * 0.12, 0.35 + float(index) * 0.34)
+		spine.rotation_degrees.x = 18.0
+		spine.material_override = core_material
+		add_child(spine)
+
+	if not OS.has_feature("mobile"):
+		var glow := OmniLight3D.new()
+		glow.name = "CreatureCoreLight"
+		glow.position = Vector3(0, 0.98, -0.82)
+		glow.light_color = core_color
+		glow.light_energy = 0.42
+		glow.omni_range = 3.2
+		glow.shadow_enabled = false
+		add_child(glow)
 
 	name_tag = Label3D.new()
 	name_tag.text = creature_kind
@@ -104,13 +187,37 @@ func _ready() -> void:
 	name_tag.outline_size = 6
 	name_tag.outline_modulate = Color(0.015, 0.035, 0.045, 0.95)
 	name_tag.position.y = 2.0
-	name_tag.modulate = Color(0.35, 0.85, 1.0) if creature_kind == "Riftmaw" else Color(1.0, 0.45, 0.2)
+	name_tag.modulate = core_color
 	add_child(name_tag)
 	name_tag.visible = false
 
-func _physics_process(delta: float) -> void:
-	if is_instance_valid(target):
+func _process(delta: float) -> void:
+	if is_dead:
+		return
+	animation_clock += delta
+	attack_pose = maxf(0.0, attack_pose - delta)
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := horizontal_speed > 0.18
+	var gait_speed := 8.2 if moving else 2.1
+	var bob_amount := 0.075 if moving else 0.025
+	var bob := sin(animation_clock * gait_speed) * bob_amount
+	if is_instance_valid(torso_visual):
+		torso_visual.position.y = 0.82 + bob
+		torso_visual.rotation.z = sin(animation_clock * 2.0) * 0.025
+		torso_visual.rotation.x = -0.24 * clampf(attack_pose / 0.22, 0.0, 1.0)
+	if is_instance_valid(head_visual):
+		head_visual.position.y = 1.18 + bob * 0.65
+	for index in range(limb_visuals.size()):
+		var phase := 0.0 if index % 2 == 0 else PI
+		limb_visuals[index].rotation.x = sin(animation_clock * gait_speed + phase) * (0.48 if moving else 0.035)
+	if is_instance_valid(core_material):
+		core_material.emission_energy_multiplier = 1.45 + sin(animation_clock * 2.4) * 0.28
+	if is_instance_valid(name_tag) and is_instance_valid(target):
 		name_tag.visible = global_position.distance_to(target.global_position) < 11.0
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
 	attack_timer = maxf(0.0, attack_timer - delta)
 	if not is_instance_valid(target):
 		var players := get_tree().get_nodes_in_group("player")
@@ -123,38 +230,57 @@ func _physics_process(delta: float) -> void:
 		offset.y = 0.0
 		var distance := offset.length()
 		if distance <= aggro_range and distance > 1.5:
+			ai_state = "chase"
 			var direction := offset.normalized()
 			velocity.x = direction.x * move_speed
 			velocity.z = direction.z * move_speed
 			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		elif distance <= 1.5:
+			ai_state = "attack"
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
 			if attack_timer <= 0.0:
 				GameState.take_damage(attack_damage)
 				attack_timer = 1.6
+				attack_pose = 0.24
 		else:
+			ai_state = "idle"
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * 2.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed * 2.0 * delta)
 	else:
+		ai_state = "idle"
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta)
 	move_and_slide()
 
 func take_damage(amount: float) -> void:
-	health -= amount
+	if is_dead:
+		return
+	health = maxf(0.0, health - amount)
 	_spawn_hit_sparks()
 	_flash_hit()
 	if health <= 0.0:
-		GameState.add_item(reward_item, reward_amount)
-		GameState.message_requested.emit("%s defeated. +%d %s" % [creature_kind, reward_amount, reward_item])
-		queue_free()
+		_die()
+
+func _die() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	ai_state = "death"
+	remove_from_group("hostile")
+	GameState.add_item(reward_item, reward_amount)
+	GameState.message_requested.emit("%s defeated. +%d %s" % [creature_kind, reward_amount, reward_item])
+	var death_tween := create_tween()
+	death_tween.set_parallel(true)
+	death_tween.tween_property(self, "scale", Vector3(0.08, 0.08, 0.08), 0.26)
+	death_tween.tween_property(self, "rotation:z", deg_to_rad(22.0), 0.26)
+	death_tween.finished.connect(queue_free)
 
 func _flash_hit() -> void:
 	if not is_instance_valid(body_material):
 		return
 	var flash_tween := create_tween()
-	flash_tween.tween_property(body_material, "albedo_color", Color("#e9fbff"), 0.055)
+	flash_tween.tween_property(body_material, "albedo_color", Palette.CYAN_BRIGHT, 0.055)
 	flash_tween.tween_property(body_material, "albedo_color", body_base_color, 0.16)
 
 func _spawn_hit_sparks() -> void:
@@ -179,9 +305,10 @@ func _spawn_hit_sparks() -> void:
 	spark_mesh.height = 0.11
 	var spark_material := StandardMaterial3D.new()
 	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	spark_material.albedo_color = Color("#63dff2") if creature_kind == "Riftmaw" else Color("#ff9a52")
+	spark_material.albedo_color = Palette.CYAN if creature_kind == "Riftmaw" else Palette.AMBER
 	spark_material.emission_enabled = true
 	spark_material.emission = spark_material.albedo_color
+	spark_material.emission_energy_multiplier = 1.4
 	spark_mesh.material = spark_material
 	sparks.draw_pass_1 = spark_mesh
 	sparks.position = global_position + Vector3(0, 1.0, 0)
