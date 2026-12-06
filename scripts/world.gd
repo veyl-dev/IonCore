@@ -16,6 +16,7 @@ var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var day_time := 0.18
+var world_generator
 
 func _ready() -> void:
 	world_generator = WorldGeneratorScript.new()
@@ -116,7 +117,7 @@ func _build_ground_details() -> void:
 		pebble_mesh.radial_segments = 6
 		pebble_mesh.rings = 3
 		pebble.mesh = pebble_mesh
-		var sampled_biome := world_generator.sample_biome(x, z)
+		var sampled_biome: String = world_generator.sample_biome(x, z)
 		var biome_profile: Dictionary = world_generator.get_biome_profile(sampled_biome)
 		var noise_height: float = world_generator.sample_height(x, z)
 		pebble.position = Vector3(x, 0.015 + pebble_mesh.height * 0.28 + noise_height * 0.012, z)
