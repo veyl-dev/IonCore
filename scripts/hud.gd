@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const LobbyBackdropScript = preload("res://scripts/lobby_backdrop.gd")
+
 var player
 var stats_label: Label
 var inventory_label: Label
@@ -130,22 +132,32 @@ func _build_main_menu() -> void:
 	shade.color = Color(0.008, 0.025, 0.04, 0.78)
 	menu_layer.add_child(shade)
 
+	var backdrop := Control.new()
+	backdrop.set_script(LobbyBackdropScript)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_layer.add_child(backdrop)
+
+	var viewport_size := get_viewport_rect().size
+	var compact_layout := viewport_size.x < 980.0 or viewport_size.y > viewport_size.x
+	var panel_width := minf(430.0, viewport_size.x - 28.0)
 	var left := PanelContainer.new()
-	left.anchor_left = 0.07
-	left.anchor_right = 0.07
-	left.anchor_top = 0.12
-	left.anchor_bottom = 0.88
-	left.offset_right = 430
+	left.anchor_left = 0.5 if compact_layout else 0.07
+	left.anchor_right = 0.5 if compact_layout else 0.07
+	left.anchor_top = 0.05 if compact_layout else 0.12
+	left.anchor_bottom = 0.95 if compact_layout else 0.88
+	left.offset_left = -panel_width * 0.5 if compact_layout else 0.0
+	left.offset_right = panel_width * 0.5 if compact_layout else 430.0
 	left.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.035, 0.052, 0.94), Color(0.18, 0.72, 0.82, 0.85)))
 	menu_layer.add_child(left)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 14)
+	content.add_theme_constant_override("separation", 9 if compact_layout else 14)
 	left.add_child(content)
 
 	var eyebrow := _label(13, Color("#7edce8"))
 	eyebrow.text = "A SURVIVAL FRONTIER"
 	content.add_child(eyebrow)
-	var title := _label(48, Color("#e7fbff"))
+	var title := _label(42 if compact_layout else 48, Color("#e7fbff"))
 	title.text = "IONCORE"
 	content.add_child(title)
 	var subtitle := _label(15, Color("#b3cbd2"))
@@ -159,7 +171,7 @@ func _build_main_menu() -> void:
 	content.add_child(intro)
 
 	var preview := CharacterPreview.new()
-	preview.custom_minimum_size = Vector2(0, 126)
+	preview.custom_minimum_size = Vector2(0, 96 if compact_layout else 126)
 	preview.skin_color = SKIN_COLORS[GameState.player_skin_index]
 	content.add_child(preview)
 
@@ -173,11 +185,13 @@ func _build_main_menu() -> void:
 	content.add_child(skin_row)
 	for i in range(SKIN_COLORS.size()):
 		var swatch := Button.new()
-		swatch.custom_minimum_size = Vector2(43, 38)
+		swatch.custom_minimum_size = Vector2(36, 34) if compact_layout else Vector2(43, 38)
 		swatch.text = "●"
 		swatch.add_theme_color_override("font_color", SKIN_COLORS[i])
 		swatch.add_theme_font_size_override("font_size", 24)
-		swatch.add_theme_stylebox_override("normal", _panel_style(Color(0.025, 0.075, 0.09, 1), SKIN_COLORS[i]))
+		var swatch_border := SKIN_COLORS[i] if i == GameState.player_skin_index else Color("#315c66")
+		swatch.add_theme_stylebox_override("normal", _panel_style(Color(0.025, 0.075, 0.09, 1), swatch_border))
+		swatch.tooltip_text = SKIN_NAMES[i] + " appearance"
 		swatch.pressed.connect(func(): _select_skin(i, preview, skin_name))
 		skin_row.add_child(swatch)
 	content.add_child(skin_name)
@@ -187,7 +201,7 @@ func _build_main_menu() -> void:
 	content.add_child(spacer)
 	var play := Button.new()
 	play.text = "▶    ENTER THE FRONTIER"
-	play.custom_minimum_size = Vector2(0, 58)
+	play.custom_minimum_size = Vector2(0, 52 if compact_layout else 58)
 	_style_button(play, Color("#126a79"))
 	play.pressed.connect(_start_game)
 	content.add_child(play)
