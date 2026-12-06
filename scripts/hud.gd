@@ -450,15 +450,21 @@ class CharacterPreview:
 class MiniMap:
 	extends Control
 	var player_ref
-	func _process(_delta: float) -> void:
-		queue_redraw()
+	var map_radius := 50.0
+	var redraw_timer := 0.0
+	func _process(delta: float) -> void:
+		redraw_timer -= delta
+		if redraw_timer <= 0.0:
+			redraw_timer = 0.12
+			queue_redraw()
 	func _draw() -> void:
 		var center := size * 0.5
 		var radius := minf(size.x, size.y) * 0.47
 		draw_circle(center, radius, Color(0.015, 0.045, 0.06, 0.88))
 		draw_arc(center, radius, 0, TAU, 64, Color("#53c7d7"), 2)
-		draw_arc(center, radius * 0.66, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.28), 1)
-		draw_arc(center, radius * 0.33, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.22), 1)
+		draw_arc(center, radius * 0.72, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.28), 1)
+		draw_arc(center, radius * 0.45, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.22), 1)
+		draw_arc(center, radius * 0.18, 0, TAU, 48, Color("#f1d39a"), 1.4)
 		for i in range(4):
 			var angle := float(i) * PI * 0.5
 			draw_line(center, center + Vector2(cos(angle), sin(angle)) * radius, Color(0.35, 0.7, 0.75, 0.18), 1)
@@ -473,11 +479,13 @@ class MiniMap:
 		]
 		for entry in world_points:
 			var delta: Vector3 = entry[0] - player_ref.global_position
-			var local := Vector2(delta.x, delta.z).rotated(heading) / 100.0 * radius * 2.0
+			var local := Vector2(delta.x, delta.z).rotated(heading) / map_radius * radius
 			if local.length() < radius * 0.92:
 				draw_circle(center + local, 3.5, entry[1])
 		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -9), center + Vector2(6, 7), center, center + Vector2(-6, 7)]), Color("#f5fbff"))
+		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 4, 14), "N", HORIZONTAL_ALIGNMENT_CENTER, -1, 10, Color("#e7fbff"))
 		draw_string(ThemeDB.fallback_font, Vector2(8, 14), "FIELD RADAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#a9dce4"))
+		draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 6), "RADIUS  50M", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f1d39a"))
 
 class TouchJoystick:
 	extends Control
