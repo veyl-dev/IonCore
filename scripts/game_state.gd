@@ -9,6 +9,7 @@ var hunger: float = 100.0
 var thirst: float = 100.0
 var health: float = 100.0
 var flint_edge_unlocked := false
+var player_skin_index := 0
 var quest_stage := 0
 var placed_beacons: Array[Vector3] = []
 var player_position := Vector3(0, 1, 7)
@@ -157,6 +158,7 @@ func save_game() -> void:
 	cfg.set_value("player", "health", health)
 	cfg.set_value("player", "flint_edge_unlocked", flint_edge_unlocked)
 	cfg.set_value("player", "quest_stage", quest_stage)
+	cfg.set_value("player", "skin_index", player_skin_index)
 	cfg.set_value("world", "placed_beacons", placed_beacons)
 	var player_node := get_tree().get_first_node_in_group("player") as Node3D
 	if player_node != null:
@@ -176,6 +178,7 @@ func load_game() -> void:
 	health = float(cfg.get_value("player", "health", 100.0))
 	flint_edge_unlocked = bool(cfg.get_value("player", "flint_edge_unlocked", false))
 	quest_stage = int(cfg.get_value("player", "quest_stage", 0))
+	player_skin_index = clampi(int(cfg.get_value("player", "skin_index", 0)), 0, 5)
 	player_position = cfg.get_value("player", "position", player_position)
 	player_yaw = float(cfg.get_value("player", "rotation_y", player_yaw))
 	if player_position.y < -5.0 or player_position.y > 20.0 or absf(player_position.x) > 48.0 or absf(player_position.z) > 48.0:
