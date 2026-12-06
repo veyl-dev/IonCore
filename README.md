@@ -15,11 +15,18 @@
 - First-person 3D movement and camera.
 - Keyboard/mouse controls for PC.
 - Touch joystick, touch look zone, and on-screen action buttons for mobile.
-- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.\n- Cinderfold mineral cavern with a signposted passage, glowing vents, and rare deposits.
+- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.
+- Cinderfold mineral cavern with a signposted passage, glowing vents, and rare deposits.
 - Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
-- Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.\n- Flint Edge crafting with a persistent melee damage upgrade.\n- Resonance pulse that consumes an Ion Shard and temporarily reveals nearby rare resources.\n- Rare Mireglass, Cinder Ore, and Auralith Bloom deposits.
-- Local save file for inventory, survival stats, Flint Edge unlock, and expedition quest progress.\n- Eira Venn, a two-stage expedition questline, and a live objective tracker.\n- Ion Lantern reward with a toggleable player light.
-- Resource nodes respawn after harvesting.\n- Riftmaw creatures pursue the player, attack at close range, and can be defeated for an Ion Shard.
+- Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
+- Flint Edge crafting with a persistent melee damage upgrade.
+- Resonance pulse that consumes an Ion Shard and temporarily reveals nearby rare resources.
+- Rare Mireglass, Cinder Ore, and Auralith Bloom deposits.
+- Local save file for inventory, survival stats, Flint Edge unlock, and expedition quest progress.
+- Eira Venn, a two-stage expedition questline, and a live objective tracker.
+- Ion Lantern reward with a toggleable player light.
+- Resource nodes respawn after harvesting.
+- Riftmaw creatures pursue the player, attack at close range, and can be defeated for an Ion Shard.
 
 This is an early prototype, not a finished production release. It has not yet been run through Godot or tested on physical Android/Windows devices.
 
