@@ -1,13 +1,15 @@
 extends Node
 signal stats_changed
 signal inventory_changed
-signal message_requested(text: String)\nsignal quest_changed
+signal message_requested(text: String)
+signal quest_changed
 
 var inventory: Dictionary = {"Driftwood": 0, "Basalt Shard": 0, "Ion Shard": 0, "Glowberry": 2}
 var hunger: float = 100.0
 var thirst: float = 100.0
 var health: float = 100.0
-var flint_edge_unlocked := false\nvar quest_stage := 0
+var flint_edge_unlocked := false
+var quest_stage := 0
 var elapsed: float = 0.0
 var save_path := "user://ioncore_save.cfg"
 
@@ -86,7 +88,19 @@ func craft_flint_edge() -> bool:
 	stats_changed.emit()
 	return true
 
-func quest_objective() -> String:\n\tmatch quest_stage:\n\t\t0: return "Find Eira Venn near the Shardsfall beacon."\n\t\t1: return "First Expedition: bring 5 Driftwood, 3 Basalt Shards, and 2 Ion Shards to Eira."\n\t\t2: return "Frontier Survey: bring 2 Mireglass, 2 Cinder Ore, and 2 Auralith Bloom to Eira."\n\t\t_: return "Expedition complete. The frontier is yours to explore."\n\nfunc advance_quest(next_stage: int) -> void:\n\tquest_stage = clampi(next_stage, 0, 3)\n\tquest_changed.emit()\n\tsave_game()\n\nfunc trigger_resonance() -> bool:
+func quest_objective() -> String:
+	match quest_stage:
+		0: return "Find Eira Venn near the Shardsfall beacon."
+		1: return "First Expedition: bring 5 Driftwood, 3 Basalt Shards, and 2 Ion Shards to Eira."
+		2: return "Frontier Survey: bring 2 Mireglass, 2 Cinder Ore, and 2 Auralith Bloom to Eira."
+		_: return "Expedition complete. The frontier is yours to explore."
+
+func advance_quest(next_stage: int) -> void:
+	quest_stage = clampi(next_stage, 0, 3)
+	quest_changed.emit()
+	save_game()
+
+func trigger_resonance() -> bool:
 	if int(inventory.get("Ion Shard", 0)) < 1:
 		message_requested.emit("Resonance needs 1 Ion Shard.")
 		return false
@@ -109,7 +123,8 @@ func save_game() -> void:
 	cfg.set_value("player", "hunger", hunger)
 	cfg.set_value("player", "thirst", thirst)
 	cfg.set_value("player", "health", health)
-	cfg.set_value("player", "flint_edge_unlocked", flint_edge_unlocked)\n\tcfg.set_value("player", "quest_stage", quest_stage)
+	cfg.set_value("player", "flint_edge_unlocked", flint_edge_unlocked)
+	cfg.set_value("player", "quest_stage", quest_stage)
 	var err := cfg.save(save_path)
 	if err != OK:
 		push_warning("IonCore save failed: %s" % error_string(err))
@@ -122,7 +137,8 @@ func load_game() -> void:
 	hunger = float(cfg.get_value("player", "hunger", 100.0))
 	thirst = float(cfg.get_value("player", "thirst", 100.0))
 	health = float(cfg.get_value("player", "health", 100.0))
-	flint_edge_unlocked = bool(cfg.get_value("player", "flint_edge_unlocked", false))\n\tquest_stage = int(cfg.get_value("player", "quest_stage", 0))
+	flint_edge_unlocked = bool(cfg.get_value("player", "flint_edge_unlocked", false))
+	quest_stage = int(cfg.get_value("player", "quest_stage", 0))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
