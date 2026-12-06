@@ -220,12 +220,12 @@ void fragment() {
 
 func _build_landscape() -> void:
 	_build_hub_ground()
-	_add_box("Basalt Ridge", Vector3(-18, 2.5, -24), Vector3(18, 6, 7), Color(0.18, 0.23, 0.27), true)
-	_add_box("Murkglass Shelf", Vector3(25, 1.0, 17), Vector3(20, 3, 12), Color(0.12, 0.25, 0.26), true)
-	_add_box("North Boundary", Vector3(0, 5, -50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
-	_add_box("South Boundary", Vector3(0, 5, 50), Vector3(100, 10, 1), Color(0.13, 0.19, 0.2), true)
-	_add_box("East Boundary", Vector3(50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
-	_add_box("West Boundary", Vector3(-50, 5, 0), Vector3(1, 10, 100), Color(0.13, 0.19, 0.2), true)
+	_add_cliff_formation("Basalt Ridge", Vector3(-18, 0, -24), 7, Vector2(10.0, 4.0), 7.0, 3114)
+	_add_cliff_formation("Murkglass Shelf", Vector3(25, 0, 17), 7, Vector2(11.0, 6.0), 4.2, 3115)
+	_add_cliff_formation("North Horizon Cliffs", Vector3(0, 0, -50), 7, Vector2(46.0, 1.4), 8.0, 3116)
+	_add_cliff_formation("South Horizon Cliffs", Vector3(0, 0, 50), 7, Vector2(46.0, 1.4), 7.0, 3117)
+	_add_cliff_formation("East Horizon Cliffs", Vector3(50, 0, 0), 7, Vector2(1.4, 46.0), 7.5, 3118)
+	_add_cliff_formation("West Horizon Cliffs", Vector3(-50, 0, 0), 7, Vector2(1.4, 46.0), 7.0, 3119)
 	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
 	_build_shardsfall_ruins()
 	_build_trail_markers()
@@ -311,6 +311,48 @@ func _add_hub_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
 		color = color.lerp(Palette.MOSS_GLOW, 0.18)
 	surface.set_color(color)
 	surface.add_vertex(point)
+
+func _add_cliff_formation(label: String, center: Vector3, requested_count: int, spread: Vector2, max_height: float, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var count := maxi(3, requested_count - 2) if OS.has_feature("mobile") else requested_count
+	var rock_palette: Array[Color] = [Palette.BASALT, Palette.MIDNIGHT_TEAL, Palette.SOIL_MID, Color("#354554")]
+	for index in range(count):
+		var rock_mesh := PrismMesh.new()
+		rock_mesh.size = Vector3(rng.randf_range(2.8, 5.8), rng.randf_range(2.0, max_height), rng.randf_range(2.4, 5.8))
+		var body := StaticBody3D.new()
+		body.name = "%s_%02d" % [label.replace(" ", ""), index]
+		body.position = Vector3(center.x + rng.randf_range(-spread.x, spread.x), center.y + rock_mesh.size.y * 0.45, center.z + rng.randf_range(-spread.y, spread.y))
+		body.rotation_degrees = Vector3(rng.randf_range(-13.0, 13.0), rng.randf_range(0.0, 180.0), rng.randf_range(-11.0, 11.0))
+		var rock := MeshInstance3D.new()
+		rock.name = "FacetedBasalt"
+		rock.mesh = rock_mesh
+		var rock_material := _material(rock_palette[index % rock_palette.size()])
+		rock_material.roughness = 0.94
+		rock_material.emission_enabled = true
+		rock_material.emission = Palette.CYAN_DEEP
+		rock_material.emission_energy_multiplier = 0.035
+		rock.material_override = rock_material
+		body.add_child(rock)
+		var collision := CollisionShape3D.new()
+		collision.shape = rock_mesh.create_convex_shape()
+		body.add_child(collision)
+		if index % 3 == 0:
+			var mineral_spike := MeshInstance3D.new()
+			mineral_spike.name = "ExposedIonSeam"
+			var spike_mesh := PrismMesh.new()
+			spike_mesh.size = Vector3(0.24, rng.randf_range(0.65, 1.25), 0.24)
+			mineral_spike.mesh = spike_mesh
+			mineral_spike.position = Vector3(rng.randf_range(-0.65, 0.65), rock_mesh.size.y * 0.32, rng.randf_range(-0.65, 0.65))
+			var spike_material := _material(Palette.CYAN)
+			spike_material.emission_enabled = true
+			spike_material.emission = Palette.CYAN_DEEP
+			spike_material.emission_energy_multiplier = 1.35
+			spike_material.roughness = 0.18
+			mineral_spike.material_override = spike_material
+			mineral_spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			body.add_child(mineral_spike)
+		add_child(body)
 
 func _build_ground_details() -> void:
 	# Small, low-poly surface accents break up the large flat ground without heavy draw calls.
@@ -647,27 +689,64 @@ func _spawn_wildlife() -> void:
 	add_child(ash_stalker)
 
 func _build_cinderfold_cavern() -> void:
-	# A walkable basalt passage leads into a small mineral-rich frontier chamber.
-	_add_box("Cinderfold Left Wall", Vector3(35, 2.4, -4.2), Vector3(27, 4.8, 0.9), Color(0.12, 0.13, 0.16), true)
-	_add_box("Cinderfold Right Wall", Vector3(35, 2.4, 4.2), Vector3(27, 4.8, 0.9), Color(0.12, 0.13, 0.16), true)
-	_add_box("Cinderfold Roof", Vector3(35, 5.0, 0), Vector3(27, 0.9, 8.5), Color(0.08, 0.1, 0.13), true)
-	_add_box("Cinderfold Back Wall", Vector3(48.2, 2.4, 0), Vector3(0.9, 4.8, 8.5), Color(0.12, 0.13, 0.16), true)
-	_add_box("Cinderfold Signpost", Vector3(20.5, 1.5, -6.0), Vector3(0.25, 3.0, 0.25), Color(0.27, 0.2, 0.13), true)
+	# Jagged basalt ribs form a walkable mineral tunnel instead of four giant box slabs.
+	_add_cliff_formation("CinderfoldLeftRibs", Vector3(35, 0, -4.2), 7, Vector2(11.5, 0.55), 5.0, 4211)
+	_add_cliff_formation("CinderfoldRightRibs", Vector3(35, 0, 4.2), 7, Vector2(11.5, 0.55), 5.0, 4212)
+
+	var roof_rng := RandomNumberGenerator.new()
+	roof_rng.seed = 4213
+	var roof_count := 4 if OS.has_feature("mobile") else 6
+	for index in range(roof_count):
+		var roof_mesh := PrismMesh.new()
+		roof_mesh.size = Vector3(roof_rng.randf_range(4.0, 6.8), roof_rng.randf_range(1.2, 2.0), roof_rng.randf_range(6.8, 8.2))
+		var roof_body := StaticBody3D.new()
+		roof_body.name = "CinderfoldOverhang_%02d" % index
+		roof_body.position = Vector3(24.0 + float(index) * (23.0 / float(maxi(1, roof_count - 1))), 5.0 + roof_rng.randf_range(-0.35, 0.35), roof_rng.randf_range(-0.45, 0.45))
+		roof_body.rotation_degrees = Vector3(roof_rng.randf_range(-8, 8), roof_rng.randf_range(-12, 12), roof_rng.randf_range(-8, 8))
+		var roof_visual := MeshInstance3D.new()
+		roof_visual.mesh = roof_mesh
+		roof_visual.material_override = _material(Palette.BASALT)
+		roof_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		roof_body.add_child(roof_visual)
+		var roof_collision := CollisionShape3D.new()
+		roof_collision.shape = roof_mesh.create_convex_shape()
+		roof_body.add_child(roof_collision)
+		add_child(roof_body)
+
+	for index in range(3):
+		var back_mesh := PrismMesh.new()
+		back_mesh.size = Vector3(2.8, 4.8, 3.2)
+		var back_body := StaticBody3D.new()
+		back_body.name = "CinderfoldEndstone_%d" % index
+		back_body.position = Vector3(49.0, 2.25, -3.0 + float(index) * 3.0)
+		var back_visual := MeshInstance3D.new()
+		back_visual.mesh = back_mesh
+		back_visual.material_override = _material(Palette.SOIL_MID)
+		back_body.add_child(back_visual)
+		var back_collision := CollisionShape3D.new()
+		back_collision.shape = back_mesh.create_convex_shape()
+		back_body.add_child(back_collision)
+		add_child(back_body)
+
+	_add_box("Cinderfold Signpost", Vector3(20.5, 1.5, -6.0), Vector3(0.25, 3.0, 0.25), Palette.AMBER_DARK, true)
 	var sign := Label3D.new()
 	sign.text = "CINDERFOLD  →"
 	sign.font_size = 48
 	sign.pixel_size = 0.008
 	sign.position = Vector3(20.5, 3.3, -6.0)
 	sign.rotation_degrees.y = 90
-	sign.modulate = Color(1.0, 0.55, 0.25)
+	sign.modulate = Palette.AMBER
 	add_child(sign)
+
 	for point in [Vector3(29, 2.8, 0), Vector3(43, 2.8, 0)]:
 		var lamp := OmniLight3D.new()
 		lamp.position = point
-		lamp.light_color = Color(1.0, 0.28, 0.09)
-		lamp.light_energy = 1.15
-		lamp.omni_range = 8.0
+		lamp.light_color = Palette.AMBER
+		lamp.light_energy = 0.62
+		lamp.omni_range = 7.0
+		lamp.shadow_enabled = false
 		add_child(lamp)
+
 	var vent_count := 3 if OS.has_feature("mobile") else 7
 	for i in range(vent_count):
 		var vent := MeshInstance3D.new()
@@ -677,13 +756,14 @@ func _build_cinderfold_cavern() -> void:
 		vent_mesh.height = 0.5
 		vent.mesh = vent_mesh
 		vent.position = Vector3(randf_range(27, 45), 0.25, randf_range(-2.8, 2.8))
-		vent.material_override = _material(Color(0.22, 0.16, 0.14))
+		vent.material_override = _material(Palette.SOIL_MID)
 		add_child(vent)
 		var vent_light := OmniLight3D.new()
 		vent_light.position = vent.position + Vector3(0, 0.5, 0)
-		vent_light.light_color = Color(1.0, 0.2, 0.045)
-		vent_light.light_energy = 0.35 if OS.has_feature("mobile") else 0.7
-		vent_light.omni_range = 2.5 if OS.has_feature("mobile") else 3.5
+		vent_light.light_color = Palette.AMBER
+		vent_light.light_energy = 0.3 if OS.has_feature("mobile") else 0.52
+		vent_light.omni_range = 2.8
+		vent_light.shadow_enabled = false
 		add_child(vent_light)
 
 func _spawn_eira() -> void:
