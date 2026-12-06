@@ -30,7 +30,7 @@ static func apply_profile(world_environment: WorldEnvironment, sky_material: Pro
 
 	# Compatibility renderer devices still get emissive materials and fake light halos.
 	# Native glow is an extra when supported by the active renderer/device.
-	environment.glow_enabled = true
+	environment.glow_enabled = not OS.has_feature("mobile")
 	environment.glow_intensity = 0.78
 	environment.glow_strength = 1.05
 	environment.glow_bloom = 0.12
