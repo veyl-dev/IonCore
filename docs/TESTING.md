@@ -23,7 +23,10 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Find Eira Venn and begin the First Expedition quest.
 - [ ] Turn in the first expedition materials and receive an Ion Lantern.
 - [ ] Toggle the Ion Lantern on and off.
-- [ ] Complete the Frontier Survey and confirm quest progress remains complete after relaunch.\n- [ ] Gather beacon materials and deploy a Field Beacon on clear ground.\n- [ ] Close and relaunch; confirm the Field Beacon returns in the same location.\n- [ ] Dismantle a Field Beacon and verify partial material recovery.
+- [ ] Complete the Frontier Survey and confirm quest progress remains complete after relaunch.
+- [ ] Gather beacon materials and deploy a Field Beacon on clear ground.
+- [ ] Close and relaunch; confirm the Field Beacon returns in the same location.
+- [ ] Dismantle a Field Beacon and verify partial material recovery.
 - [ ] Close and relaunch; verify inventory and survival stats persist.
 
 ## Android device test
