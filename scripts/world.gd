@@ -332,7 +332,7 @@ func _spawn_weather() -> void:
 	weather_controller.set_script(WeatherControllerScript)
 	add_child(weather_controller)
 	var player_node := get_tree().get_first_node_in_group("player") as Node3D
-	weather_controller.setup(player_node, world_environment)
+	weather_controller.setup(player_node, world_environment, world_generator)
 
 func _spawn_ambient_emitters() -> void:
 	var regions := [
