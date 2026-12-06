@@ -12,10 +12,13 @@ const WeatherControllerScript = preload("res://scripts/weather_controller.gd")
 const AmbientAudioScript = preload("res://scripts/ambient_audio.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const ChunkStreamerScript = preload("res://scripts/chunk_streamer.gd")
+const Palette = preload("res://scripts/ion_palette.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
 var sun: DirectionalLight3D
+var rim_light: DirectionalLight3D
+var sky_decor_root: Node3D
 var day_time := 0.18
 var world_generator
 
@@ -23,7 +26,8 @@ func _ready() -> void:
 	world_generator = WorldGeneratorScript.new()
 	world_generator.configure(8102026)
 	_build_environment()
-	AtmosphereScript.apply_profile(world_environment, sky_material, sun)
+	AtmosphereScript.apply_profile(world_environment, sky_material, sun, rim_light)
+	_build_sky_decorations()
 	_build_landscape()
 	_spawn_resources()
 	_spawn_player()
@@ -39,11 +43,22 @@ func _process(delta: float) -> void:
 	var daylight := clampf(cos(day_time * TAU) * 0.5 + 0.5, 0.08, 1.0)
 	if is_instance_valid(sun):
 		sun.rotation_degrees = Vector3(-90.0 + day_time * 360.0, -32.0, 0.0)
-		sun.light_energy = daylight * 1.8
+		sun.light_energy = 0.16 + daylight * 0.78
+		sun.light_color = Color("#91b9cf").lerp(Color("#e7c59c"), daylight * 0.42)
+	if is_instance_valid(rim_light):
+		rim_light.light_energy = 0.16 + daylight * 0.08
 	if is_instance_valid(world_environment):
-		world_environment.environment.ambient_light_energy = 0.55 + daylight * 0.65
-		sky_material.sky_top_color = Color(0.006, 0.014, 0.035).lerp(Color(0.025, 0.09, 0.16), daylight)
-		sky_material.sky_horizon_color = Color(0.025, 0.04, 0.07).lerp(Color(0.23, 0.43, 0.48), daylight)
+		var environment := world_environment.environment
+		environment.ambient_light_energy = 0.42 + daylight * 0.18
+		sky_material.sky_top_color = Palette.VOID.lerp(Color("#172b45"), daylight * 0.52)
+		sky_material.sky_horizon_color = Color("#143448").lerp(Color("#35566a"), daylight * 0.48)
+		sky_material.ground_bottom_color = Color("#080f20").lerp(Color("#101e2c"), daylight * 0.45)
+		sky_material.ground_horizon_color = Color("#153545").lerp(Color("#263f50"), daylight * 0.42)
+		environment.fog_light_color = Color("#153445").lerp(Color("#29495b"), daylight * 0.42)
+	if is_instance_valid(sky_decor_root):
+		var player_node := get_tree().get_first_node_in_group("player") as Node3D
+		if player_node != null:
+			sky_decor_root.global_position = player_node.global_position
 
 func _build_environment() -> void:
 	world_environment = WorldEnvironment.new()
@@ -57,20 +72,88 @@ func _build_environment() -> void:
 	sky_material.ground_horizon_color = Color(0.15, 0.24, 0.23)
 	sky.sky_material = sky_material
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.62, 0.7)
-	env.ambient_light_energy = 1.05
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_color = Palette.HORIZON_TEAL
+	env.ambient_light_energy = 0.52
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.24, 0.39, 0.43)
-	env.fog_density = 0.006
+	env.fog_light_color = Color("#16394a")
+	env.fog_density = 0.0042
+	env.fog_sun_scatter = 0.16
+	env.fog_aerial_perspective = 0.24
 	world_environment.environment = env
 	add_child(world_environment)
 	sun = DirectionalLight3D.new()
+	sun.name = "MainMoonlitKey"
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.8
+	sun.light_color = Color("#b6d5df")
+	sun.light_energy = 0.95
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 38.0
 	add_child(sun)
+	rim_light = DirectionalLight3D.new()
+	rim_light.name = "CyanRimLight"
+	rim_light.rotation_degrees = Vector3(-18.0, 148.0, 0.0)
+	rim_light.light_color = Palette.CYAN
+	rim_light.light_energy = 0.24
+	rim_light.shadow_enabled = false
+	add_child(rim_light)
+
+func _build_sky_decorations() -> void:
+	sky_decor_root = Node3D.new()
+	sky_decor_root.name = "IonCoreSkyDecorations"
+	add_child(sky_decor_root)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8102026
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 0.095
+	star_mesh.height = 0.19
+	star_mesh.radial_segments = 5
+	star_mesh.rings = 3
+	var star_material := StandardMaterial3D.new()
+	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_material.albedo_color = Color("#b6eaf6")
+	star_material.emission_enabled = true
+	star_material.emission = Color("#6ba9d4")
+	star_material.emission_energy_multiplier = 1.25
+	star_mesh.material = star_material
+	var star_batch := MultiMesh.new()
+	star_batch.transform_format = MultiMesh.TRANSFORM_3D
+	star_batch.mesh = star_mesh
+	star_batch.instance_count = 110 if OS.has_feature("mobile") else 220
+	for index in range(star_batch.instance_count):
+		var height := rng.randf_range(0.12, 0.98)
+		var angle := rng.randf_range(0.0, TAU)
+		var horizontal := sqrt(1.0 - height * height)
+		var direction := Vector3(cos(angle) * horizontal, height, sin(angle) * horizontal)
+		var scale_value := rng.randf_range(0.55, 1.45)
+		star_batch.set_instance_transform(index, Transform3D(Basis().scaled(Vector3.ONE * scale_value), direction * 92.0))
+	var stars := MultiMeshInstance3D.new()
+	stars.name = "DistantStarField"
+	stars.multimesh = star_batch
+	stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sky_decor_root.add_child(stars)
+
+	var moon := MeshInstance3D.new()
+	moon.name = "AuralithMoon"
+	var moon_mesh := SphereMesh.new()
+	moon_mesh.radius = 5.0
+	moon_mesh.height = 10.0
+	moon_mesh.radial_segments = 16
+	moon_mesh.rings = 8
+	moon.mesh = moon_mesh
+	moon.position = Vector3(8.0, 38.0, -82.0)
+	var moon_material := StandardMaterial3D.new()
+	moon_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	moon_material.albedo_color = Color("#8acbd9")
+	moon_material.emission_enabled = true
+	moon_material.emission = Color("#397d9c")
+	moon_material.emission_energy_multiplier = 0.72
+	moon_material.roughness = 1.0
+	moon.material_override = moon_material
+	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sky_decor_root.add_child(moon)
 
 func _build_landscape() -> void:
 	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.24, 0.32, 0.28), true)
