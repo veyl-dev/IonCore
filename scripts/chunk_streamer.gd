@@ -7,6 +7,7 @@ var target: Node3D
 var generator
 var chunk_size := 24.0
 var load_radius := 2
+var unload_radius := 3
 var resolution := 8
 var update_timer := 0.0
 var last_center := Vector2i(2147483647, 2147483647)
@@ -46,6 +47,23 @@ func _refresh_chunks() -> void:
 			chunk.call("build_chunk", coord, chunk_size, resolution, generator)
 			add_child(chunk)
 			loaded_chunks[key] = chunk
+
+	# Hysteresis prevents chunks flickering at the load boundary.
+	var keys_to_unload: Array[String] = []
+	for key_variant in loaded_chunks.keys():
+		var key := String(key_variant)
+		var chunk_node := loaded_chunks[key] as Node3D
+		if not is_instance_valid(chunk_node):
+			keys_to_unload.append(key)
+			continue
+		var chunk_coord: Vector2i = chunk_node.get_meta("chunk_coord", Vector2i.ZERO)
+		var distance_x := absi(chunk_coord.x - center.x)
+		var distance_z := absi(chunk_coord.y - center.y)
+		if distance_x > unload_radius or distance_z > unload_radius:
+			chunk_node.queue_free()
+			keys_to_unload.append(key)
+	for key in keys_to_unload:
+		loaded_chunks.erase(key)
 
 func _inside_handcrafted_start(coord: Vector2i) -> bool:
 	var center_x := (float(coord.x) + 0.5) * chunk_size
