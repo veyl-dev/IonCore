@@ -8,6 +8,7 @@ var chunk_size := 24.0
 var resolution := 8
 var generator
 var river_surface_material: ShaderMaterial
+var swamp_water_material: ShaderMaterial
 
 func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, world_generator) -> void:
 	chunk_coord = coord
@@ -15,6 +16,7 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	resolution = resolution_value
 	generator = world_generator
 	river_surface_material = WaterSurfaceScript.create_material(Color(0.035, 0.34, 0.48, 0.82), 0.28)
+	swamp_water_material = WaterSurfaceScript.create_material(Color(0.025, 0.22, 0.16, 0.86), 0.18)
 	position = Vector3(float(coord.x) * chunk_size, 0.0, float(coord.y) * chunk_size)
 	name = "TerrainChunk_%d_%d" % [coord.x, coord.y]
 	set_meta("chunk_coord", coord)
@@ -72,7 +74,68 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 		_add_cave_entrance(entrance_offset)
 	_add_desert_vegetation()
 	_add_snowy_tundra_vegetation()
+	_add_swamp_vegetation()
 
+func _add_swamp_vegetation() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(chunk_coord.x * 83492791 + chunk_coord.y * 73856093 + 3102026)
+	var reed_transforms: Array[Transform3D] = []
+	var head_transforms: Array[Transform3D] = []
+	var candidates := 18 if OS.has_feature("mobile") else 36
+	for index in range(candidates):
+		var local_x := rng.randf_range(1.0, chunk_size - 1.0)
+		var local_z := rng.randf_range(1.0, chunk_size - 1.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "swamp":
+			continue
+		var scale_value := rng.randf_range(0.75, 1.25)
+		var height: float = generator.sample_height(global_x, global_z)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(scale_value, scale_value, scale_value))
+		reed_transforms.append(Transform3D(basis, Vector3(local_x, height + 0.55 * scale_value, local_z)))
+		head_transforms.append(Transform3D(basis, Vector3(local_x, height + 1.12 * scale_value, local_z)))
+	if not reed_transforms.is_empty():
+		var reed_mesh := CylinderMesh.new()
+		reed_mesh.top_radius = 0.035
+		reed_mesh.bottom_radius = 0.065
+		reed_mesh.height = 1.1
+		reed_mesh.radial_segments = 4
+		var reed_material := StandardMaterial3D.new()
+		reed_material.albedo_color = Color("#718b4e")
+		reed_material.roughness = 0.98
+		reed_mesh.material = reed_material
+		_add_multimesh_batch("SwampReeds", reed_mesh, reed_material, reed_transforms)
+
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.075
+		head_mesh.height = 0.22
+		head_mesh.radial_segments = 5
+		head_mesh.rings = 3
+		var head_material := StandardMaterial3D.new()
+		head_material.albedo_color = Color("#76523b")
+		head_material.roughness = 0.9
+		head_mesh.material = head_material
+		_add_multimesh_batch("SwampReedHeads", head_mesh, head_material, head_transforms)
+
+	var pool_candidates := 3 if OS.has_feature("mobile") else 6
+	for index in range(pool_candidates):
+		var local_x := rng.randf_range(2.0, chunk_size - 2.0)
+		var local_z := rng.randf_range(2.0, chunk_size - 2.0)
+		var global_x := position.x + local_x
+		var global_z := position.z + local_z
+		if generator.sample_biome(global_x, global_z) != "swamp":
+			continue
+		var pool_mesh := PlaneMesh.new()
+		pool_mesh.size = Vector2(rng.randf_range(2.0, 4.0), rng.randf_range(2.0, 3.6))
+		pool_mesh.subdivide_width = 3
+		pool_mesh.subdivide_depth = 3
+		var pool := MeshInstance3D.new()
+		pool.name = "MarshPool"
+		pool.mesh = pool_mesh
+		pool.position = Vector3(local_x, generator.sample_height(global_x, global_z) + 0.035, local_z)
+		pool.material_override = swamp_water_material
+		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(pool)
 func _add_snowy_tundra_vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(chunk_coord.x * 19349663 + chunk_coord.y * 83492791 + 5102026)
@@ -275,6 +338,6 @@ func _add_river_surface(local_x: float, local_z: float, step: float, global_x: f
 	water.mesh = water_mesh
 	var water_level: float = generator.sample_base_height(global_x, global_z) - 1.0
 	water.position = Vector3(local_x, water_level, local_z)
-	water.material_override = river_surface_material
+	water.material_override = swamp_water_material if generator.sample_biome(global_x, global_z) == "swamp" else river_surface_material
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
