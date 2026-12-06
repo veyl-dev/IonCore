@@ -1,11 +1,11 @@
 extends CharacterBody3D
+
 const SPEED := 6.0
 const JUMP_VELOCITY := 5.2
 const LOOK_SENSITIVITY := 0.0025
+
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var touch_move := Vector2.ZERO
-var touch_look := Vector2.ZERO
-var look_delta := Vector2.ZERO
 var camera: Camera3D
 var lantern: OmniLight3D
 var pitch := 0.0
@@ -25,32 +25,47 @@ func _ready() -> void:
 	camera.position = Vector3(0, 1.58, 0)
 	camera.current = true
 	add_child(camera)
+	lantern = OmniLight3D.new()
+	lantern.position = Vector3(0, 0.05, -0.25)
+	lantern.light_color = Color(0.45, 0.85, 1.0)
+	lantern.light_energy = 1.8
+	lantern.omni_range = 13.0
+	lantern.visible = false
+	camera.add_child(lantern)
 	hud = preload("res://scripts/hud.gd").new()
 	add_child(hud)
 	hud.player = self
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * LOOK_SENSITIVITY)
-		pitch = clampf(pitch - event.relative.y * LOOK_SENSITIVITY, -1.45, 1.45)
-		camera.rotation.x = pitch
+		apply_look(event.relative)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if not OS.has_feature("mobile"):
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_ESCAPE:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			KEY_1:
+				GameState.consume_berry()
+			KEY_2:
+				GameState.craft_field_meal()
+			KEY_3:
+				GameState.craft_flint_edge()
+			KEY_R:
+				GameState.trigger_resonance()
+			KEY_L:
+				toggle_lantern()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	else:
-		if Input.is_action_just_pressed("jump"):
-			velocity.y = JUMP_VELOCITY
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = JUMP_VELOCITY
 	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	input_vec += touch_move
-	input_vec = input_vec.limit_length(1.0)
+	input_vec = (input_vec + touch_move).limit_length(1.0)
 	var direction := (transform.basis * Vector3(input_vec.x, 0, input_vec.y)).normalized()
-	if direction:
+	if direction.length_squared() > 0.001:
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 	else:
@@ -67,10 +82,17 @@ func apply_look(delta_pixels: Vector2) -> void:
 	pitch = clampf(pitch - delta_pixels.y * LOOK_SENSITIVITY, -1.45, 1.45)
 	camera.rotation.x = pitch
 
-func interact() -> void:
-	var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_transform.basis.z * 4.5)
+func _camera_ray(max_distance: float) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(
+		camera.global_position,
+		camera.global_position - camera.global_transform.basis.z * max_distance
+	)
+	query.exclude = [get_rid()]
 	query.collide_with_areas = true
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
+func interact() -> void:
+	var hit := _camera_ray(4.5)
 	if hit.is_empty():
 		GameState.message_requested.emit("Nothing within reach.")
 		return
@@ -85,18 +107,19 @@ func interact() -> void:
 		GameState.message_requested.emit("You drank clean spring water.")
 
 func toggle_lantern() -> void:
-	if not GameState.inventory.has("Ion Lantern") or int(GameState.inventory.get("Ion Lantern", 0)) <= 0:
+	if int(GameState.inventory.get("Ion Lantern", 0)) <= 0:
 		GameState.message_requested.emit("You have not earned an Ion Lantern yet.")
 		return
 	lantern.visible = not lantern.visible
 	GameState.message_requested.emit("Ion Lantern " + ("on." if lantern.visible else "off."))
 
 func attack() -> void:
-	var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_transform.basis.z * 3.0)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
-		var target = hit.get("collider")
-		if target != null and target.is_in_group("hostile") and target.has_method("take_damage"):
-			target.take_damage(45.0 if GameState.flint_edge_unlocked else 25.0)
-		else:
-			GameState.message_requested.emit("Your strike hits nothing useful.")
+	var hit := _camera_ray(3.0)
+	if hit.is_empty():
+		GameState.message_requested.emit("Your strike hits nothing useful.")
+		return
+	var target = hit.get("collider")
+	if target != null and target.is_in_group("hostile") and target.has_method("take_damage"):
+		target.take_damage(45.0 if GameState.flint_edge_unlocked else 25.0)
+	else:
+		GameState.message_requested.emit("Your strike hits nothing useful.")
