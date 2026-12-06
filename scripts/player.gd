@@ -6,7 +6,8 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var touch_move := Vector2.ZERO
 var touch_look := Vector2.ZERO
 var look_delta := Vector2.ZERO
-var camera: Camera3D\nvar lantern: OmniLight3D
+var camera: Camera3D
+var lantern: OmniLight3D
 var pitch := 0.0
 var hud
 
@@ -76,12 +77,21 @@ func interact() -> void:
 	var target = hit.get("collider")
 	if target != null and target.is_in_group("harvestable") and target.has_method("harvest"):
 		target.harvest()
-	elif target != null and target.is_in_group("npc") and target.has_method("interact"):\n\t\ttarget.interact()\n\telif target != null and target.is_in_group("water"):
+	elif target != null and target.is_in_group("npc") and target.has_method("interact"):
+		target.interact()
+	elif target != null and target.is_in_group("water"):
 		GameState.thirst = minf(100.0, GameState.thirst + 25.0)
 		GameState.stats_changed.emit()
 		GameState.message_requested.emit("You drank clean spring water.")
 
-func toggle_lantern() -> void:\n\tif not GameState.inventory.has("Ion Lantern") or int(GameState.inventory.get("Ion Lantern", 0)) <= 0:\n\t\tGameState.message_requested.emit("You have not earned an Ion Lantern yet.")\n\t\treturn\n\tlantern.visible = not lantern.visible\n\tGameState.message_requested.emit("Ion Lantern " + ("on." if lantern.visible else "off."))\n\nfunc attack() -> void:
+func toggle_lantern() -> void:
+	if not GameState.inventory.has("Ion Lantern") or int(GameState.inventory.get("Ion Lantern", 0)) <= 0:
+		GameState.message_requested.emit("You have not earned an Ion Lantern yet.")
+		return
+	lantern.visible = not lantern.visible
+	GameState.message_requested.emit("Ion Lantern " + ("on." if lantern.visible else "off."))
+
+func attack() -> void:
 	var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_transform.basis.z * 3.0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
