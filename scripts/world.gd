@@ -2,7 +2,7 @@ extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
 const ResourceScript = preload("res://scripts/resource_node.gd")
-const RiftmawScript = preload("res://scripts/riftmaw.gd")
+const RiftmawScript = preload("res://scripts/riftmaw.gd")\nconst EiraScript = preload("res://scripts/eira_venn.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -214,3 +214,10 @@ func _build_cinderfold_cavern() -> void:
 		vent_light.light_energy = 0.7
 		vent_light.omni_range = 3.5
 		add_child(vent_light)
+
+func _spawn_eira() -> void:
+	var eira := StaticBody3D.new()
+	eira.name = "Eira Venn"
+	eira.set_script(EiraScript)
+	eira.position = Vector3(-5, 0, 4)
+	add_child(eira)
