@@ -8,6 +8,7 @@ const BeaconScript = preload("res://scripts/beacon.gd")
 const AtmosphereScript = preload("res://scripts/atmosphere_polish.gd")
 const WaterSurfaceScript = preload("res://scripts/water_surface.gd")
 const FoliageSwayScript = preload("res://scripts/foliage_sway.gd")
+const WeatherControllerScript = preload("res://scripts/weather_controller.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_build_landscape()
 	_spawn_resources()
 	_spawn_player()
+	_spawn_weather()
 	_spawn_wildlife()
 	_spawn_eira()
 	_restore_beacons()
@@ -302,6 +304,14 @@ func _material(color: Color) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = 0.88
 	return mat
+
+func _spawn_weather() -> void:
+	var weather_controller := Node3D.new()
+	weather_controller.name = "WeatherController"
+	weather_controller.set_script(WeatherControllerScript)
+	add_child(weather_controller)
+	var player_node := get_tree().get_first_node_in_group("player") as Node3D
+	weather_controller.setup(player_node, world_environment)
 
 func _spawn_wildlife() -> void:
 	for spawn_position in [Vector3(14, 0.2, -4), Vector3(-21, 0.2, -17)]:
