@@ -2,7 +2,8 @@ extends CanvasLayer
 var player
 var stats_label: Label
 var inventory_label: Label
-var message_label: Label\nvar quest_label: Label
+var message_label: Label
+var quest_label: Label
 var joystick: Control
 var mobile_buttons: Array[Button] = []
 
@@ -31,7 +32,10 @@ func _ready() -> void:
 	_make_button(root, "STRIKE", Vector2(-170, -78), Vector2(150, 54), func(): if is_instance_valid(player): player.attack())
 	_make_button(root, "JUMP", Vector2(-335, -80), Vector2(110, 54), func(): if is_instance_valid(player) and player.is_on_floor(): player.velocity.y = 5.2)
 	_make_button(root, "EAT", Vector2(20, -78), Vector2(90, 48), func(): GameState.consume_berry())
-	_make_button(root, "CRAFT MEAL", Vector2(20, -135), Vector2(130, 48), func(): GameState.craft_field_meal())\n\t_make_button(root, "FLINT EDGE", Vector2(20, -192), Vector2(130, 48), func(): GameState.craft_flint_edge())\n\t_make_button(root, "RESONANCE", Vector2(-170, -210), Vector2(150, 48), func(): GameState.trigger_resonance())\n\t_make_button(root, "LANTERN", Vector2(-170, -265), Vector2(150, 48), func(): if is_instance_valid(player): player.toggle_lantern())
+	_make_button(root, "CRAFT MEAL", Vector2(20, -135), Vector2(130, 48), func(): GameState.craft_field_meal())
+	_make_button(root, "FLINT EDGE", Vector2(20, -192), Vector2(130, 48), func(): GameState.craft_flint_edge())
+	_make_button(root, "RESONANCE", Vector2(-170, -210), Vector2(150, 48), func(): GameState.trigger_resonance())
+	_make_button(root, "LANTERN", Vector2(-170, -265), Vector2(150, 48), func(): if is_instance_valid(player): player.toggle_lantern())
 	joystick = TouchJoystick.new()
 	joystick.anchor_left = 0.0
 	joystick.anchor_right = 0.0
@@ -107,7 +111,8 @@ func _refresh() -> void:
 		var amount := int(GameState.inventory[key])
 		if amount > 0:
 			parts.append("%s: %d" % [key, amount])
-	inventory_label.text = "PACK  •  " + PackedStringArray(parts).join("   |   ")\n\tquest_label.text = "EXPEDITION  •  " + GameState.quest_objective()
+	inventory_label.text = "PACK  •  " + PackedStringArray(parts).join("   |   ")
+	quest_label.text = "EXPEDITION  •  " + GameState.quest_objective()
 
 func _show_message(text_value: String) -> void:
 	message_label.text = text_value
