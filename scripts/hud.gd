@@ -158,6 +158,8 @@ func _build_main_menu() -> void:
 	var skin_title := _label(13, Color("#7edce8"))
 	skin_title.text = "CHARACTER APPEARANCE"
 	content.add_child(skin_title)
+	var skin_name := _label(13, Color("#d9f7fa"))
+	skin_name.text = SKIN_NAMES[GameState.player_skin_index]
 	var skin_row := HBoxContainer.new()
 	skin_row.add_theme_constant_override("separation", 8)
 	content.add_child(skin_row)
@@ -170,8 +172,6 @@ func _build_main_menu() -> void:
 		swatch.add_theme_stylebox_override("normal", _panel_style(Color(0.025, 0.075, 0.09, 1), SKIN_COLORS[i]))
 		swatch.pressed.connect(func(): _select_skin(i, preview, skin_name))
 		skin_row.add_child(swatch)
-	var skin_name := _label(13, Color("#d9f7fa"))
-	skin_name.text = SKIN_NAMES[GameState.player_skin_index]
 	content.add_child(skin_name)
 
 	var spacer := Control.new()
