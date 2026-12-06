@@ -12,6 +12,7 @@ const WeatherControllerScript = preload("res://scripts/weather_controller.gd")
 const AmbientAudioScript = preload("res://scripts/ambient_audio.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const ChunkStreamerScript = preload("res://scripts/chunk_streamer.gd")
+const AmbientParticlesScript = preload("res://scripts/ambient_particles.gd")
 const Palette = preload("res://scripts/ion_palette.gd")
 const CrystalPulseScript = preload("res://scripts/crystal_pulse.gd")
 
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_chunk_streamer()
 	_spawn_weather()
+	_spawn_ambient_particles()
 	_spawn_ambient_emitters()
 	_spawn_wildlife()
 	_spawn_eira()
@@ -760,6 +762,14 @@ func _spawn_weather() -> void:
 	add_child(weather_controller)
 	var player_node := get_tree().get_first_node_in_group("player") as Node3D
 	weather_controller.setup(player_node, world_environment, world_generator)
+
+func _spawn_ambient_particles() -> void:
+	var particle_controller := Node3D.new()
+	particle_controller.name = "AmbientParticleController"
+	particle_controller.set_script(AmbientParticlesScript)
+	add_child(particle_controller)
+	var player_node := get_tree().get_first_node_in_group("player") as Node3D
+	particle_controller.setup(player_node, world_generator)
 
 func _spawn_ambient_emitters() -> void:
 	var regions := [
