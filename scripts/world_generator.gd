@@ -7,6 +7,7 @@ var detail_noise: FastNoiseLite
 var heat_noise: FastNoiseLite
 var moisture_noise: FastNoiseLite
 var cavern_noise: FastNoiseLite
+var river_noise: FastNoiseLite
 
 func configure(seed_value: int = 8102026) -> void:
 	world_seed = seed_value
@@ -15,6 +16,7 @@ func configure(seed_value: int = 8102026) -> void:
 	heat_noise = _make_noise(world_seed + 31, 0.0022, 3, 0.5)
 	moisture_noise = _make_noise(world_seed + 47, 0.0028, 3, 0.5)
 	cavern_noise = _make_noise(world_seed + 71, 0.018, 4, 0.5)
+	river_noise = _make_noise(world_seed + 83, 0.006, 3, 0.5)
 
 func _make_noise(seed_value: int, frequency_value: float, octaves: int, gain: float) -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
@@ -27,12 +29,32 @@ func _make_noise(seed_value: int, frequency_value: float, octaves: int, gain: fl
 	noise.fractal_lacunarity = 2.0
 	return noise
 
-func sample_height(x: float, z: float) -> float:
+func sample_base_height(x: float, z: float) -> float:
 	if height_noise == null or detail_noise == null:
 		configure(world_seed)
 	var continents := height_noise.get_noise_2d(x, z)
 	var surface_detail := detail_noise.get_noise_2d(x, z)
 	return continents * 7.5 + surface_detail * 1.35
+
+func sample_river_distance(x: float, z: float) -> float:
+	if river_noise == null:
+		configure(world_seed)
+	var east_river_x := 86.0 + sin(z * 0.015) * 16.0 + river_noise.get_noise_2d(0.0, z) * 12.0
+	var northern_river_z := -86.0 + cos(x * 0.014) * 14.0 + river_noise.get_noise_2d(x, 420.0) * 11.0
+	return minf(absf(x - east_river_x), absf(z - northern_river_z))
+
+func is_in_river(x: float, z: float) -> bool:
+	return sample_river_distance(x, z) < 4.6
+
+func sample_height(x: float, z: float) -> float:
+	var base_height := sample_base_height(x, z)
+	var river_distance := sample_river_distance(x, z)
+	var channel_strength := 1.0 - _smoothstep_range(4.0, 13.0, river_distance)
+	return base_height - channel_strength * 3.2
+
+func _smoothstep_range(edge_start: float, edge_end: float, value: float) -> float:
+	var t := clampf((value - edge_start) / (edge_end - edge_start), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
 
 func sample_biome(x: float, z: float, depth: float = 0.0) -> String:
 	if heat_noise == null or moisture_noise == null or cavern_noise == null:
