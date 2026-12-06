@@ -75,7 +75,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 53. **DONE** — Add instanced glowing moss, bioluminescent plants, mushrooms, and low-poly rock scatter.
 54. **DONE** — Add mobile-safe ambient spores, dust, fireflies, and crystal sparkles.
 55. **DONE** — Add stylized player body/arms and coherent creature silhouettes with glowing cores and readable animation states.
-56. **TODO** — Add animated glow pools and shoreline details that match the locked palette.
+56. **DONE** — Add animated glow pools and shoreline details that match the locked palette.
 57. **TODO** — Rebuild HUD vitals as animated segmented/icon bars and unify the glass-panel visual language.
 58. **TODO** — Replace mobile action text column with compact glowing icon controls arranged around thumb zones.
 59. **TODO** — Upgrade hotbar item icons, stack counts, rarity borders, and selected-slot feedback.
@@ -87,8 +87,8 @@ The following tasks supersede earlier visual-completion assumptions where the re
 
 ## STATUS
 - DONE: Tasks 1–23.
-- IN PROGRESS: Task 56.
-- TODO: Tasks 56–64, plus remaining RPG and stability tasks.
+- IN PROGRESS: Task 57.
+- TODO: Tasks 57–64, plus remaining RPG and stability tasks.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -123,6 +123,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - 2026-12-06 — Added seeded MultiMesh batches for luminous grass blades, violet mushroom caps, moss carpets, and low-poly basalt scatter across the hub. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added capped GPUParticles3D emitters for drifting spores, slow fireflies, and crystal sparkles; ambient tint shifts by biome and particles follow the player. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Rebuilt Riftmaw/Ash Stalker silhouettes with plated bodies, four animated limbs, crests, twin emissive eyes, pulsing chest cores, and a short defeat animation. Replaced flat first-person boxes with layered expedition gauntlets and movement/action bob. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Reworked the shared water shader with deep teal shading, animated caustic highlights, fresnel edge glow, and subtle wave motion for rivers and pools. CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
