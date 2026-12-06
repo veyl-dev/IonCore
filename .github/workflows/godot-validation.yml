@@ -46,3 +46,20 @@ jobs:
           path: build/android/IonCore-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Export Windows debug build
+        run: |
+          mkdir -p build/windows
+          docker run --rm \\
+            -v "$PWD:/project" \\
+            -w /project \\
+            barichello/godot-ci:4.3 \\
+            godot --headless --path . --export-debug "Windows Desktop" build/windows/IonCore.exe
+
+      - name: Upload Windows debug build
+        uses: actions/upload-artifact@v4
+        with:
+          name: IonCore-Windows-debug
+          path: build/windows/IonCore.exe
+          if-no-files-found: error
+          retention-days: 14
