@@ -7,6 +7,10 @@ on:
       - godot/standalone-foundation
   workflow_dispatch:
 
+concurrency:
+  group: ioncore-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-and-export:
     runs-on: ubuntu-latest
