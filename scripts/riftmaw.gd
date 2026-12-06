@@ -1,7 +1,12 @@
 extends CharacterBody3D
 
+@export var creature_kind := "Riftmaw"
 @export var move_speed := 2.7
 @export var max_health := 70.0
+@export var attack_damage := 8.0
+@export var reward_item := "Ion Shard"
+@export var reward_amount := 1
+
 var health := 70.0
 var attack_timer := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -17,6 +22,7 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.85
 	add_child(collision)
+
 	var body := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.62
@@ -28,6 +34,7 @@ func _ready() -> void:
 	body.material_override = hide_mat
 	body.position.y = 0.85
 	add_child(body)
+
 	var eye := MeshInstance3D.new()
 	var eye_mesh := SphereMesh.new()
 	eye_mesh.radius = 0.12
@@ -40,12 +47,21 @@ func _ready() -> void:
 	eye.material_override = eye_mat
 	eye.position = Vector3(0, 1.08, -0.54)
 	add_child(eye)
+
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 1.0, -0.65)
 	glow.light_color = Color(0.05, 0.65, 0.9) if creature_kind == "Riftmaw" else Color(1.0, 0.2, 0.04)
 	glow.light_energy = 0.45
 	glow.omni_range = 3.0
 	add_child(glow)
+
+	var name_tag := Label3D.new()
+	name_tag.text = creature_kind
+	name_tag.font_size = 28
+	name_tag.pixel_size = 0.009
+	name_tag.position.y = 2.0
+	name_tag.modulate = Color(0.35, 0.85, 1.0) if creature_kind == "Riftmaw" else Color(1.0, 0.45, 0.2)
+	add_child(name_tag)
 
 func _physics_process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
@@ -78,6 +94,6 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: float) -> void:
 	health -= amount
 	if health <= 0.0:
-		GameState.add_item("Ion Shard", 1)
-		GameState.message_requested.emit("Riftmaw defeated. +1 Ion Shard")
+		GameState.add_item(reward_item, reward_amount)
+		GameState.message_requested.emit("%s defeated. +%d %s" % [creature_kind, reward_amount, reward_item])
 		queue_free()
