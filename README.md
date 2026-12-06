@@ -14,7 +14,7 @@
 
 - First-person movement, camera look, and keyboard/mouse controls.
 - Android touch joystick, touch look zone, and on-screen action controls.
-- Shardsfall starter region, Auralith Canopy crystal grove, and Cinderfold mineral cavern.
+- Shardsfall starter region, Auralith Canopy crystal grove, Murkglass Fen wetland, and Cinderfold mineral cavern.
 - Eight-minute day/night lighting and sky cycle.
 - Harvestable Driftwood, Basalt Shards, Ion Shards, Glowberries, Mireglass, Cinder Ore, and Auralith Bloom.
 - Inventory, hunger, thirst, health, food consumption, and Field Meal crafting.
