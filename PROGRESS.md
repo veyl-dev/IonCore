@@ -18,7 +18,7 @@ Rule: extend existing systems; do not remove working features without an explici
 8. **DONE** — Add ambient biome audio hooks and spatial sound emitters.
 9. **DONE** — Add combat feedback: hit flash, impact particles, and restrained camera shake.
 10. **DONE** — Polish title/lobby, character preview, skin selection, and menu layout for phone aspect ratios.
-11. **TODO** — Polish HUD, hotbar, minimap radius/heading, inventory and pause navigation.
+11. **DONE** — Polish HUD, hotbar, minimap radius/heading, inventory and pause navigation.
 
 ### World and biomes
 12. **DONE** — Add deterministic FastNoiseLite terrain height and biome sampling.
@@ -31,8 +31,8 @@ Rule: extend existing systems; do not remove working features without an explici
 19. **DONE** — Implement snowy tundra biome profile and snow mood.
 20. **DONE** — Implement swamp biome profile and water/reed variation.
 21. **DONE** — Implement volcanic wasteland biome profile and heat accents.
-22. **TODO** — Implement mushroom jungle biome profile and bioluminescence.
-23. **TODO** — Implement floating-island biome landmarks.
+22. **DONE** — Implement mushroom jungle biome profile and bioluminescence.
+23. **DONE** — Implement floating-island biome landmarks.
 24. **TODO** — Implement crystal cave biome profile.
 25. **TODO** — Add mobile LOD/visibility budgets and MultiMesh foliage batches.
 
@@ -83,12 +83,12 @@ The following tasks supersede earlier visual-completion assumptions where the re
 61. **DONE** — Upgrade lobby transitions and ensure no HUD/gameplay controls appear behind the menu.
 62. **DONE** — Add consistent UI typography, spacing, panel corners, focus states, and press feedback.
 63. **DONE** — Add restrained audio/visual feedback for UI actions, harvesting, footsteps, and combat.
-64. **TODO** — Run a focused visual/performance pass on all upgraded effects and reduce mobile overdraw/light cost.
+64. **DONE** — Run a focused visual/performance pass on all upgraded effects and reduce mobile overdraw/light cost.
 
 ## STATUS
-- DONE: Tasks 1–23.
-- IN PROGRESS: Task 64.
-- TODO: Task 64, plus remaining RPG and stability tasks.
+- DONE: Tasks 1–23 and 48–64.
+- IN PROGRESS: Task 24.
+- TODO: Tasks 24–47.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -131,6 +131,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - 2026-12-06 — Hid the entire gameplay HUD while the lobby/pause menu is open, added fade transitions, and upgraded the lobby background with slow layered parallax, twinkling stars, aurora bands, and pulsing foreground shards. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added a shared IonCore UI theme with one built-in font family, unified typography sizes, glass panel tokens, corner radii, spacing, and consistent button states. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added synthesized low-volume UI, confirm, pickup, quest, strike, hit, and footstep cues using cached AudioStreamWAV tones; added mobile-capped footstep dust and resource-harvest sparkles. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Completed the mobile performance pass: disabled native glow on mobile in favor of emissive geometry halos, removed inactive/resource and Cinderfold point lights from mobile, kept weather fog aligned to the locked palette, disabled hidden HUD/lobby redraw processing, and shared the animated water shader across streamed chunks. CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
@@ -138,6 +139,6 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - Floating skylands have platform collision but no dedicated lift, glider, or traversal skill yet.
 - Existing biome regions are handcrafted and fewer than the requested eight.
 - Atmospheric, animated-water, ground-detail, foliage, crystal, weather, procedural ambience, combat feedback, lobby, hotbar, inventory, and minimap changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device. The current crystal glow uses emissive materials and geometry halos as the reliable mobile fallback; native Environment glow may vary by renderer.
-- Existing mobs are primitive procedural meshes and have limited AI/animation.
+- Riftmaw/Ash Stalker visuals now have improved low-poly silhouettes and basic animation, but mob definitions, passive/neutral archetypes, spawn weighting, and full state-machine AI remain TODO.
 - No physical Android/Windows device test can be performed from this development environment; user testing is required.
 - Do not claim a task is physically tested based only on a successful headless CI run.
