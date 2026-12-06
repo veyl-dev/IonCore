@@ -24,7 +24,7 @@
 - Ion Lantern quest reward with a toggleable player light.
 - Riftmaw and Ash Stalker hostile creatures with different stats and drops.
 - Deployable Field Beacons that consume materials, persist between sessions, and can be dismantled for partial material recovery.
-- Local save data for inventory, survival stats, equipment unlock, quest progress, and Field Beacon positions.
+- Local save data for inventory, survival stats, equipment unlock, quest progress, player position, and Field Beacon positions.
 - Harvestable resource nodes respawn after use.
 
 This is an early prototype, not a finished production release. It has not yet been opened in Godot or tested on physical Android/Windows devices.
