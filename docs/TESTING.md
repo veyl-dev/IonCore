@@ -23,7 +23,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Find Eira Venn and begin the First Expedition quest.
 - [ ] Turn in the first expedition materials and receive an Ion Lantern.
 - [ ] Toggle the Ion Lantern on and off.
-- [ ] Complete the Frontier Survey and confirm quest progress remains complete after relaunch.
+- [ ] Complete the Frontier Survey and confirm quest progress remains complete after relaunch.\n- [ ] Gather beacon materials and deploy a Field Beacon on clear ground.\n- [ ] Close and relaunch; confirm the Field Beacon returns in the same location.\n- [ ] Dismantle a Field Beacon and verify partial material recovery.
 - [ ] Close and relaunch; verify inventory and survival stats persist.
 
 ## Android device test
@@ -33,7 +33,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Confirm the left joystick moves the character in all directions.
 - [ ] Drag in the upper-right look zone to rotate the camera.
 - [ ] Confirm the expedition objective remains visible and updates after speaking to Eira.
-- [ ] Confirm Harvest, Strike, Jump, Eat, Craft Meal, Flint Edge, Resonance, and Lantern buttons are reachable and responsive.
+- [ ] Confirm Harvest, Strike, Jump, Eat, Craft Meal, Flint Edge, Resonance, Lantern, and Beacon buttons are reachable and responsive.
 - [ ] Rotate the device only if the selected project orientation permits it; check that HUD remains usable.
 - [ ] Background and resume the app; verify save behavior and no stuck touch inputs.
 - [ ] Test performance on a lower/mid-range device and reduce world density if needed.
