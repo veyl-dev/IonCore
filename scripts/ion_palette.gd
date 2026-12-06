@@ -23,6 +23,9 @@ const CRYSTAL_VIOLET := Color("#b18aff")
 const CRYSTAL_AMBER := Color("#ffc078")
 const GLASS_DARK := Color(0.025, 0.055, 0.085, 0.88)
 const GLASS_EDGE := Color(0.24, 0.78, 0.86, 0.72)
+const TEXT_PRIMARY := Color("#e7f7fa")
+const TEXT_MUTED := Color("#9dbbc4")
+const TEXT_ACCENT := Color("#75dce7")
 
 static func crystal_color(kind: String) -> Color:
 	match kind:
