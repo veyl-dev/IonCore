@@ -87,6 +87,6 @@ func attack() -> void:
 	if not hit.is_empty():
 		var target = hit.get("collider")
 		if target != null and target.is_in_group("hostile") and target.has_method("take_damage"):
-			target.take_damage(25.0)
+			target.take_damage(45.0 if GameState.flint_edge_unlocked else 25.0)
 		else:
 			GameState.message_requested.emit("Your strike hits nothing useful.")
