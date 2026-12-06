@@ -3,6 +3,7 @@ extends CanvasLayer
 const LobbyBackdropScript = preload("res://scripts/lobby_backdrop.gd")
 const Palette = preload("res://scripts/ion_palette.gd")
 const IonUIThemeScript = preload("res://scripts/ion_ui_theme.gd")
+const IonAudioScript = preload("res://scripts/ion_audio.gd")
 
 var player
 var shared_ui_theme: Theme
@@ -333,6 +334,7 @@ func _build_hotbar(root: Control) -> void:
 		slot.add_theme_stylebox_override("pressed", _panel_style(Color(0.04, 0.12, 0.15, 0.98), rarities[i]))
 		slot.pressed.connect(func():
 			select_hotbar_slot(i)
+			IonAudioScript.play(self, "tap")
 			actions[i].call()
 		)
 		bar.add_child(slot)
@@ -350,6 +352,7 @@ func open_pause_menu() -> void:
 	if not is_instance_valid(menu_layer) or menu_layer.visible:
 		return
 	get_tree().paused = true
+	IonAudioScript.play(self, "tap")
 	if is_instance_valid(hud_root):
 		hud_root.visible = false
 	menu_layer.visible = true
@@ -363,6 +366,7 @@ func open_pause_menu() -> void:
 		play_button.text = "▶    RESUME EXPEDITION"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 func _select_skin(index: int, preview: Control, name_label: Label) -> void:
+	IonAudioScript.play(self, "tap")
 	GameState.player_skin_index = index
 	GameState.save_game()
 	if preview is CharacterPreview:
@@ -371,6 +375,7 @@ func _select_skin(index: int, preview: Control, name_label: Label) -> void:
 	name_label.text = SKIN_NAMES[index]
 
 func _start_game() -> void:
+	IonAudioScript.play(self, "confirm")
 	get_tree().paused = false
 	if is_instance_valid(hud_root):
 		hud_root.visible = true
@@ -428,6 +433,7 @@ func _add_button(parent: Control, glyph: String, offset: Vector2, dimensions: Ve
 	button.add_theme_stylebox_override("pressed", _icon_button_style(Color("#1b6070"), Color("#d0fbff"), dimensions.x * 0.5))
 	button.pressed.connect(func():
 		_press_feedback(button)
+		IonAudioScript.play(self, "tap")
 		callback.call()
 	)
 	parent.add_child(button)
