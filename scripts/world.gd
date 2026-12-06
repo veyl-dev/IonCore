@@ -139,7 +139,7 @@ func _spawn_resources() -> void:
 		["Driftwood", 18, 2],
 		["Basalt Shard", 16, 2],
 		["Ion Shard", 7, 1],
-		["Glowberry", 12, 2]
+		["Glowberry", 12, 2],\n\t\t["Mireglass", 5, 1],\n\t\t["Cinder Ore", 5, 1],\n\t\t["Auralith Bloom", 3, 1]
 	]
 	for definition in definitions:
 		for i in range(definition[1]):
