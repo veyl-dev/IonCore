@@ -1,4 +1,4 @@
-name: Godot validation
+name: Godot validation and Android build
 
 on:
   push:
@@ -29,3 +29,20 @@ jobs:
             -w /project \
             barichello/godot-ci:4.3 \
             godot --headless --path . --quit-after 10
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build/android
+          docker run --rm \
+            -v "$PWD:/project" \
+            -w /project \
+            barichello/godot-ci:4.3 \
+            godot --headless --path . --export-debug "Android" build/android/IonCore-debug.apk
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IonCore-Android-debug
+          path: build/android/IonCore-debug.apk
+          if-no-files-found: error
+          retention-days: 14
