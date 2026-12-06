@@ -117,7 +117,7 @@ func place_beacon() -> void:
 		return
 	var forward := -global_transform.basis.z
 	var target_position := global_position + forward * 3.0
-	var query := PhysicsRayQueryParameters3D.create(target_position + Vector3(0, 6, 0), target_position + Vector3(0, -8, 0))
+	var query := PhysicsRayQueryParameters3D.create(target_position + Vector3(0, 2, 0), target_position + Vector3(0, -8, 0))
 	query.exclude = [get_rid()]
 	query.collide_with_areas = false
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
