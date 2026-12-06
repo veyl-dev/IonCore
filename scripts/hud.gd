@@ -127,6 +127,7 @@ func _build_main_menu() -> void:
 
 	var left := PanelContainer.new()
 	left.anchor_left = 0.07
+	left.anchor_right = 0.07
 	left.anchor_top = 0.12
 	left.anchor_bottom = 0.88
 	left.offset_right = 430
