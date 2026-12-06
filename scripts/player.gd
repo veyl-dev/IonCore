@@ -91,12 +91,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			KEY_1:
+				if is_instance_valid(hud): hud.select_hotbar_slot(0)
 				GameState.consume_berry()
 			KEY_2:
+				if is_instance_valid(hud): hud.select_hotbar_slot(1)
 				GameState.craft_field_meal()
 			KEY_3:
+				if is_instance_valid(hud): hud.select_hotbar_slot(2)
 				GameState.craft_flint_edge()
 			KEY_4:
+				if is_instance_valid(hud): hud.select_hotbar_slot(3)
 				GameState.consume_field_meal()
 			KEY_R:
 				GameState.trigger_resonance()
