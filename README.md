@@ -26,7 +26,7 @@
 - Rare Mireglass, Cinder Ore, and Auralith Bloom deposits.
 - Local save file for inventory, survival stats, Flint Edge unlock, and expedition quest progress.
 - Eira Venn, a two-stage expedition questline, and a live objective tracker.
-- Ion Lantern reward with a toggleable player light.
+- Ion Lantern reward with a toggleable player light.\n- Deployable Field Beacons that consume resources, persist between sessions, and can be dismantled for partial material recovery.
 - Resource nodes respawn after harvesting.
 - Riftmaw and Ash Stalker creatures pursue the player, attack at close range, and drop different resources.
 
@@ -52,7 +52,7 @@ This is an early prototype, not a finished production release. It has not yet be
 | Craft Field Meal | 2 | Craft Meal |
 | Craft Flint Edge | 3 | Flint Edge |
 | Resonance pulse | R | Resonance |
-| Toggle Ion Lantern | L | Lantern |
+| Toggle Ion Lantern | L | Lantern |\n| Deploy Field Beacon | B | Beacon |\n| Dismantle beacon | E | Use / Harvest (aim at beacon) |
 | Eat Glowberry | — | Eat |
 | Craft Field Meal | — | Craft Meal |
 
