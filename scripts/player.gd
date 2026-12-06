@@ -9,6 +9,10 @@ var touch_move := Vector2.ZERO
 var camera: Camera3D
 var lantern: OmniLight3D
 var pitch := 0.0
+var camera_rest_position := Vector3.ZERO
+var shake_timer := 0.0
+var shake_strength := 0.0
+var shake_phase := 0.0
 var hud
 
 func _ready() -> void:
@@ -25,6 +29,7 @@ func _ready() -> void:
 	add_child(collision)
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 1.58, 0)
+	camera_rest_position = camera.position
 	camera.current = true
 	add_child(camera)
 	lantern = OmniLight3D.new()
@@ -39,6 +44,26 @@ func _ready() -> void:
 	hud.player = self
 	hud.minimap.player_ref = self
 	_add_first_person_gloves()
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(camera):
+		return
+	if shake_timer > 0.0:
+		shake_timer = maxf(0.0, shake_timer - delta)
+		shake_phase += delta * 42.0
+		var fade := shake_timer / 0.22
+		var offset := Vector3(sin(shake_phase) * shake_strength, cos(shake_phase * 1.31) * shake_strength * 0.62, 0.0) * fade
+		camera.position = camera_rest_position + offset
+	else:
+		camera.position = camera_rest_position
+		shake_strength = 0.0
+
+func trigger_camera_shake(strength: float, duration: float = 0.18) -> void:
+	shake_strength = maxf(shake_strength, clampf(strength, 0.0, 0.14))
+	shake_timer = maxf(shake_timer, clampf(duration, 0.04, 0.5))
+
+func on_damage_feedback(amount: float) -> void:
+	trigger_camera_shake(clampf(amount / 90.0, 0.035, 0.12), 0.24)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -162,6 +187,7 @@ func attack() -> void:
 	var target = hit.get("collider")
 	if target != null and target.is_in_group("hostile") and target.has_method("take_damage"):
 		target.take_damage(45.0 if GameState.flint_edge_unlocked else 25.0)
+		trigger_camera_shake(0.018, 0.1)
 	else:
 		GameState.message_requested.emit("Your strike hits nothing useful.")
 
