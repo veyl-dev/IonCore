@@ -5,92 +5,229 @@ var stats_label: Label
 var inventory_label: Label
 var quest_label: Label
 var message_label: Label
+var minimap: MiniMap
 var mobile_buttons: Array[Button] = []
+var menu_layer: Control
+var selected_skin := 0
+
+const SKIN_COLORS: Array[Color] = [
+	Color("#58c9d8"), Color("#d99b65"), Color("#b88be8"),
+	Color("#83c69a"), Color("#e2d9c5"), Color("#d66d76")
+]
+const SKIN_NAMES := ["GLACIER", "EMBER", "VIOLET", "WILDBLOOM", "ASHEN", "CRIMSON"]
 
 func _ready() -> void:
+	_build_hud()
+	_build_touch_controls()
+	_build_main_menu()
+	GameState.stats_changed.connect(_refresh)
+	GameState.inventory_changed.connect(_refresh)
+	GameState.quest_changed.connect(_refresh)
+	GameState.message_requested.connect(_show_message)
+	_refresh()
+	if not OS.has_feature("mobile"):
+		for button in mobile_buttons:
+			button.visible = false
+		message_label.text = "WASD move  •  Mouse look  •  E interact  •  F strike  •  Space jump  •  1–4 items  •  R resonance  •  L lantern  •  B beacon"
+
+func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(root)
 
-	stats_label = Label.new()
-	stats_label.position = Vector2(20, 18)
-	stats_label.add_theme_font_size_override("font_size", 22)
-	stats_label.add_theme_color_override("font_color", Color(0.78, 0.95, 1.0))
-	root.add_child(stats_label)
+	var top_panel := PanelContainer.new()
+	top_panel.position = Vector2(22, 18)
+	top_panel.custom_minimum_size = Vector2(330, 76)
+	top_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.015, 0.045, 0.065, 0.82), Color(0.18, 0.68, 0.76, 0.75)))
+	root.add_child(top_panel)
+	var stats_column := VBoxContainer.new()
+	stats_column.add_theme_constant_override("separation", 5)
+	top_panel.add_child(stats_column)
+	stats_label = _label(18, Color("#d9f7fa"))
+	stats_column.add_child(stats_label)
+	inventory_label = _label(13, Color("#b8d2d8"))
+	stats_column.add_child(inventory_label)
 
-	inventory_label = Label.new()
-	inventory_label.position = Vector2(20, 82)
-	inventory_label.custom_minimum_size = Vector2(600, 42)
-	inventory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	inventory_label.add_theme_font_size_override("font_size", 16)
-	inventory_label.add_theme_color_override("font_color", Color(0.9, 0.92, 0.94))
-	root.add_child(inventory_label)
-
-	quest_label = Label.new()
-	quest_label.position = Vector2(20, 132)
-	quest_label.custom_minimum_size = Vector2(570, 62)
+	quest_label = _label(15, Color("#f1d39a"))
+	quest_label.position = Vector2(24, 108)
+	quest_label.custom_minimum_size = Vector2(440, 48)
 	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_label.add_theme_font_size_override("font_size", 16)
-	quest_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.46))
 	root.add_child(quest_label)
 
-	message_label = Label.new()
+	message_label = _label(17, Color("#ffffff"))
 	message_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	message_label.position = Vector2(-260, 68)
-	message_label.custom_minimum_size = Vector2(520, 48)
+	message_label.position = Vector2(-240, 24)
+	message_label.custom_minimum_size = Vector2(480, 42)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_label.add_theme_font_size_override("font_size", 18)
-	message_label.add_theme_color_override("font_color", Color.WHITE)
 	root.add_child(message_label)
 
-	_add_button(root, "USE / HARVEST", Vector2(-170, -220), Vector2(150, 52), func(): _player_action("interact"))
-	_add_button(root, "STRIKE", Vector2(-170, -160), Vector2(150, 52), func(): _player_action("attack"))
-	_add_button(root, "JUMP", Vector2(-170, -100), Vector2(150, 52), func(): _jump())
-	_add_button(root, "EAT BERRY", Vector2(-330, -100), Vector2(140, 46), func(): GameState.consume_berry())
-	_add_button(root, "USE MEAL", Vector2(-330, -424), Vector2(140, 46), func(): GameState.consume_field_meal())
-	_add_button(root, "CRAFT MEAL", Vector2(-330, -154), Vector2(140, 46), func(): GameState.craft_field_meal())
-	_add_button(root, "FLINT EDGE", Vector2(-330, -208), Vector2(140, 46), func(): GameState.craft_flint_edge())
-	_add_button(root, "RESONANCE", Vector2(-330, -262), Vector2(140, 46), func(): GameState.trigger_resonance())
-	_add_button(root, "LANTERN", Vector2(-330, -316), Vector2(140, 46), func(): _player_action("lantern"))
-	_add_button(root, "BEACON", Vector2(-330, -370), Vector2(140, 46), func(): _player_action("beacon"))
+	minimap = MiniMap.new()
+	minimap.player_ref = player
+	minimap.anchor_left = 1.0
+	minimap.anchor_right = 1.0
+	minimap.anchor_top = 0.0
+	minimap.anchor_bottom = 0.0
+	minimap.offset_left = -174
+	minimap.offset_top = 18
+	minimap.offset_right = -22
+	minimap.offset_bottom = 170
+	root.add_child(minimap)
+
+func _build_touch_controls() -> void:
+	var root := get_child(0) as Control
+	_add_button(root, "USE", Vector2(-154, -194), Vector2(132, 48), func(): _player_action("interact"))
+	_add_button(root, "STRIKE", Vector2(-154, -140), Vector2(132, 48), func(): _player_action("attack"))
+	_add_button(root, "JUMP", Vector2(-154, -86), Vector2(132, 48), func(): _jump())
+	_add_button(root, "MEAL", Vector2(-300, -86), Vector2(126, 42), func(): GameState.consume_field_meal())
+	_add_button(root, "BERRY", Vector2(-300, -134), Vector2(126, 42), func(): GameState.consume_berry())
+	_add_button(root, "CRAFT", Vector2(-300, -182), Vector2(126, 42), func(): GameState.craft_field_meal())
+	_add_button(root, "BEACON", Vector2(-300, -230), Vector2(126, 42), func(): _player_action("beacon"))
+	_add_button(root, "LANTERN", Vector2(-300, -278), Vector2(126, 42), func(): _player_action("lantern"))
+	_add_button(root, "PULSE", Vector2(-300, -326), Vector2(126, 42), func(): GameState.trigger_resonance())
+	_add_button(root, "EDGE", Vector2(-300, -374), Vector2(126, 42), func(): GameState.craft_flint_edge())
 
 	var joystick := TouchJoystick.new()
 	joystick.anchor_left = 0.0
 	joystick.anchor_right = 0.0
 	joystick.anchor_top = 1.0
 	joystick.anchor_bottom = 1.0
-	joystick.offset_left = 30
-	joystick.offset_top = -205
-	joystick.offset_right = 220
-	joystick.offset_bottom = -15
+	joystick.offset_left = 26
+	joystick.offset_top = -194
+	joystick.offset_right = 210
+	joystick.offset_bottom = -10
 	root.add_child(joystick)
 	joystick.moved.connect(_on_joystick)
 
 	var look_area := TouchLook.new()
-	look_area.anchor_left = 1.0
+	look_area.anchor_left = 0.45
 	look_area.anchor_right = 1.0
-	look_area.anchor_top = 0.0
-	look_area.anchor_bottom = 0.0
-	look_area.offset_left = -330
-	look_area.offset_right = -15
-	look_area.offset_top = 80
-	look_area.offset_bottom = 230
+	look_area.anchor_top = 0.25
+	look_area.anchor_bottom = 1.0
+	look_area.offset_left = 0
+	look_area.offset_right = -165
+	look_area.offset_top = 0
+	look_area.offset_bottom = -205
+	look_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(look_area)
 	look_area.dragged.connect(_on_look_drag)
 
-	GameState.stats_changed.connect(_refresh)
-	GameState.inventory_changed.connect(_refresh)
-	GameState.quest_changed.connect(_refresh)
-	GameState.message_requested.connect(_show_message)
-	_refresh()
+func _build_main_menu() -> void:
+	menu_layer = Control.new()
+	menu_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(menu_layer)
 
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.008, 0.025, 0.04, 0.78)
+	menu_layer.add_child(shade)
+
+	var left := PanelContainer.new()
+	left.anchor_left = 0.07
+	left.anchor_top = 0.12
+	left.anchor_bottom = 0.88
+	left.offset_right = 430
+	left.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.035, 0.052, 0.94), Color(0.18, 0.72, 0.82, 0.85)))
+	menu_layer.add_child(left)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	left.add_child(content)
+
+	var eyebrow := _label(13, Color("#7edce8"))
+	eyebrow.text = "A SURVIVAL FRONTIER"
+	content.add_child(eyebrow)
+	var title := _label(48, Color("#e7fbff"))
+	title.text = "IONCORE"
+	content.add_child(title)
+	var subtitle := _label(15, Color("#b3cbd2"))
+	subtitle.text = "THE SHARDSFALL EXPEDITION"
+	content.add_child(subtitle)
+	var rule := HSeparator.new()
+	content.add_child(rule)
+	var intro := _label(14, Color("#c4d9df"))
+	intro.text = "A lost frontier. An awakening beneath the earth.\nSurvive, explore, and uncover what the shards remember."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(intro)
+
+	var preview := CharacterPreview.new()
+	preview.custom_minimum_size = Vector2(0, 126)
+	preview.skin_color = SKIN_COLORS[GameState.player_skin_index]
+	content.add_child(preview)
+
+	var skin_title := _label(13, Color("#7edce8"))
+	skin_title.text = "CHARACTER APPEARANCE"
+	content.add_child(skin_title)
+	var skin_row := HBoxContainer.new()
+	skin_row.add_theme_constant_override("separation", 8)
+	content.add_child(skin_row)
+	for i in range(SKIN_COLORS.size()):
+		var swatch := Button.new()
+		swatch.custom_minimum_size = Vector2(43, 38)
+		swatch.text = "●"
+		swatch.add_theme_color_override("font_color", SKIN_COLORS[i])
+		swatch.add_theme_font_size_override("font_size", 24)
+		swatch.add_theme_stylebox_override("normal", _panel_style(Color(0.025, 0.075, 0.09, 1), SKIN_COLORS[i]))
+		swatch.pressed.connect(func(): _select_skin(i, preview, skin_name))
+		skin_row.add_child(swatch)
+	var skin_name := _label(13, Color("#d9f7fa"))
+	skin_name.text = SKIN_NAMES[GameState.player_skin_index]
+	content.add_child(skin_name)
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(spacer)
+	var play := Button.new()
+	play.text = "▶    ENTER THE FRONTIER"
+	play.custom_minimum_size = Vector2(0, 58)
+	_style_button(play, Color("#126a79"))
+	play.pressed.connect(_start_game)
+	content.add_child(play)
+	var footer := _label(11, Color("#7899a4"))
+	footer.text = "MOBILE + PC  •  EXPLORATION BUILD"
+	content.add_child(footer)
+
+func _select_skin(index: int, preview: Control, name_label: Label) -> void:
+	GameState.player_skin_index = index
+	GameState.save_game()
+	if preview is CharacterPreview:
+		preview.skin_color = SKIN_COLORS[index]
+		preview.queue_redraw()
+	name_label.text = SKIN_NAMES[index]
+
+func _start_game() -> void:
+	menu_layer.visible = false
+	if is_instance_valid(player):
+		player.set_physics_process(true)
+		player.set_process_unhandled_input(true)
+		player.camera.current = true
 	if not OS.has_feature("mobile"):
-		joystick.visible = false
-		look_area.visible = false
-		for button in mobile_buttons:
-			button.visible = false
-		message_label.text = "WASD move • Mouse look • E interact • F strike • Space jump • 1 eat • 2 meal • 3 Flint Edge • 4 use meal • R Resonance • L lantern • B beacon"
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+func _panel_style(color: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	return style
+
+func _style_button(button: Button, color: Color) -> void:
+	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_color_override("font_color", Color("#f1fdff"))
+	button.add_theme_stylebox_override("normal", _panel_style(color, Color("#55d4e5")))
+	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.16), Color("#b1f5ff")))
+	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.18), Color("#55d4e5")))
 
 func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Vector2, callback: Callable) -> void:
 	var button := Button.new()
@@ -103,39 +240,24 @@ func _add_button(parent: Control, title: String, offset: Vector2, dimensions: Ve
 	button.offset_top = offset.y
 	button.offset_right = offset.x + dimensions.x
 	button.offset_bottom = offset.y + dimensions.y
-	button.add_theme_font_size_override("font_size", 15)
-	button.add_theme_color_override("font_color", Color.WHITE)
-	button.add_theme_stylebox_override("normal", _button_style(Color(0.07, 0.2, 0.27, 0.9)))
-	button.add_theme_stylebox_override("pressed", _button_style(Color(0.1, 0.55, 0.62, 0.96)))
+	_style_button(button, Color("#103746"))
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	mobile_buttons.append(button)
 
-func _button_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.corner_radius_top_left = 12
-	style.corner_radius_top_right = 12
-	style.corner_radius_bottom_left = 12
-	style.corner_radius_bottom_right = 12
-	style.border_width_left = 1
-	style.border_width_right = 1
-	style.border_width_top = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(0.25, 0.8, 0.9, 0.9)
-	return style
-
 func _refresh() -> void:
 	if not is_instance_valid(stats_label):
 		return
-	stats_label.text = "IONCORE  |  HP %d   HUNGER %d   THIRST %d" % [int(GameState.health), int(GameState.hunger), int(GameState.thirst)]
+	stats_label.text = "VITALS   ♥ %d     FOOD %d     WATER %d" % [int(GameState.health), int(GameState.hunger), int(GameState.thirst)]
 	var parts: Array[String] = []
 	for key in GameState.inventory:
 		var amount := int(GameState.inventory[key])
 		if amount > 0:
-			parts.append("%s: %d" % [key, amount])
-	inventory_label.text = "PACK  •  " + "   |   ".join(PackedStringArray(parts))
-	quest_label.text = "EXPEDITION  •  " + GameState.quest_objective()
+			parts.append("%s %d" % [key, amount])
+	inventory_label.text = "PACK  /  " + "   ·   ".join(PackedStringArray(parts))
+	quest_label.text = "CURRENT EXPEDITION   /   " + GameState.quest_objective()
+	if is_instance_valid(minimap):
+		minimap.queue_redraw()
 
 func _show_message(text_value: String) -> void:
 	message_label.text = text_value
@@ -165,17 +287,65 @@ func _on_look_drag(delta_pixels: Vector2) -> void:
 	if is_instance_valid(player):
 		player.apply_look(delta_pixels)
 
+class CharacterPreview:
+	extends Control
+	var skin_color := Color("#58c9d8")
+	func _draw() -> void:
+		var center := Vector2(size.x * 0.5, size.y * 0.55)
+		draw_circle(center + Vector2(0, 3), 52, Color(0.08, 0.35, 0.43, 0.25))
+		draw_circle(center + Vector2(0, -30), 24, Color("#c99b79"))
+		draw_rect(Rect2(center + Vector2(-29, -5), Vector2(58, 70)), skin_color, true)
+		draw_rect(Rect2(center + Vector2(-29, 48), Vector2(22, 38)), Color("#263b49"), true)
+		draw_rect(Rect2(center + Vector2(7, 48), Vector2(22, 38)), Color("#263b49"), true)
+		draw_arc(center + Vector2(0, -30), 24, PI, TAU, 32, Color("#e7fbff"), 2)
+		draw_line(center + Vector2(-12, -30), center + Vector2(-5, -30), Color("#142b38"), 3)
+		draw_line(center + Vector2(5, -30), center + Vector2(12, -30), Color("#142b38"), 3)
+		draw_string(ThemeDB.fallback_font, Vector2(70, 18), "EXPEDITIONER", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a9d4dc"))
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			queue_redraw()
+
+class MiniMap:
+	extends Control
+	var player_ref
+	func _process(_delta: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		var center := size * 0.5
+		var radius := minf(size.x, size.y) * 0.47
+		draw_circle(center, radius, Color(0.015, 0.045, 0.06, 0.88))
+		draw_arc(center, radius, 0, TAU, 64, Color("#53c7d7"), 2)
+		draw_arc(center, radius * 0.66, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.28), 1)
+		draw_arc(center, radius * 0.33, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.22), 1)
+		for i in range(4):
+			var angle := float(i) * PI * 0.5
+			draw_line(center, center + Vector2(cos(angle), sin(angle)) * radius, Color(0.35, 0.7, 0.75, 0.18), 1)
+		if not is_instance_valid(player_ref):
+			return
+		var heading := player_ref.rotation.y
+		var world_points := [
+			[Vector3(-5, 0, 4), Color("#f4d18b")],
+			[Vector3(-31, 0, -29), Color("#63d8ed")],
+			[Vector3(29, 0, -27), Color("#67d7a8")],
+			[Vector3(35, 0, 0), Color("#f18c56")]
+		]
+		for entry in world_points:
+			var delta: Vector3 = entry[0] - player_ref.global_position
+			var local := Vector2(delta.x, delta.z).rotated(heading) / 100.0 * radius * 2.0
+			if local.length() < radius * 0.92:
+				draw_circle(center + local, 3.5, entry[1])
+		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -9), center + Vector2(6, 7), center, center + Vector2(-6, 7)]), Color("#f5fbff"))
+		draw_string(ThemeDB.fallback_font, Vector2(8, 14), "FIELD RADAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#a9dce4"))
+
 class TouchJoystick:
 	extends Control
 	signal moved(value: Vector2)
 	var finger := -1
 	var vector := Vector2.ZERO
-
 	func _draw() -> void:
-		draw_circle(size / 2.0, 82.0, Color(0.03, 0.12, 0.17, 0.42))
-		draw_arc(size / 2.0, 82.0, 0, TAU, 48, Color(0.25, 0.8, 0.9, 0.8), 3.0)
-		draw_circle(size / 2.0 + vector * 48.0, 34.0, Color(0.2, 0.72, 0.82, 0.8))
-
+		draw_circle(size / 2.0, 78.0, Color(0.015, 0.055, 0.07, 0.48))
+		draw_arc(size / 2.0, 78.0, 0, TAU, 48, Color(0.25, 0.8, 0.9, 0.72), 2.5)
+		draw_circle(size / 2.0 + vector * 43.0, 29.0, Color(0.2, 0.72, 0.82, 0.82))
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
 			if event.pressed and finger == -1:
@@ -188,7 +358,6 @@ class TouchJoystick:
 				queue_redraw()
 		elif event is InputEventScreenDrag and event.index == finger:
 			_update_vector(event.position)
-
 	func _update_vector(point: Vector2) -> void:
 		vector = ((point - size / 2.0) / 65.0).limit_length(1.0)
 		moved.emit(Vector2(vector.x, vector.y))
@@ -198,7 +367,6 @@ class TouchLook:
 	extends Control
 	signal dragged(delta_pixels: Vector2)
 	var finger := -1
-
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
 			if event.pressed and finger == -1:
