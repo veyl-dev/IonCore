@@ -1,5 +1,7 @@
 extends StaticBody3D
 
+const IonAudioScript = preload("res://scripts/ion_audio.gd")
+
 func _ready() -> void:
 	add_to_group("npc")
 	var capsule := CapsuleShape3D.new()
@@ -45,6 +47,7 @@ func interact() -> void:
 	match GameState.quest_stage:
 		0:
 			GameState.advance_quest(1)
+			IonAudioScript.play(self, "quest")
 			GameState.message_requested.emit("Eira: The Shardsfall has changed. Help me gather supplies for the first expedition.")
 		1:
 			var first_expedition_cost := {"Driftwood": 5, "Basalt Shard": 3, "Ion Shard": 2}
@@ -55,6 +58,7 @@ func interact() -> void:
 			GameState.add_item("Ion Lantern", 1)
 			GameState.add_item("Glowberry", 3)
 			GameState.advance_quest(2)
+			IonAudioScript.play(self, "quest")
 			GameState.message_requested.emit("Eira: Excellent. Take this Ion Lantern. Now survey the Cinderfold deposits.")
 		2:
 			var survey_cost := {"Mireglass": 2, "Cinder Ore": 2, "Auralith Bloom": 2}
@@ -65,6 +69,7 @@ func interact() -> void:
 			GameState.add_item("Ion Shard", 4)
 			GameState.add_item("Glowberry", 5)
 			GameState.advance_quest(3)
+			IonAudioScript.play(self, "quest")
 			GameState.message_requested.emit("Eira: Survey complete. The frontier is open to you. Stay alert.")
 		_:
 			GameState.message_requested.emit("Eira: The frontier still holds secrets. Keep exploring, and trust your Resonance.")
