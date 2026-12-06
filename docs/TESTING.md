@@ -13,7 +13,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Confirm depleted nodes respawn.
 - [ ] Aim at the spring pool and use E; verify thirst increases.
 - [ ] Let a Riftmaw approach; verify it damages the player.
-- [ ] Strike a Riftmaw until defeated; verify it drops an Ion Shard.
+- [ ] Strike a Riftmaw until defeated; verify it drops an Ion Shard.\n- [ ] Encounter the faster Ash Stalker in Cinderfold; verify it is tougher and drops Cinder Ore.
 - [ ] Eat a Glowberry and craft a Field Meal.\n- [ ] Gather 3 Driftwood and 4 Basalt Shards; craft a Flint Edge and confirm damage increases.\n- [ ] Gather an Ion Shard; use Resonance and confirm nearby rare deposits glow.\n- [ ] Explore the Cinderfold passage and gather Mireglass, Cinder Ore, and Auralith Bloom.\n- [ ] Find Eira Venn and begin the First Expedition quest.\n- [ ] Turn in the first expedition materials and receive an Ion Lantern.\n- [ ] Toggle the Ion Lantern on and off.\n- [ ] Complete the Frontier Survey and confirm quest progress remains complete after relaunch.
 - [ ] Close and relaunch; verify inventory and survival stats persist.
 
