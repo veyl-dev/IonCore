@@ -87,7 +87,8 @@ func _ready() -> void:
 	glow_node.omni_range = 4.8 if is_crystal else 2.6
 	glow_node.position.y = 0.82
 	glow_node.shadow_enabled = false
-	add_child(glow_node)
+	if not OS.has_feature("mobile"):
+		add_child(glow_node)
 
 	if is_crystal:
 		var pulse := Node3D.new()
