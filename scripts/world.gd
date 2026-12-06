@@ -66,6 +66,7 @@ func _build_landscape() -> void:
 	_add_water(Vector3(10, -0.02, -12), Vector3(13, 0.12, 9))
 	_build_cinderfold_cavern()
 	_build_auralith_canopy()
+	_build_murkglass_fen()
 	for i in range(10 if OS.has_feature("mobile") else 18):
 		var x := randf_range(-43, 43)
 		var z := randf_range(-43, 43)
@@ -174,7 +175,10 @@ func _spawn_resources() -> void:
 			node.yield_amount = definition[2]
 			var x: float
 			var z: float
-			if definition[0] in ["Mireglass", "Cinder Ore", "Auralith Bloom"]:
+			if definition[0] == "Mireglass":
+				x = rng.randf_range(24.0, 42.0)
+				z = rng.randf_range(-42.0, -18.0)
+			elif definition[0] in ["Cinder Ore", "Auralith Bloom"]:
 				x = rng.randf_range(27.0, 45.0)
 				z = rng.randf_range(-2.8, 2.8)
 			else:
@@ -294,3 +298,45 @@ func _restore_beacons() -> void:
 		beacon.set_script(BeaconScript)
 		beacon.position = saved_position
 		add_child(beacon)
+
+func _build_murkglass_fen() -> void:
+	_add_fen_pool(Vector3(29, 0.02, -27), Vector3(12, 0.08, 9))
+	_add_fen_pool(Vector3(39, 0.02, -36), Vector3(9, 0.08, 7))
+	var fen_sign := Label3D.new()
+	fen_sign.text = "MURKGLASS FEN"
+	fen_sign.font_size = 44
+	fen_sign.pixel_size = 0.008
+	fen_sign.position = Vector3(24, 2.8, -17)
+	fen_sign.modulate = Color(0.35, 0.95, 0.72)
+	add_child(fen_sign)
+	var reed_count := 8 if OS.has_feature("mobile") else 18
+	for i in range(reed_count):
+		var reed := MeshInstance3D.new()
+		var reed_mesh := CylinderMesh.new()
+		reed_mesh.top_radius = 0.025
+		reed_mesh.bottom_radius = 0.07
+		reed_mesh.height = randf_range(0.8, 1.7)
+		reed.mesh = reed_mesh
+		reed.position = Vector3(randf_range(22, 44), reed_mesh.height * 0.5, randf_range(-43, -17))
+		reed.rotation_degrees.z = randf_range(-12, 12)
+		reed.material_override = _material(Color(0.15, 0.38, 0.27))
+		add_child(reed)
+	var fen_glow := OmniLight3D.new()
+	fen_glow.position = Vector3(34, 1.8, -31)
+	fen_glow.light_color = Color(0.1, 0.8, 0.55)
+	fen_glow.light_energy = 0.45 if OS.has_feature("mobile") else 0.8
+	fen_glow.omni_range = 10.0
+	add_child(fen_glow)
+
+func _add_fen_pool(position: Vector3, dimensions: Vector3) -> void:
+	var water := MeshInstance3D.new()
+	var water_mesh := BoxMesh.new()
+	water_mesh.size = dimensions
+	water.mesh = water_mesh
+	var water_mat := StandardMaterial3D.new()
+	water_mat.albedo_color = Color(0.04, 0.32, 0.27, 0.72)
+	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_mat.roughness = 0.22
+	water.material_override = water_mat
+	water.position = position
+	add_child(water)
