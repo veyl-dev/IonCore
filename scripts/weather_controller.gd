@@ -1,6 +1,8 @@
 extends Node3D
 ## Local weather emitter. Particle counts are deliberately capped for mobile.
 
+const Palette = preload("res://scripts/ion_palette.gd")
+
 var follow_target: Node3D
 var world_environment: WorldEnvironment
 var world_generator
@@ -53,7 +55,7 @@ func set_weather(next_weather: String) -> void:
 		particles.emitting = false
 		if is_instance_valid(world_environment) and world_environment.environment != null:
 			world_environment.environment.fog_density = 0.0038
-			world_environment.environment.fog_light_color = Color("#8caeb4")
+			world_environment.environment.fog_light_color = Color("#153445")
 		return
 
 	var is_snow := next_weather == "snow"
@@ -88,4 +90,4 @@ func set_weather(next_weather: String) -> void:
 
 	if is_instance_valid(world_environment) and world_environment.environment != null:
 		world_environment.environment.fog_density = 0.0065 if is_storm else (0.0052 if is_snow else 0.0048)
-		world_environment.environment.fog_light_color = Color("#8299a8") if is_storm else (Color("#c5d8e2") if is_snow else Color("#7199a3"))
+		world_environment.environment.fog_light_color = Color("#1b3d4e") if is_storm else (Color("#405c72") if is_snow else Color("#214b59"))
