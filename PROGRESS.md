@@ -64,10 +64,31 @@ Rule: extend existing systems; do not remove working features without an explici
 46. **TODO** — Review all scripts, node paths, signals, Godot 4 APIs, and runtime edge cases.
 47. **TODO** — Run final Godot import, headless smoke test, Android export, and Windows export; fix any failures.
 
+## PREMIUM ART-DIRECTION REFINEMENT PASS
+The following tasks supersede earlier visual-completion assumptions where the result still looks placeholder-like. Locked palette: deep indigo, midnight teal, luminous cyan, ion violet, and restrained amber. Shared palette source: `scripts/ion_palette.gd`.
+
+48. **IN PROGRESS** — Lock shared IonCore palette and rebuild main lighting, ambient tint, rim light, sky gradient, and horizon-matched fog.
+49. **TODO** — Add a star field, moon/planet silhouette, and subtle aurora/nebula sky accents with mobile-safe geometry.
+50. **TODO** — Rebuild crystal materials with stronger emissive facets, animated pulse, layered fake bloom, and limited colored light spill.
+51. **TODO** — Replace the flat hub ground with sculpted height variation and layered dark-soil/moss/mineral color gradients.
+52. **TODO** — Replace oversized box ridges, shelves, and boundary walls with angular cliff silhouettes and natural crystal formations while preserving collision paths.
+53. **TODO** — Add instanced glowing moss, bioluminescent plants, mushrooms, and low-poly rock scatter.
+54. **TODO** — Add mobile-safe ambient spores, dust, fireflies, and crystal sparkles.
+55. **TODO** — Add stylized player body/arms and coherent creature silhouettes with glowing cores and readable animation states.
+56. **TODO** — Add animated glow pools and shoreline details that match the locked palette.
+57. **TODO** — Rebuild HUD vitals as animated segmented/icon bars and unify the glass-panel visual language.
+58. **TODO** — Replace mobile action text column with compact glowing icon controls arranged around thumb zones.
+59. **TODO** — Upgrade hotbar item icons, stack counts, rarity borders, and selected-slot feedback.
+60. **TODO** — Upgrade quest tracker and minimap/radar with clear icons, range ring, and heading indicator.
+61. **TODO** — Upgrade lobby transitions and ensure no HUD/gameplay controls appear behind the menu.
+62. **TODO** — Add consistent UI typography, spacing, panel corners, focus states, and press feedback.
+63. **TODO** — Add restrained audio/visual feedback for UI actions, harvesting, footsteps, and combat.
+64. **TODO** — Run a focused visual/performance pass on all upgraded effects and reduce mobile overdraw/light cost.
+
 ## STATUS
 - DONE: Tasks 1–23.
-- IN PROGRESS: Task 24.
-- TODO: Tasks 24–47.
+- IN PROGRESS: Task 48.
+- TODO: Tasks 49–64, plus remaining RPG and stability tasks.
 - BLOCKED: None.
 
 ## CHANGELOG
