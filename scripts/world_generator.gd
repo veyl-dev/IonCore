@@ -8,6 +8,7 @@ var heat_noise: FastNoiseLite
 var moisture_noise: FastNoiseLite
 var cavern_noise: FastNoiseLite
 var river_noise: FastNoiseLite
+var cave_volume_noise: FastNoiseLite
 
 func configure(seed_value: int = 8102026) -> void:
 	world_seed = seed_value
@@ -17,6 +18,7 @@ func configure(seed_value: int = 8102026) -> void:
 	moisture_noise = _make_noise(world_seed + 47, 0.0028, 3, 0.5)
 	cavern_noise = _make_noise(world_seed + 71, 0.018, 4, 0.5)
 	river_noise = _make_noise(world_seed + 83, 0.006, 3, 0.5)
+	cave_volume_noise = _make_noise(world_seed + 97, 0.032, 4, 0.52)
 
 func _make_noise(seed_value: int, frequency_value: float, octaves: int, gain: float) -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
@@ -55,6 +57,26 @@ func sample_height(x: float, z: float) -> float:
 func _smoothstep_range(edge_start: float, edge_end: float, value: float) -> float:
 	var t := clampf((value - edge_start) / (edge_end - edge_start), 0.0, 1.0)
 	return t * t * (3.0 - 2.0 * t)
+
+func sample_cave_density(x: float, y: float, z: float) -> float:
+	if cave_volume_noise == null:
+		configure(world_seed)
+	return cave_volume_noise.get_noise_3d(x, y, z)
+
+func is_cave_void(x: float, y: float, z: float) -> bool:
+	return y < sample_height(x, z) - 3.0 and sample_cave_density(x, y, z) > 0.34
+
+func should_place_cave_entrance(chunk_coord: Vector2i) -> bool:
+	var selector := posmod(chunk_coord.x * 37 + chunk_coord.y * 53 + world_seed, 17)
+	return selector == 0
+
+func get_cave_entrance_offset(chunk_coord: Vector2i, size_value: float) -> Vector2:
+	var x_step := posmod(chunk_coord.x * 19 + chunk_coord.y * 7 + world_seed, 5)
+	var z_step := posmod(chunk_coord.x * 11 + chunk_coord.y * 23 + world_seed, 5)
+	var offset := Vector2(5.0 + float(x_step) * 3.0, 5.0 + float(z_step) * 3.0)
+	if sample_river_distance(float(chunk_coord.x) * size_value + offset.x, float(chunk_coord.y) * size_value + offset.y) < 9.0:
+		offset = Vector2(size_value * 0.5, size_value * 0.5)
+	return offset
 
 func sample_biome(x: float, z: float, depth: float = 0.0) -> String:
 	if heat_noise == null or moisture_noise == null or cavern_noise == null:
