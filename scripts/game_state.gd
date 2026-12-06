@@ -7,6 +7,7 @@ var inventory: Dictionary = {"Driftwood": 0, "Basalt Shard": 0, "Ion Shard": 0, 
 var hunger: float = 100.0
 var thirst: float = 100.0
 var health: float = 100.0
+var flint_edge_unlocked := false
 var elapsed: float = 0.0
 var save_path := "user://ioncore_save.cfg"
 
@@ -26,6 +27,17 @@ func _process(delta: float) -> void:
 
 func add_item(item: String, amount: int = 1) -> void:
 	inventory[item] = int(inventory.get(item, 0)) + amount
+	inventory_changed.emit()
+
+func has_items(cost: Dictionary) -> bool:
+	for item in cost:
+		if int(inventory.get(item, 0)) < int(cost[item]):
+			return false
+	return true
+
+func spend_items(cost: Dictionary) -> void:
+	for item in cost:
+		inventory[item] = int(inventory.get(item, 0)) - int(cost[item])
 	inventory_changed.emit()
 
 func take_damage(amount: float) -> void:
@@ -50,13 +62,45 @@ func consume_berry() -> bool:
 	return true
 
 func craft_field_meal() -> bool:
-	if int(inventory.get("Glowberry", 0)) < 2 or int(inventory.get("Driftwood", 0)) < 1:
+	var cost := {"Glowberry": 2, "Driftwood": 1}
+	if not has_items(cost):
 		message_requested.emit("Need 2 Glowberries and 1 Driftwood.")
 		return false
-	inventory["Glowberry"] -= 2
-	inventory["Driftwood"] -= 1
+	spend_items(cost)
 	add_item("Field Meal")
 	message_requested.emit("Field Meal crafted.")
+	return true
+
+func craft_flint_edge() -> bool:
+	if flint_edge_unlocked:
+		message_requested.emit("Flint Edge is already crafted.")
+		return false
+	var cost := {"Driftwood": 3, "Basalt Shard": 4}
+	if not has_items(cost):
+		message_requested.emit("Flint Edge needs 3 Driftwood and 4 Basalt Shards.")
+		return false
+	spend_items(cost)
+	flint_edge_unlocked = true
+	save_game()
+	message_requested.emit("Flint Edge crafted. Your strikes are stronger.")
+	stats_changed.emit()
+	return true
+
+func trigger_resonance() -> bool:
+	if int(inventory.get("Ion Shard", 0)) < 1:
+		message_requested.emit("Resonance needs 1 Ion Shard.")
+		return false
+	spend_items({"Ion Shard": 1})
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		return false
+	var revealed := 0
+	for node in get_tree().get_nodes_in_group("harvestable"):
+		if node is Node3D and node.global_position.distance_to(player.global_position) <= 24.0:
+			if node.is_in_group("rare_resource") and node.has_method("reveal"):
+				node.reveal()
+				revealed += 1
+	message_requested.emit("Resonance pulse: %d rare deposits detected nearby." % revealed)
 	return true
 
 func save_game() -> void:
@@ -65,6 +109,7 @@ func save_game() -> void:
 	cfg.set_value("player", "hunger", hunger)
 	cfg.set_value("player", "thirst", thirst)
 	cfg.set_value("player", "health", health)
+	cfg.set_value("player", "flint_edge_unlocked", flint_edge_unlocked)
 	var err := cfg.save(save_path)
 	if err != OK:
 		push_warning("IonCore save failed: %s" % error_string(err))
@@ -77,6 +122,7 @@ func load_game() -> void:
 	hunger = float(cfg.get_value("player", "hunger", 100.0))
 	thirst = float(cfg.get_value("player", "thirst", 100.0))
 	health = float(cfg.get_value("player", "health", 100.0))
+	flint_edge_unlocked = bool(cfg.get_value("player", "flint_edge_unlocked", false))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
