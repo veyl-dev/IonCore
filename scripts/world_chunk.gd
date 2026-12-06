@@ -13,6 +13,7 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	generator = world_generator
 	position = Vector3(float(coord.x) * chunk_size, 0.0, float(coord.y) * chunk_size)
 	name = "TerrainChunk_%d_%d" % [coord.x, coord.y]
+	set_meta("chunk_coord", coord)
 
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
