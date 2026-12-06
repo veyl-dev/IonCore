@@ -1,11 +1,13 @@
 extends CanvasLayer
 
 const LobbyBackdropScript = preload("res://scripts/lobby_backdrop.gd")
+const Palette = preload("res://scripts/ion_palette.gd")
 
 var player
 var vitals_display: VitalDisplay
 var inventory_label: Label
 var quest_label: Label
+var quest_panel: PanelContainer
 var message_label: Label
 var minimap: MiniMap
 var mobile_buttons: Array[Button] = []
@@ -62,11 +64,27 @@ func _build_hud() -> void:
 	inventory_label = _label(12, Color("#b8d2d8"))
 	stats_column.add_child(inventory_label)
 
-	quest_label = _label(15, Color("#f1d39a"))
-	quest_label.position = Vector2(24, 132)
-	quest_label.custom_minimum_size = Vector2(440, 44)
+	quest_panel = PanelContainer.new()
+	quest_panel.position = Vector2(22, 132)
+	quest_panel.custom_minimum_size = Vector2(424, 54)
+	quest_panel.add_theme_stylebox_override("panel", _panel_style(Palette.GLASS_DARK, Palette.GLASS_EDGE))
+	root.add_child(quest_panel)
+	var quest_row := HBoxContainer.new()
+	quest_row.add_theme_constant_override("separation", 10)
+	quest_panel.add_child(quest_row)
+	var quest_icon := _label(20, Palette.AMBER)
+	quest_icon.text = "✧"
+	quest_row.add_child(quest_icon)
+	var quest_text_column := VBoxContainer.new()
+	quest_text_column.add_theme_constant_override("separation", 1)
+	quest_row.add_child(quest_text_column)
+	var quest_heading := _label(10, Palette.CYAN)
+	quest_heading.text = "ACTIVE EXPEDITION"
+	quest_text_column.add_child(quest_heading)
+	quest_label = _label(13, Color("#e6f6f8"))
+	quest_label.custom_minimum_size = Vector2(360, 24)
 	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(quest_label)
+	quest_text_column.add_child(quest_label)
 
 	message_label = _label(17, Color("#ffffff"))
 	message_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -575,40 +593,59 @@ class MiniMap:
 	var player_ref
 	var map_radius := 50.0
 	var redraw_timer := 0.0
+	var rotation_clock := 0.0
+
 	func _process(delta: float) -> void:
 		redraw_timer -= delta
+		rotation_clock = fposmod(rotation_clock + delta * 0.24, TAU)
 		if redraw_timer <= 0.0:
-			redraw_timer = 0.12
+			redraw_timer = 0.08
 			queue_redraw()
+
 	func _draw() -> void:
 		var center := size * 0.5
 		var radius := minf(size.x, size.y) * 0.47
-		draw_circle(center, radius, Color(0.015, 0.045, 0.06, 0.88))
-		draw_arc(center, radius, 0, TAU, 64, Color("#53c7d7"), 2)
-		draw_arc(center, radius * 0.72, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.28), 1)
-		draw_arc(center, radius * 0.45, 0, TAU, 64, Color(0.35, 0.7, 0.75, 0.22), 1)
-		draw_arc(center, radius * 0.18, 0, TAU, 48, Color("#f1d39a"), 1.4)
-		for i in range(4):
-			var angle := float(i) * PI * 0.5
-			draw_line(center, center + Vector2(cos(angle), sin(angle)) * radius, Color(0.35, 0.7, 0.75, 0.18), 1)
+		draw_circle(center, radius + 3.0, Color(0.08, 0.42, 0.52, 0.12))
+		draw_circle(center, radius, Color(0.012, 0.035, 0.06, 0.92))
+		draw_arc(center, radius, 0.0, TAU, 72, Palette.GLASS_EDGE, 2.0)
+		draw_arc(center, radius * 0.78, 0.0, TAU, 64, Color(0.34, 0.7, 0.78, 0.24), 1.0)
+		draw_arc(center, radius * 0.52, 0.0, TAU, 56, Color(0.34, 0.7, 0.78, 0.18), 1.0)
+		draw_arc(center, radius * 0.24, 0.0, TAU, 48, Color(0.34, 0.7, 0.78, 0.16), 1.0)
+		draw_arc(center, radius * 0.9, rotation_clock, rotation_clock + PI * 1.28, 48, Color("#65e7ee"), 2.0)
+		var sweep_end := center + Vector2(cos(rotation_clock), sin(rotation_clock)) * radius * 0.88
+		draw_line(center, sweep_end, Color(0.32, 0.84, 0.9, 0.12), 1.0)
+		for index in range(8):
+			var angle := float(index) * TAU / 8.0
+			var inner := center + Vector2(cos(angle), sin(angle)) * radius * 0.84
+			var outer := center + Vector2(cos(angle), sin(angle)) * radius * 0.94
+			draw_line(inner, outer, Color(0.48, 0.76, 0.82, 0.24), 1.0)
+
 		if not is_instance_valid(player_ref):
 			return
 		var heading: float = float(player_ref.rotation.y)
 		var world_points := [
-			[Vector3(-5, 0, 4), Color("#f4d18b")],
-			[Vector3(-31, 0, -29), Color("#63d8ed")],
-			[Vector3(29, 0, -27), Color("#67d7a8")],
-			[Vector3(35, 0, 0), Color("#f18c56")]
+			[Vector3(-5, 0, 4), Palette.AMBER],
+			[Vector3(-31, 0, -29), Palette.CYAN],
+			[Vector3(29, 0, -27), Palette.MOSS_GLOW],
+			[Vector3(35, 0, 0), Palette.CRYSTAL_AMBER]
 		]
 		for entry in world_points:
 			var delta: Vector3 = entry[0] - player_ref.global_position
 			var local := Vector2(delta.x, delta.z).rotated(heading) / map_radius * radius
 			if local.length() < radius * 0.92:
-				draw_circle(center + local, 3.5, entry[1])
-		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -9), center + Vector2(6, 7), center, center + Vector2(-6, 7)]), Color("#f5fbff"))
+				var marker_position := center + local
+				draw_circle(marker_position, 6.0, Color(entry[1].r, entry[1].g, entry[1].b, 0.18))
+				draw_circle(marker_position, 3.1, entry[1])
+				draw_circle(marker_position, 1.2, Color("#f2fdff"))
+
+		# The player marker remains fixed at center while the map rotates beneath it.
+		draw_circle(center, 9.0, Color(0.08, 0.72, 0.84, 0.18))
+		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -10), center + Vector2(7, 7), center, center + Vector2(-7, 7)]), Color("#e9fdff"))
+		draw_circle(center, 2.0, Palette.CYAN)
+
 		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 4, 14), "N", HORIZONTAL_ALIGNMENT_CENTER, -1, 10, Color("#e7fbff"))
-		draw_string(ThemeDB.fallback_font, Vector2(8, 14), "FIELD RADAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#a9dce4"))
-		draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 6), "RADIUS  50M", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f1d39a"))
+		draw_string(ThemeDB.fallback_font, Vector2(8, 14), "ION RADAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#a9dce4"))
+		draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 6), "RANGE 50M", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f1d39a"))
 
 class TouchJoystick:
 	extends Control
