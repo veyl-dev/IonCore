@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const Palette = preload("res://scripts/ion_palette.gd")
+const IonAudioScript = preload("res://scripts/ion_audio.gd")
 
 @export var creature_kind := "Riftmaw"
 @export var move_speed := 2.7
@@ -257,6 +258,7 @@ func take_damage(amount: float) -> void:
 	if is_dead:
 		return
 	health = maxf(0.0, health - amount)
+	IonAudioScript.play(self, "hit")
 	_spawn_hit_sparks()
 	_flash_hit()
 	if health <= 0.0:
@@ -267,6 +269,7 @@ func _die() -> void:
 		return
 	is_dead = true
 	ai_state = "death"
+	IonAudioScript.play(self, "quest")
 	remove_from_group("hostile")
 	GameState.add_item(reward_item, reward_amount)
 	GameState.message_requested.emit("%s defeated. +%d %s" % [creature_kind, reward_amount, reward_item])
