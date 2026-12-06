@@ -1,6 +1,6 @@
 # IonCore prototype test plan
 
-This checklist is for the first standalone Godot prototype. It is intentionally manual until the project has a stable automated test suite.
+This checklist is for the standalone Godot prototype. The project import/script parse and headless scene smoke test run in GitHub Actions; this checklist covers manual desktop and device validation.
 
 ## Editor / desktop smoke test
 
@@ -46,6 +46,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 
 - This is a small test region, not the planned full open world.
 - Trees and crystal growths are currently decorative meshes.
-- No multiplayer, cloud saves, controller support, enemy AI, full crafting tree, building system, or quest campaign is included yet.
-- The current save is local to the device and does not include world modifications.
+- No multiplayer, cloud saves, controller support, full modular building system, or full crafting tree is included yet.
+- Creature AI, combat, and the two-stage quest are prototype systems that need balancing.
+- Player inventory, survival stats, quest stage, position, facing, and Field Beacon positions save locally. Other world changes are not persistent.
 - Do not treat this build as production-ready until the checklist passes and the known limitations are addressed.
