@@ -10,6 +10,7 @@ const WaterSurfaceScript = preload("res://scripts/water_surface.gd")
 const FoliageSwayScript = preload("res://scripts/foliage_sway.gd")
 const WeatherControllerScript = preload("res://scripts/weather_controller.gd")
 const AmbientAudioScript = preload("res://scripts/ambient_audio.gd")
+const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -17,6 +18,8 @@ var sun: DirectionalLight3D
 var day_time := 0.18
 
 func _ready() -> void:
+	world_generator = WorldGeneratorScript.new()
+	world_generator.configure(8102026)
 	_build_environment()
 	AtmosphereScript.apply_profile(world_environment, sky_material, sun)
 	_build_landscape()
@@ -113,10 +116,13 @@ func _build_ground_details() -> void:
 		pebble_mesh.radial_segments = 6
 		pebble_mesh.rings = 3
 		pebble.mesh = pebble_mesh
-		pebble.position = Vector3(x, 0.015 + pebble_mesh.height * 0.28, z)
+		var sampled_biome := world_generator.sample_biome(x, z)
+		var biome_profile: Dictionary = world_generator.get_biome_profile(sampled_biome)
+		var noise_height: float = world_generator.sample_height(x, z)
+		pebble.position = Vector3(x, 0.015 + pebble_mesh.height * 0.28 + noise_height * 0.012, z)
 		pebble.rotation_degrees = Vector3(rng.randf_range(-18, 18), rng.randf_range(0, 180), rng.randf_range(-18, 18))
 		pebble.scale = Vector3(rng.randf_range(0.8, 1.5), rng.randf_range(0.65, 1.0), rng.randf_range(0.8, 1.4))
-		pebble.material_override = _material(pebble_colors[rng.randi_range(0, pebble_colors.size() - 1)])
+		pebble.material_override = _material(biome_profile.get("rock_color", pebble_colors[rng.randi_range(0, pebble_colors.size() - 1)]))
 		pebble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(pebble)
 
