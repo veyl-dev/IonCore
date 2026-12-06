@@ -7,6 +7,7 @@ const EiraScript = preload("res://scripts/eira_venn.gd")
 const BeaconScript = preload("res://scripts/beacon.gd")
 const AtmosphereScript = preload("res://scripts/atmosphere_polish.gd")
 const WaterSurfaceScript = preload("res://scripts/water_surface.gd")
+const FoliageSwayScript = preload("res://scripts/foliage_sway.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -202,7 +203,20 @@ func _add_tree(pos: Vector3, scale_value: float) -> void:
 	crown.mesh = sphere
 	crown.position = pos + Vector3(0, 3.25 * scale_value, 0)
 	crown.material_override = _material(Color(0.16, 0.36, 0.3))
+	crown.set_script(FoliageSwayScript)
 	add_child(crown)
+
+	# Overlapping canopy lobes give each tree a layered silhouette at very low cost.
+	for side in [-1.0, 1.0]:
+		var lobe := MeshInstance3D.new()
+		var lobe_mesh := SphereMesh.new()
+		lobe_mesh.radius = 0.92 * scale_value
+		lobe_mesh.height = 1.75 * scale_value
+		lobe.mesh = lobe_mesh
+		lobe.position = Vector3(side * 0.78 * scale_value, -0.28 * scale_value, 0.16 * scale_value)
+		lobe.material_override = _material(Color(0.12, 0.31, 0.26) if side < 0.0 else Color(0.19, 0.4, 0.31))
+		lobe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		crown.add_child(lobe)
 
 func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
 	var crystal := MeshInstance3D.new()
