@@ -7,6 +7,7 @@ var quest_label: Label
 var message_label: Label
 var minimap: MiniMap
 var mobile_buttons: Array[Button] = []
+var touch_controls: Array[Control] = []
 var menu_layer: Control
 var selected_skin := 0
 
@@ -30,6 +31,8 @@ func _ready() -> void:
 	if not OS.has_feature("mobile"):
 		for button in mobile_buttons:
 			button.visible = false
+		for control in touch_controls:
+			control.visible = false
 		message_label.text = "WASD move  •  Mouse look  •  E interact  •  F strike  •  Space jump  •  1–4 items  •  R resonance  •  L lantern  •  B beacon"
 
 func _build_hud() -> void:
@@ -99,6 +102,7 @@ func _build_touch_controls() -> void:
 	joystick.offset_right = 210
 	joystick.offset_bottom = -10
 	root.add_child(joystick)
+	touch_controls.append(joystick)
 	joystick.moved.connect(_on_joystick)
 
 	var look_area := TouchLook.new()
@@ -112,6 +116,7 @@ func _build_touch_controls() -> void:
 	look_area.offset_bottom = -205
 	look_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(look_area)
+	touch_controls.append(look_area)
 	look_area.dragged.connect(_on_look_drag)
 
 func _build_main_menu() -> void:
