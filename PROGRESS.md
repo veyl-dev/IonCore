@@ -72,7 +72,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 50. **DONE** — Rebuild crystal materials with stronger emissive facets, animated pulse, layered fake bloom, and limited colored light spill.
 51. **DONE** — Replace the flat hub ground with sculpted height variation and layered dark-soil/moss/mineral color gradients.
 52. **DONE** — Replace oversized box ridges, shelves, and boundary walls with angular cliff silhouettes and natural crystal formations while preserving collision paths.
-53. **TODO** — Add instanced glowing moss, bioluminescent plants, mushrooms, and low-poly rock scatter.
+53. **DONE** — Add instanced glowing moss, bioluminescent plants, mushrooms, and low-poly rock scatter.
 54. **TODO** — Add mobile-safe ambient spores, dust, fireflies, and crystal sparkles.
 55. **TODO** — Add stylized player body/arms and coherent creature silhouettes with glowing cores and readable animation states.
 56. **TODO** — Add animated glow pools and shoreline details that match the locked palette.
@@ -87,8 +87,8 @@ The following tasks supersede earlier visual-completion assumptions where the re
 
 ## STATUS
 - DONE: Tasks 1–23.
-- IN PROGRESS: Task 53.
-- TODO: Tasks 53–64, plus remaining RPG and stability tasks.
+- IN PROGRESS: Task 54.
+- TODO: Tasks 54–64, plus remaining RPG and stability tasks.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -120,6 +120,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - 2026-12-06 — Rebuilt landmark and harvestable crystals with faceted emissive materials, animated pulse controller, ground glow, fake bloom shells, and desktop-only colored point lights. CI caught and fixed an unsupported Godot 4.3 glow_levels assignment; final validation passed import, headless scene smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Replaced the flat Shardsfall hub floor with a low-amplitude procedural terrain mesh, matching trimesh collision, vertex-based dark soil/moss gradients, and thin cyan mineral-vein accents. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Replaced the oversized hub ridge, fen shelf, and perimeter wall blocks with deterministic collidable faceted cliff formations and small exposed Ion seams; rebuilt Cinderfold side ribs, overhang rocks, and endstones. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added seeded MultiMesh batches for luminous grass blades, violet mushroom caps, moss carpets, and low-poly basalt scatter across the hub. CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
