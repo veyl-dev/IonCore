@@ -10,28 +10,24 @@
 - **Android:** APK export target
 - **Windows:** Desktop export target
 
-## Current playable foundation
+## Current prototype systems
 
-- First-person 3D movement and camera.
-- Keyboard/mouse controls for PC.
-- Touch joystick, touch look zone, and on-screen action buttons for mobile.
-- Shardsfall starter region with basalt shelves, water, trees, and glowing Auralith growths.
-- Auralith Canopy landmark grove and a Cinderfold mineral cavern.
-- An eight-minute day/night lighting and sky cycle.
-- Cinderfold mineral cavern with a signposted passage, glowing vents, and rare deposits.
-- Harvestable Driftwood, Basalt Shards, Ion Shards, and Glowberries.
-- Inventory HUD, hunger, thirst, health, food consumption, and a basic field-meal recipe.
-- Flint Edge crafting with a persistent melee damage upgrade.
-- Resonance pulse that consumes an Ion Shard and temporarily reveals nearby rare resources.
-- Rare Mireglass, Cinder Ore, and Auralith Bloom deposits.
-- Local save file for inventory, survival stats, Flint Edge unlock, and expedition quest progress.
-- Eira Venn, a two-stage expedition questline, and a live objective tracker.
-- Ion Lantern reward with a toggleable player light.
-- Deployable Field Beacons that consume resources, persist between sessions, and can be dismantled for partial material recovery.
-- Resource nodes respawn after harvesting.
-- Riftmaw and Ash Stalker creatures pursue the player, attack at close range, and drop different resources.
+- First-person movement, camera look, and keyboard/mouse controls.
+- Android touch joystick, touch look zone, and on-screen action controls.
+- Shardsfall starter region, Auralith Canopy crystal grove, and Cinderfold mineral cavern.
+- Eight-minute day/night lighting and sky cycle.
+- Harvestable Driftwood, Basalt Shards, Ion Shards, Glowberries, Mireglass, Cinder Ore, and Auralith Bloom.
+- Inventory, hunger, thirst, health, food consumption, and Field Meal crafting.
+- Flint Edge equipment unlock with increased melee damage.
+- Resonance pulse that consumes an Ion Shard and reveals nearby rare resources.
+- Eira Venn NPC with a two-stage expedition quest and live objective tracker.
+- Ion Lantern quest reward with a toggleable player light.
+- Riftmaw and Ash Stalker hostile creatures with different stats and drops.
+- Deployable Field Beacons that consume materials, persist between sessions, and can be dismantled for partial material recovery.
+- Local save data for inventory, survival stats, equipment unlock, quest progress, and Field Beacon positions.
+- Harvestable resource nodes respawn after use.
 
-This is an early prototype, not a finished production release. It has not yet been run through Godot or tested on physical Android/Windows devices.
+This is an early prototype, not a finished production release. It has not yet been opened in Godot or tested on physical Android/Windows devices.
 
 ## Open and run
 
@@ -40,7 +36,7 @@ This is an early prototype, not a finished production release. It has not yet be
 3. In Godot, choose **Import**, select this folder's `project.godot`, then open the project.
 4. Press **F6** or **F5** to run the main scene.
 
-### Controls
+## Controls
 
 | Action | PC | Mobile |
 |---|---|---|
@@ -55,27 +51,25 @@ This is an early prototype, not a finished production release. It has not yet be
 | Resonance pulse | R | Resonance |
 | Toggle Ion Lantern | L | Lantern |
 | Deploy Field Beacon | B | Beacon |
-| Dismantle beacon | E | Use / Harvest (aim at beacon) |
-| Eat Glowberry | — | Eat |
-| Craft Field Meal | — | Craft Meal |
+| Dismantle beacon | E while aiming at it | Use / Harvest while aiming at it |
 
-Walk up to a resource and aim at it, then use Harvest. Aim at the water pool and use Harvest to drink. Gather ingredients and craft a Field Meal.
+Walk up to a resource, aim at it, and interact. Aim at the spring pool and interact to drink. Find Eira Venn near the starting area to begin the expedition. Explore Cinderfold for the rare resources needed to complete her survey.
 
 ## Test directly on Android
 
-You can also install the official **Godot Android Editor** on your phone, import this repository folder, and run the project there for an early touch-control test. The Android editor can export Android builds without a separate JDK or Android SDK for the standard export path; a custom Gradle build has additional setup requirements. See the [official Godot Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Godot Android downloads](https://godotengine.org/download/android/).
+You can install the official **Godot Android Editor** on your phone, import this repository folder, and run the project there for an early touch-control test. Android editor support and export setup can vary by device and Godot version. Follow the official [Godot Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Godot Android downloads](https://godotengine.org/download/android/).
 
-This still means you are running/testing the project through the Godot editor. It does not mean a finished standalone IonCore APK has already been built.
+This is editor-based testing, not a finished standalone IonCore APK.
 
 ## Export Android APK
 
-1. Install Godot export templates from **Editor → Manage Export Templates**.
-2. Install Android Studio / Android SDK and configure the SDK paths in **Editor → Editor Settings → Export → Android**.
+1. Install the matching Godot export templates.
+2. Configure the Android export environment using the official Godot Android export guide.
 3. Add an Android preset in **Project → Export**.
 4. Configure the package identifier (for example, `com.ioncore.game`), version, orientation, and architecture.
 5. Export a debug APK, install it on your Android device, and test touch controls.
 
-Android export requires the Android SDK and matching Godot export templates. This repository currently contains source files, not a prebuilt APK.
+This repository contains source files, not a prebuilt APK.
 
 ## Export Windows
 
@@ -90,18 +84,23 @@ project.godot
 scenes/
   main.tscn
 scripts/
+  beacon.gd
+  eira_venn.gd
   game_state.gd
   hud.gd
   player.gd
   resource_node.gd
+  riftmaw.gd
   world.gd
+docs/
+  TESTING.md
 ```
 
 ## Next milestones
 
-- Proper terrain generation, region streaming, caves, and the Hollow Meridian.
-- Original wildlife, combat encounters, NPCs, and quest progression.
-- Equipment, technology, building, and persistent player bases.
+- More varied procedural terrain, region streaming, caves, and the Hollow Meridian.
+- More creatures, NPCs, quests, and encounter variety.
+- Expanded equipment, technology, and modular base-building.
 - Audio, animation, VFX, accessibility, graphics settings, and performance profiling.
 - Automated project validation and device testing before any production claim.
 
