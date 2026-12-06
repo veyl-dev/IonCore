@@ -70,7 +70,7 @@ This is editor-based testing, not a finished standalone IonCore APK.
 4. Configure the package identifier (for example, `com.ioncore.game`), version, orientation, and architecture.
 5. Export a debug APK, install it on your Android device, and test touch controls.
 
-The GitHub Actions workflow is configured to export an Android APK (`IonCore-Android-debug`) and a Windows executable (`IonCore-Windows-debug`) as downloadable artifacts. Open the repository's **Actions** tab, select the latest **Godot validation and multiplatform builds** run, then download the artifact for your device if its export step succeeds. These are development builds for testing, not store releases.
+A successful multiplatform build is available in [GitHub Actions run #37](https://github.com/veyl-dev/IonCore/actions/runs/47597352890). Open the run and download the `IonCore-Android-debug` artifact for Android or `IonCore-Windows-debug` for Windows from the **Artifacts** section. Artifacts expire after 14 days; future successful runs publish fresh artifacts. These are development builds for testing, not store releases.
 
 ## Export Windows
 
