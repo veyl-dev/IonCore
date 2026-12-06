@@ -36,7 +36,6 @@ static func apply_profile(world_environment: WorldEnvironment, sky_material: Pro
 	environment.glow_bloom = 0.12
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	environment.glow_hdr_threshold = 0.82
-	environment.glow_levels = PackedFloat32Array([0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 
 	sky_material.sky_top_color = Palette.VOID
 	sky_material.sky_horizon_color = Color("#1b4053")
