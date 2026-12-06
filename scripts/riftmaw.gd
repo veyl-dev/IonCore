@@ -12,6 +12,7 @@ var health := 70.0
 var attack_timer := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var target: Node3D
+var name_tag: Label3D
 
 func _ready() -> void:
 	add_to_group("hostile")
@@ -92,7 +93,7 @@ func _ready() -> void:
 	glow.omni_range = 3.0
 	add_child(glow)
 
-	var name_tag := Label3D.new()
+	name_tag = Label3D.new()
 	name_tag.text = creature_kind
 	name_tag.font_size = 18
 	name_tag.pixel_size = 0.0045
