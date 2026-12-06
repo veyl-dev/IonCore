@@ -318,7 +318,6 @@ func _build_bioluminescent_groundlife() -> void:
 	rng.seed = 935170
 	var moss_transforms: Array[Transform3D] = []
 	var grass_transforms: Array[Transform3D] = []
-	var flower_transforms: Array[Transform3D] = []
 	var mushroom_stem_transforms: Array[Transform3D] = []
 	var mushroom_cap_transforms: Array[Transform3D] = []
 	var rock_transforms: Array[Transform3D] = []
@@ -336,28 +335,28 @@ func _build_bioluminescent_groundlife() -> void:
 		var ground_y := _hub_ground_height(x, z)
 		var scale_value := rng.randf_range(0.62, 1.3)
 		var rotation := rng.randf_range(0.0, TAU)
-		var position := Vector3(x, ground_y, z)
+		var ground_position := Vector3(x, ground_y, z)
 
 		if index % 2 == 0:
 			var moss_scale := rng.randf_range(0.75, 1.6)
 			var moss_basis := Basis(Vector3.UP, rotation).scaled(Vector3(moss_scale, 0.025, moss_scale * rng.randf_range(0.65, 1.2)))
-			moss_transforms.append(Transform3D(moss_basis, position + Vector3(0, 0.025, 0)))
+			moss_transforms.append(Transform3D(moss_basis, ground_position + Vector3(0, 0.025, 0)))
 
 		if index % 3 == 0:
 			var grass_basis := Basis(Vector3.UP, rotation).scaled(Vector3(scale_value, scale_value, scale_value))
-			grass_transforms.append(Transform3D(grass_basis, position + Vector3(0, 0.24 * scale_value, 0)))
+			grass_transforms.append(Transform3D(grass_basis, ground_position + Vector3(0, 0.24 * scale_value, 0)))
 
 		if index % 7 == 0:
 			var stem_scale := rng.randf_range(0.7, 1.25)
 			var stem_basis := Basis(Vector3.UP, rotation).scaled(Vector3(stem_scale, stem_scale, stem_scale))
 			var cap_basis := Basis(Vector3.UP, rotation).scaled(Vector3(stem_scale, stem_scale * 0.62, stem_scale))
-			mushroom_stem_transforms.append(Transform3D(stem_basis, position + Vector3(0, 0.34 * stem_scale, 0)))
-			mushroom_cap_transforms.append(Transform3D(cap_basis, position + Vector3(0, 0.76 * stem_scale, 0)))
+			mushroom_stem_transforms.append(Transform3D(stem_basis, ground_position + Vector3(0, 0.34 * stem_scale, 0)))
+			mushroom_cap_transforms.append(Transform3D(cap_basis, ground_position + Vector3(0, 0.76 * stem_scale, 0)))
 
 		if index % 4 == 0:
 			var rock_scale := rng.randf_range(0.45, 0.9)
 			var rock_basis := Basis(Vector3.UP, rotation).scaled(Vector3(rock_scale * 1.2, rock_scale * 0.7, rock_scale))
-			rock_transforms.append(Transform3D(rock_basis, position + Vector3(0, 0.22 * rock_scale, 0)))
+			rock_transforms.append(Transform3D(rock_basis, ground_position + Vector3(0, 0.22 * rock_scale, 0)))
 
 	# All repeated ground life is batched into a handful of low-poly MultiMeshes.
 	var moss_mesh := CylinderMesh.new()
