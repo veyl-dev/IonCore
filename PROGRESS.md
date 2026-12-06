@@ -85,12 +85,13 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added a local weather controller with clear, rain, storm, and snow modes; capped particle counts for mobile, follows the player, and adjusts fog mood. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added four spatial AudioStreamPlayer3D ambience emitters using AudioStreamGenerator, with distinct procedural tone/noise profiles and distance attenuation. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added player camera shake on damage/strikes, creature material hit flashes, and short CPU particle impact bursts. CI passed import, smoke test, Android APK export, and Windows EXE export.
-- 2026-12-06 — Added an original vector-painted frontier backdrop, responsive centered lobby layout for portrait screens, updated outfit swatches, and a more detailed character preview. Fixed CanvasLayer viewport sizing after CI caught an invalid get_viewport_rect() call. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added an original vector-painted frontier backdrop, responsive centered lobby layout for portrait screens, updated outfit swatches, and a more detailed character preview. Fixed CanvasLayer viewport sizing after CI caught an invalid get_viewport_rect() call. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added a four-slot interactive hotbar, inventory popover panel, pause/resume button and Escape-key pause flow, plus a 50m minimap radius with range rings and throttled redraw. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The current playable world is a fixed 100×100 handcrafted area; it is not yet chunk-streamed.
 - Existing biome regions are handcrafted and fewer than the requested eight.
-- Atmospheric, animated-water, ground-detail, foliage, crystal, weather, procedural ambience, combat feedback, and lobby changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
+- Atmospheric, animated-water, ground-detail, foliage, crystal, weather, procedural ambience, combat feedback, lobby, hotbar, inventory, and minimap changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
 - Existing mobs are primitive procedural meshes and have limited AI/animation.
 - No physical Android/Windows device test can be performed from this development environment; user testing is required.
 - Do not claim a task is physically tested based only on a successful headless CI run.
