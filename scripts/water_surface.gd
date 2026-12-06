@@ -1,9 +1,12 @@
 extends RefCounted
-## Shared animated alien-water material. Vertex motion stays subtle for mobile and glow is mostly shader-emission driven.
+## Shared animated alien-water material. One cached shader serves every streamed river and pool.
+
+static var _shared_water_shader: Shader
 
 static func create_material(tint: Color, wave_strength: float = 1.0, glow_strength: float = 0.62) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
+	if _shared_water_shader == null:
+		_shared_water_shader = Shader.new()
+		_shared_water_shader.code = """
 shader_type spatial;
 render_mode blend_mix, cull_disabled;
 
@@ -38,7 +41,7 @@ void fragment() {
 }
 """
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = _shared_water_shader
 	material.set_shader_parameter("water_tint", Color(tint.r, tint.g, tint.b, tint.a))
 	material.set_shader_parameter("wave_strength", wave_strength)
 	material.set_shader_parameter("glow_strength", glow_strength)
