@@ -53,6 +53,9 @@ func spend_items(cost: Dictionary) -> void:
 
 func take_damage(amount: float) -> void:
 	health = maxf(0.0, health - amount)
+	var player_node := get_tree().get_first_node_in_group("player")
+	if player_node != null and player_node.has_method("on_damage_feedback"):
+		player_node.on_damage_feedback(amount)
 	if health <= 0.0:
 		health = 65.0
 		hunger = maxf(25.0, hunger - 15.0)
