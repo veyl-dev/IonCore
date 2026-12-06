@@ -10,7 +10,8 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Confirm WASD movement, mouse look, jump, and Escape cursor release work.
 - [ ] Confirm the HUD shows health, hunger, thirst, and inventory.
 - [ ] Harvest each resource type; verify inventory increases.
-- [ ] Confirm depleted nodes respawn.\n- [ ] Observe the lighting and sky transition between day and night.
+- [ ] Confirm depleted nodes respawn.
+- [ ] Observe the lighting and sky transition between day and night.
 - [ ] Aim at the spring pool and use E; verify thirst increases.
 - [ ] Let a Riftmaw approach; verify it damages the player.
 - [ ] Strike a Riftmaw until defeated; verify it drops an Ion Shard.
