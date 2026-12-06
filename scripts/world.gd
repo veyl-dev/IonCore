@@ -156,6 +156,68 @@ func _build_sky_decorations() -> void:
 	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sky_decor_root.add_child(moon)
 
+	var moon_halo := MeshInstance3D.new()
+	moon_halo.name = "MoonAtmosphereHalo"
+	var halo_quad := QuadMesh.new()
+	halo_quad.size = Vector2(18.0, 18.0)
+	moon_halo.mesh = halo_quad
+	moon_halo.position = moon.position + Vector3(0, 0, -0.7)
+	var halo_shader := Shader.new()
+	halo_shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
+uniform vec4 halo_tint : source_color = vec4(0.16, 0.62, 0.78, 1.0);
+void fragment() {
+	vec2 centered = UV - vec2(0.5);
+	float distance_from_center = length(centered);
+	float alpha = (1.0 - smoothstep(0.08, 0.5, distance_from_center)) * 0.15;
+	ALBEDO = halo_tint.rgb;
+	EMISSION = halo_tint.rgb * 1.4;
+	ALPHA = alpha;
+}
+"""
+	var halo_material := ShaderMaterial.new()
+	halo_material.shader = halo_shader
+	halo_material.set_shader_parameter("halo_tint", Color("#3d9db8"))
+	moon_halo.material_override = halo_material
+	moon_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sky_decor_root.add_child(moon_halo)
+
+	var aurora_shader := Shader.new()
+	aurora_shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
+uniform vec4 aurora_tint : source_color = vec4(0.18, 0.78, 0.78, 1.0);
+uniform float motion_speed = 0.16;
+void vertex() {
+	VERTEX.x += sin(UV.y * 7.0 + TIME * motion_speed) * 0.9;
+	VERTEX.y += sin(UV.x * 8.0 + TIME * motion_speed * 1.3) * 0.55;
+}
+void fragment() {
+	float wave = 0.5 + 0.5 * sin(UV.x * 9.0 + UV.y * 4.0 + TIME * motion_speed);
+	float vertical_fade = smoothstep(0.0, 0.2, UV.y) * (1.0 - smoothstep(0.68, 1.0, UV.y));
+	float ribbon = smoothstep(0.18, 0.82, wave);
+	float alpha = vertical_fade * (0.055 + ribbon * 0.19);
+	ALBEDO = aurora_tint.rgb;
+	EMISSION = aurora_tint.rgb * 1.55;
+	ALPHA = alpha;
+}
+"""
+	for index in range(2):
+		var aurora := MeshInstance3D.new()
+		aurora.name = "NebulaRibbon_%d" % index
+		var ribbon_mesh := QuadMesh.new()
+		ribbon_mesh.size = Vector2(58.0, 15.0 if index == 0 else 11.0)
+		aurora.mesh = ribbon_mesh
+		aurora.position = Vector3(-10.0 + float(index) * 25.0, 25.0 + float(index) * 5.0, -77.0 - float(index) * 4.0)
+		aurora.rotation_degrees.y = -12.0 + float(index) * 35.0
+		var ribbon_material := ShaderMaterial.new()
+		ribbon_material.shader = aurora_shader
+		ribbon_material.set_shader_parameter("aurora_tint", Color("#42c9c5") if index == 0 else Color("#8064cf"))
+		aurora.material_override = ribbon_material
+		aurora.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sky_decor_root.add_child(aurora)
+
 func _build_landscape() -> void:
 	_add_box("Shardsfall Ground", Vector3(0, -0.6, 0), Vector3(100, 1, 100), Color(0.24, 0.32, 0.28), true)
 	_add_box("Basalt Ridge", Vector3(-18, 2.5, -24), Vector3(18, 6, 7), Color(0.18, 0.23, 0.27), true)
