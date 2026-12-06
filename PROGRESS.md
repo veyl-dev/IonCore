@@ -70,7 +70,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 48. **DONE** — Lock shared IonCore palette and rebuild main lighting, ambient tint, rim light, sky gradient, and horizon-matched fog.
 49. **DONE** — Add a star field, moon/planet silhouette, and subtle aurora/nebula sky accents with mobile-safe geometry.
 50. **DONE** — Rebuild crystal materials with stronger emissive facets, animated pulse, layered fake bloom, and limited colored light spill.
-51. **TODO** — Replace the flat hub ground with sculpted height variation and layered dark-soil/moss/mineral color gradients.
+51. **DONE** — Replace the flat hub ground with sculpted height variation and layered dark-soil/moss/mineral color gradients.
 52. **TODO** — Replace oversized box ridges, shelves, and boundary walls with angular cliff silhouettes and natural crystal formations while preserving collision paths.
 53. **TODO** — Add instanced glowing moss, bioluminescent plants, mushrooms, and low-poly rock scatter.
 54. **TODO** — Add mobile-safe ambient spores, dust, fireflies, and crystal sparkles.
@@ -87,8 +87,8 @@ The following tasks supersede earlier visual-completion assumptions where the re
 
 ## STATUS
 - DONE: Tasks 1–23.
-- IN PROGRESS: Task 51.
-- TODO: Tasks 51–64, plus remaining RPG and stability tasks.
+- IN PROGRESS: Task 52.
+- TODO: Tasks 52–64, plus remaining RPG and stability tasks.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -118,6 +118,7 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - 2026-12-06 — Locked the IonCore shared palette and retuned filmic lighting, sky ambient, cyan rim light, indigo/teal sky gradient, and horizon-matched fog.
 - 2026-12-06 — Added mobile-safe star field, luminous moon and halo, and animated cyan/violet aurora ribbons.
 - 2026-12-06 — Rebuilt landmark and harvestable crystals with faceted emissive materials, animated pulse controller, ground glow, fake bloom shells, and desktop-only colored point lights. CI caught and fixed an unsupported Godot 4.3 glow_levels assignment; final validation passed import, headless scene smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Replaced the flat Shardsfall hub floor with a low-amplitude procedural terrain mesh, matching trimesh collision, vertex-based dark soil/moss gradients, and thin cyan mineral-vein accents. CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
