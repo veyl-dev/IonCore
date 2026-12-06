@@ -20,7 +20,7 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Consume a Field Meal and verify hunger, thirst, and health increase.
 - [ ] Gather 3 Driftwood and 4 Basalt Shards; craft a Flint Edge and confirm damage increases.
 - [ ] Gather an Ion Shard; use Resonance and confirm nearby rare deposits glow.
-- [ ] Explore the Cinderfold passage and gather Mireglass, Cinder Ore, and Auralith Bloom.
+- [ ] Explore Murkglass Fen for Mireglass, then Cinderfold for Cinder Ore and Auralith Bloom.
 - [ ] Find Eira Venn and begin the First Expedition quest.
 - [ ] Turn in the first expedition materials and receive an Ion Lantern.
 - [ ] Toggle the Ion Lantern on and off.
