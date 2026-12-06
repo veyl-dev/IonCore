@@ -67,6 +67,82 @@ func build_chunk(coord: Vector2i, size_value: float, resolution_value: int, worl
 	body.add_child(collision)
 	add_child(body)
 
+	if generator.should_place_cave_entrance(chunk_coord):
+		var entrance_offset: Vector2 = generator.get_cave_entrance_offset(chunk_coord, chunk_size)
+		_add_cave_entrance(entrance_offset)
+
+func _add_cave_entrance(local_offset: Vector2) -> void:
+	var global_x := position.x + local_offset.x
+	var global_z := position.z + local_offset.y
+	var surface_y: float = generator.sample_height(global_x, global_z)
+	var orientation := float(posmod(chunk_coord.x * 11 + chunk_coord.y * 17, 4)) * PI * 0.5
+
+	var portal_ring := MeshInstance3D.new()
+	portal_ring.name = "CaveEntranceRim"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 1.35
+	ring_mesh.outer_radius = 1.82
+	ring_mesh.rings = 28
+	ring_mesh.ring_segments = 10
+	portal_ring.mesh = ring_mesh
+	portal_ring.position = Vector3(local_offset.x, surface_y + 1.72, local_offset.y)
+	portal_ring.rotation.y = orientation
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color("#344b56")
+	ring_material.roughness = 0.82
+	ring_material.emission_enabled = true
+	ring_material.emission = Color("#123b50")
+	portal_ring.material_override = ring_material
+	add_child(portal_ring)
+
+	var portal_face := MeshInstance3D.new()
+	portal_face.name = "CaveDarkness"
+	var face_mesh := QuadMesh.new()
+	face_mesh.size = Vector2(2.65, 3.35)
+	portal_face.mesh = face_mesh
+	portal_face.position = portal_ring.position + Vector3(0, 0, 0.09).rotated(Vector3.UP, orientation)
+	portal_face.rotation.y = orientation
+	var face_material := StandardMaterial3D.new()
+	face_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	face_material.albedo_color = Color("#050d17")
+	face_material.emission_enabled = true
+	face_material.emission = Color("#071b2a")
+	portal_face.material_override = face_material
+	add_child(portal_face)
+
+	for side in [-1.0, 1.0]:
+		var crystal := MeshInstance3D.new()
+		var crystal_mesh := PrismMesh.new()
+		crystal_mesh.size = Vector3(0.42, 1.25, 0.42)
+		crystal.mesh = crystal_mesh
+		crystal.position = portal_ring.position + Vector3(side * 2.0, -0.72, 0.0).rotated(Vector3.UP, orientation)
+		var crystal_material := StandardMaterial3D.new()
+		crystal_material.albedo_color = Color("#278ca7")
+		crystal_material.emission_enabled = true
+		crystal_material.emission = Color("#0d6684")
+		crystal.material_override = crystal_material
+		crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(crystal)
+
+	var entrance_label := Label3D.new()
+	entrance_label.text = "CAVE DESCENT"
+	entrance_label.font_size = 22
+	entrance_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	entrance_label.modulate = Color("#a7eaf0")
+	entrance_label.position = portal_ring.position + Vector3(0, 2.65, 0)
+	add_child(entrance_label)
+
+	var entrance_area := Area3D.new()
+	entrance_area.name = "CaveEntranceTrigger"
+	entrance_area.add_to_group("cave_entrance")
+	entrance_area.position = portal_ring.position
+	var trigger_shape := CollisionShape3D.new()
+	var trigger_sphere := SphereShape3D.new()
+	trigger_sphere.radius = 2.35
+	trigger_shape.shape = trigger_sphere
+	entrance_area.add_child(trigger_shape)
+	add_child(entrance_area)
+
 func _make_point(local_x: float, local_z: float) -> Vector3:
 	var global_x := position.x + local_x
 	var global_z := position.z + local_z
