@@ -67,9 +67,9 @@ Rule: extend existing systems; do not remove working features without an explici
 ## PREMIUM ART-DIRECTION REFINEMENT PASS
 The following tasks supersede earlier visual-completion assumptions where the result still looks placeholder-like. Locked palette: deep indigo, midnight teal, luminous cyan, ion violet, and restrained amber. Shared palette source: `scripts/ion_palette.gd`.
 
-48. **IN PROGRESS** — Lock shared IonCore palette and rebuild main lighting, ambient tint, rim light, sky gradient, and horizon-matched fog.
-49. **TODO** — Add a star field, moon/planet silhouette, and subtle aurora/nebula sky accents with mobile-safe geometry.
-50. **TODO** — Rebuild crystal materials with stronger emissive facets, animated pulse, layered fake bloom, and limited colored light spill.
+48. **DONE** — Lock shared IonCore palette and rebuild main lighting, ambient tint, rim light, sky gradient, and horizon-matched fog.
+49. **DONE** — Add a star field, moon/planet silhouette, and subtle aurora/nebula sky accents with mobile-safe geometry.
+50. **DONE** — Rebuild crystal materials with stronger emissive facets, animated pulse, layered fake bloom, and limited colored light spill.
 51. **TODO** — Replace the flat hub ground with sculpted height variation and layered dark-soil/moss/mineral color gradients.
 52. **TODO** — Replace oversized box ridges, shelves, and boundary walls with angular cliff silhouettes and natural crystal formations while preserving collision paths.
 53. **TODO** — Add instanced glowing moss, bioluminescent plants, mushrooms, and low-poly rock scatter.
@@ -87,8 +87,8 @@ The following tasks supersede earlier visual-completion assumptions where the re
 
 ## STATUS
 - DONE: Tasks 1–23.
-- IN PROGRESS: Task 48.
-- TODO: Tasks 49–64, plus remaining RPG and stability tasks.
+- IN PROGRESS: Task 51.
+- TODO: Tasks 51–64, plus remaining RPG and stability tasks.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -114,14 +114,17 @@ The following tasks supersede earlier visual-completion assumptions where the re
 - 2026-12-06 — Added swamp marsh mounds, swamp-tinted river water, small animated marsh pools, and batched reed/cattail vegetation. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added volcanic ridge shaping, batched obsidian spires, animated lava fissure surfaces, and a single desktop-only heat accent light per chunk. CI passed import, smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added fungal terrain mounds, giant mushroom stems/caps, emissive cap materials, and batched glow spots. CI passed import, smoke test, Android APK export, and Windows EXE export.
-- 2026-12-06 — Added floating-island terrain variation and suspended skyland platforms with hanging rock spires, crystal anchors, and platform collision. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added floating-island terrain variation and suspended skyland platforms with hanging rock spires, crystal anchors, and platform collision. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Locked the IonCore shared palette and retuned filmic lighting, sky ambient, cyan rim light, indigo/teal sky gradient, and horizon-matched fog.
+- 2026-12-06 — Added mobile-safe star field, luminous moon and halo, and animated cyan/violet aurora ribbons.
+- 2026-12-06 — Rebuilt landmark and harvestable crystals with faceted emissive materials, animated pulse controller, ground glow, fake bloom shells, and desktop-only colored point lights. CI caught and fixed an unsupported Godot 4.3 glow_levels assignment; final validation passed import, headless scene smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The original hub remains a fixed 100×100 handcrafted area; procedural chunks, rivers, and cave entrances currently extend beyond it.
 - Cave entrances are visual landmarks with trigger areas; full traversable underground chambers and exit paths remain to be implemented.
 - Floating skylands have platform collision but no dedicated lift, glider, or traversal skill yet.
 - Existing biome regions are handcrafted and fewer than the requested eight.
-- Atmospheric, animated-water, ground-detail, foliage, crystal, weather, procedural ambience, combat feedback, lobby, hotbar, inventory, and minimap changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
+- Atmospheric, animated-water, ground-detail, foliage, crystal, weather, procedural ambience, combat feedback, lobby, hotbar, inventory, and minimap changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device. The current crystal glow uses emissive materials and geometry halos as the reliable mobile fallback; native Environment glow may vary by renderer.
 - Existing mobs are primitive procedural meshes and have limited AI/animation.
 - No physical Android/Windows device test can be performed from this development environment; user testing is required.
 - Do not claim a task is physically tested based only on a successful headless CI run.
