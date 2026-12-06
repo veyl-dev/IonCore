@@ -59,7 +59,7 @@ func interact() -> void:
 		2:
 			var survey_cost := {"Mireglass": 2, "Cinder Ore": 2, "Auralith Bloom": 2}
 			if not GameState.has_items(survey_cost):
-				GameState.message_requested.emit("Eira: Bring me 2 Mireglass, 2 Cinder Ore, and 2 Auralith Bloom from Cinderfold.")
+				GameState.message_requested.emit("Eira: Bring me 2 Mireglass from Murkglass Fen, plus 2 Cinder Ore and 2 Auralith Bloom from Cinderfold.")
 				return
 			GameState.spend_items(survey_cost)
 			GameState.add_item("Ion Shard", 4)
