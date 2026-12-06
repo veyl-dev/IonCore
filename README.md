@@ -47,7 +47,7 @@ This is an early prototype, not a finished production release. It has not yet be
 | Strike | F | Strike |
 | Eat Glowberry | 1 | Eat |
 | Craft Field Meal | 2 | Craft Meal |
-| Craft Flint Edge | 3 | Flint Edge |
+| Craft Flint Edge | 3 | Flint Edge |\n| Consume Field Meal | 4 | Use Meal |
 | Resonance pulse | R | Resonance |
 | Toggle Ion Lantern | L | Lantern |
 | Deploy Field Beacon | B | Beacon |
