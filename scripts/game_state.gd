@@ -14,6 +14,7 @@ var placed_beacons: Array[Vector3] = []
 var player_position := Vector3(0, 1, 7)
 var player_yaw := 0.0
 var elapsed: float = 0.0
+var autosave_elapsed: float = 0.0
 var save_path := "user://ioncore_save.cfg"
 
 func _ready() -> void:
@@ -22,6 +23,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	autosave_elapsed += delta
+	if autosave_elapsed >= 60.0:
+		autosave_elapsed = 0.0
+		save_game()
 	if elapsed >= 12.0:
 		elapsed = 0.0
 		hunger = maxf(0.0, hunger - 0.8)
