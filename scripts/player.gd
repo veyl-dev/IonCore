@@ -56,6 +56,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				GameState.trigger_resonance()
 			KEY_L:
 				toggle_lantern()
+			KEY_B:
+				place_beacon()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -97,7 +99,9 @@ func interact() -> void:
 		GameState.message_requested.emit("Nothing within reach.")
 		return
 	var target = hit.get("collider")
-	if target != null and target.is_in_group("harvestable") and target.has_method("harvest"):
+	if target != null and target.is_in_group("player_structure") and target.has_method("dismantle"):
+		target.dismantle()
+	elif target != null and target.is_in_group("harvestable") and target.has_method("harvest"):
 		target.harvest()
 	elif target != null and target.is_in_group("npc") and target.has_method("interact"):
 		target.interact()
@@ -105,6 +109,37 @@ func interact() -> void:
 		GameState.thirst = minf(100.0, GameState.thirst + 25.0)
 		GameState.stats_changed.emit()
 		GameState.message_requested.emit("You drank clean spring water.")
+
+func place_beacon() -> void:
+	var cost := {"Driftwood": 4, "Basalt Shard": 3, "Ion Shard": 1}
+	if not GameState.has_items(cost):
+		GameState.message_requested.emit("Field Beacon needs 4 Driftwood, 3 Basalt Shards, and 1 Ion Shard.")
+		return
+	var forward := -global_transform.basis.z
+	var target_position := global_position + forward * 3.0
+	var query := PhysicsRayQueryParameters3D.create(target_position + Vector3(0, 6, 0), target_position + Vector3(0, -8, 0))
+	query.exclude = [get_rid()]
+	query.collide_with_areas = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		GameState.message_requested.emit("There is no stable ground for a beacon here.")
+		return
+	var surface = hit.get("collider")
+	if surface != null and (surface.is_in_group("harvestable") or surface.is_in_group("hostile") or surface.is_in_group("npc") or surface.is_in_group("player_structure")):
+		GameState.message_requested.emit("Choose a clear patch of ground.")
+		return
+	var placement: Vector3 = hit.position + Vector3(0, 0.05, 0)
+	for existing in GameState.placed_beacons:
+		if existing.distance_to(placement) < 4.0:
+			GameState.message_requested.emit("Field Beacons need more space between them.")
+			return
+	GameState.spend_items(cost)
+	var beacon = StaticBody3D.new()
+	beacon.set_script(preload("res://scripts/beacon.gd"))
+	beacon.position = placement
+	get_tree().current_scene.add_child(beacon)
+	GameState.register_beacon(placement)
+	GameState.message_requested.emit("Field Beacon deployed. Interact with it to dismantle it.")
 
 func toggle_lantern() -> void:
 	if int(GameState.inventory.get("Ion Lantern", 0)) <= 0:
