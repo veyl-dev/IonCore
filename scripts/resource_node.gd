@@ -2,6 +2,7 @@ extends StaticBody3D
 
 const Palette = preload("res://scripts/ion_palette.gd")
 const CrystalPulseScript = preload("res://scripts/crystal_pulse.gd")
+const IonAudioScript = preload("res://scripts/ion_audio.gd")
 
 @export var resource_name := "Driftwood"
 @export_range(1, 20) var yield_amount := 2
@@ -139,6 +140,39 @@ func _add_ground_glow() -> void:
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(glow)
 
+func _spawn_harvest_sparks() -> void:
+	var sparks := CPUParticles3D.new()
+	sparks.name = "ResourceHarvestSparkles"
+	sparks.amount = 5 if OS.has_feature("mobile") else 9
+	sparks.lifetime = 0.32
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.emitting = true
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3.UP
+	process.spread = 180.0
+	process.gravity = Vector3(0, -1.2, 0)
+	process.initial_velocity_min = 0.7
+	process.initial_velocity_max = 1.8
+	process.scale_min = 0.45
+	process.scale_max = 0.9
+	process.color = Palette.crystal_color(resource_name)
+	sparks.process_material = process
+	var spark_mesh := SphereMesh.new()
+	spark_mesh.radius = 0.045
+	spark_mesh.height = 0.09
+	var spark_material := StandardMaterial3D.new()
+	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.albedo_color = Palette.crystal_color(resource_name)
+	spark_material.emission_enabled = true
+	spark_material.emission = Palette.glow_color(resource_name)
+	spark_material.emission_energy_multiplier = 1.3
+	spark_mesh.material = spark_material
+	sparks.draw_pass_1 = spark_mesh
+	sparks.global_position = global_position + Vector3(0, 0.8, 0)
+	get_tree().current_scene.add_child(sparks)
+	sparks.finished.connect(sparks.queue_free)
+
 func reveal() -> void:
 	if not available:
 		return
@@ -156,6 +190,8 @@ func harvest() -> bool:
 	if not available:
 		return false
 	available = false
+	IonAudioScript.play(self, "pickup")
+	_spawn_harvest_sparks()
 	mesh_node.visible = false
 	for facet in find_children("ShardFacet_*", "MeshInstance3D", true, false):
 		facet.visible = false
