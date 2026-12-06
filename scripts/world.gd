@@ -13,6 +13,7 @@ const AmbientAudioScript = preload("res://scripts/ambient_audio.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
 const ChunkStreamerScript = preload("res://scripts/chunk_streamer.gd")
 const Palette = preload("res://scripts/ion_palette.gd")
+const CrystalPulseScript = preload("res://scripts/crystal_pulse.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -315,40 +316,102 @@ func _add_tree(pos: Vector3, scale_value: float) -> void:
 		crown.add_child(lobe)
 
 func _add_auralith_growth(pos: Vector3, scale_value: float) -> void:
-	var crystal := MeshInstance3D.new()
-	var prism := PrismMesh.new()
-	prism.size = Vector3(0.75, 2.8, 0.75) * scale_value
-	crystal.mesh = prism
-	crystal.position = pos + Vector3(0, 1.3 * scale_value, 0)
-	var mat := _material(Color(0.08, 0.58, 0.68))
-	mat.emission_enabled = true
-	mat.emission = Color(0.02, 0.3, 0.42)
-	crystal.material_override = mat
-	add_child(crystal)
+	var crystal_group := Node3D.new()
+	crystal_group.name = "AuralithCrystalCluster"
+	crystal_group.position = pos
+	crystal_group.set_script(CrystalPulseScript)
+	crystal_group.base_emission_energy = 1.9
+	crystal_group.base_light_energy = 0.78
+	add_child(crystal_group)
 
-	# Smaller offset shards create a layered geode silhouette without textures.
-	for side in [-1.0, 1.0]:
+	var ground_glow := MeshInstance3D.new()
+	ground_glow.name = "CrystalGroundBounce"
+	var glow_mesh := CylinderMesh.new()
+	glow_mesh.top_radius = 1.05 * scale_value
+	glow_mesh.bottom_radius = 1.05 * scale_value
+	glow_mesh.height = 0.025
+	glow_mesh.radial_segments = 20
+	ground_glow.mesh = glow_mesh
+	ground_glow.position.y = 0.025
+	var glow_material := StandardMaterial3D.new()
+	glow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow_material.albedo_color = Color(Palette.CYAN.r, Palette.CYAN.g, Palette.CYAN.b, 0.16)
+	glow_material.emission_enabled = true
+	glow_material.emission = Palette.CYAN_DEEP
+	glow_material.emission_energy_multiplier = 0.72
+	glow_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ground_glow.material_override = glow_material
+	ground_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	crystal_group.add_child(ground_glow)
+
+	var main_crystal := MeshInstance3D.new()
+	main_crystal.name = "IonHeart"
+	var main_mesh := PrismMesh.new()
+	main_mesh.size = Vector3(0.82, 2.9, 0.82) * scale_value
+	main_crystal.mesh = main_mesh
+	main_crystal.position = Vector3(0, 1.42 * scale_value, 0)
+	main_crystal.rotation_degrees = Vector3(0, 18.0, 4.0)
+	var main_material := _material(Palette.CRYSTAL_CYAN)
+	main_material.roughness = 0.18
+	main_material.metallic = 0.16
+	main_material.emission_enabled = true
+	main_material.emission = Color("#16aebd")
+	main_material.emission_energy_multiplier = 1.9
+	main_crystal.material_override = main_material
+	crystal_group.add_child(main_crystal)
+
+	for index in range(3):
+		var side := -1.0 if index % 2 == 0 else 1.0
 		var facet := MeshInstance3D.new()
+		facet.name = "PrismFacet_%d" % index
 		var facet_mesh := PrismMesh.new()
-		facet_mesh.size = Vector3(0.34, 1.55, 0.34) * scale_value
+		facet_mesh.size = Vector3(0.38, 1.65 + float(index % 2) * 0.35, 0.38) * scale_value
 		facet.mesh = facet_mesh
-		facet.position = crystal.position + Vector3(side * 0.42 * scale_value, -0.42 * scale_value, side * 0.14 * scale_value)
-		facet.rotation_degrees = Vector3(0, side * 18.0, side * 8.0)
-		var facet_material := _material(Color("#1a8c9c") if side < 0.0 else Color("#58d6e2"))
+		facet.position = Vector3(side * (0.46 + float(index) * 0.08) * scale_value, (0.72 + float(index % 2) * 0.25) * scale_value, -0.12 * scale_value)
+		facet.rotation_degrees = Vector3(0, side * (18.0 + float(index) * 13.0), side * 9.0)
+		var facet_material := _material(Palette.CYAN_BRIGHT if index == 0 else Palette.CYAN_DEEP.lerp(Palette.ION_VIOLET, float(index) * 0.18))
+		facet_material.roughness = 0.16
+		facet_material.metallic = 0.12
 		facet_material.emission_enabled = true
-		facet_material.emission = Color("#087d9b")
+		facet_material.emission = Palette.CYAN_DEEP.lerp(Palette.ION_VIOLET, float(index) * 0.16)
+		facet_material.emission_energy_multiplier = 1.55
 		facet.material_override = facet_material
 		facet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(facet)
+		crystal_group.add_child(facet)
 
-	# Emission carries the glow on phones; reserve dynamic point lights for desktop.
+	# A translucent shell fakes a soft bloom halo on low-end Compatibility devices.
+	var halo := MeshInstance3D.new()
+	halo.name = "CrystalBloomShell"
+	var halo_mesh := SphereMesh.new()
+	halo_mesh.radius = 1.08 * scale_value
+	halo_mesh.height = 3.8 * scale_value
+	halo_mesh.radial_segments = 10
+	halo_mesh.rings = 6
+	halo.mesh = halo_mesh
+	halo.position.y = 1.45 * scale_value
+	var halo_material := StandardMaterial3D.new()
+	halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo_material.albedo_color = Color(0.18, 0.82, 0.95, 0.055)
+	halo_material.emission_enabled = true
+	halo_material.emission = Color("#087f9b")
+	halo_material.emission_energy_multiplier = 0.4
+	halo_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	halo.material_override = halo_material
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	crystal_group.add_child(halo)
+
+	# One colored light per large landmark on desktop; mobile uses the emissive shell and ground bounce.
 	if not OS.has_feature("mobile"):
 		var light := OmniLight3D.new()
-		light.position = crystal.position
-		light.light_color = Color(0.1, 0.7, 0.9)
-		light.light_energy = 0.6
-		light.omni_range = 5.0
-		add_child(light)
+		light.name = "CrystalGlowLight"
+		light.position = Vector3(0, 1.4 * scale_value, 0)
+		light.light_color = Palette.CYAN
+		light.light_energy = 0.78
+		light.omni_range = 6.8 * scale_value
+		light.shadow_enabled = false
+		crystal_group.add_child(light)
 
 func _spawn_resources() -> void:
 	var rng := RandomNumberGenerator.new()
