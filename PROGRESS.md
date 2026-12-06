@@ -1,0 +1,82 @@
+# IonCore Development Progress
+
+Branch: `godot/standalone-foundation`
+Engine: Godot 4 / GDScript
+Renderer: Compatibility (mobile-friendly)
+Rule: extend existing systems; do not remove working features without an explicit migration.
+
+## TASK LIST
+
+### Visual upgrades (priority)
+1. **DONE** — Review current project, scenes, scripts, autoloads, project settings, and workflow.
+2. **TODO** — Upgrade global atmosphere: filmic color palette, sky, fog, sun, ambient light, and night mood.
+3. **TODO** — Add mobile-safe animated water material and varied shoreline details.
+4. **TODO** — Add stylized ground detail, rock formations, and layered terrain silhouettes.
+5. **TODO** — Improve forest trees with layered canopies and subtle low-cost sway.
+6. **TODO** — Improve crystal growths with emissive facets and controlled lighting.
+7. **TODO** — Add weather controller for rain, snow, and storm moods with capped particles.
+8. **TODO** — Add ambient biome audio hooks and spatial sound emitters.
+9. **TODO** — Add combat feedback: hit flash, impact particles, and restrained camera shake.
+10. **TODO** — Polish title/lobby, character preview, skin selection, and menu layout for phone aspect ratios.
+11. **TODO** — Polish HUD, hotbar, minimap radius/heading, inventory and pause navigation.
+
+### World and biomes
+12. **TODO** — Add deterministic FastNoiseLite terrain height and biome sampling.
+13. **TODO** — Add chunk coordinate model, chunk generation, and near-player chunk loading.
+14. **TODO** — Add chunk unloading and safe resource/node lifecycle handling.
+15. **TODO** — Add river paths and shoreline blending.
+16. **TODO** — Add cave density sampling and underground entrances.
+17. **TODO** — Implement lush forest biome profile and smooth boundary blending.
+18. **TODO** — Implement desert biome profile and vegetation.
+19. **TODO** — Implement snowy tundra biome profile and snow mood.
+20. **TODO** — Implement swamp biome profile and water/reed variation.
+21. **TODO** — Implement volcanic wasteland biome profile and heat accents.
+22. **TODO** — Implement mushroom jungle biome profile and bioluminescence.
+23. **TODO** — Implement floating-island biome landmarks.
+24. **TODO** — Implement crystal cave biome profile.
+25. **TODO** — Add mobile LOD/visibility budgets and MultiMesh foliage batches.
+
+### Mobs and structures
+26. **TODO** — Create reusable MobDefinition Resource and biome/time spawn table.
+27. **TODO** — Add passive wildlife archetype with idle/walk/flee states and drops.
+28. **TODO** — Add neutral creature archetype and defensive AI.
+29. **TODO** — Expand hostile AI into explicit idle/roam/alert/chase/attack/hurt/death states.
+30. **TODO** — Add day/night spawn weighting and rare boss encounter rules.
+31. **TODO** — Add reusable biome structure placement helpers.
+32. **TODO** — Add village/camp structure set with interactable NPC points.
+33. **TODO** — Add ruins/towers/temples structure set and exploration rewards.
+34. **TODO** — Add dungeon rooms, encounters, and treasure containers.
+35. **TODO** — Add hidden secrets and biome-specific loot.
+
+### RPG systems and data
+36. **TODO** — Add ItemDefinition Resource and migrate item metadata without breaking saved inventory.
+37. **TODO** — Add equipment slots, equipment stats, and persistent equipment state.
+38. **TODO** — Add player XP, levels, and reward progression.
+39. **TODO** — Add skill definitions and unlock progression.
+40. **TODO** — Add Recipe Resource and data-driven crafting while preserving current recipes.
+41. **TODO** — Add QuestDefinition Resource and migrate existing Eira quest stages safely.
+42. **TODO** — Add reusable dialogue data and NPC dialogue choices.
+43. **TODO** — Add loot rarity tiers and progression reward tables.
+
+### Stability and delivery
+44. **TODO** — Version local save data and add safe defaults/migration.
+45. **TODO** — Add bounded world generation and performance safeguards for Android.
+46. **TODO** — Review all scripts, node paths, signals, Godot 4 APIs, and runtime edge cases.
+47. **TODO** — Run final Godot import, headless smoke test, Android export, and Windows export; fix any failures.
+
+## STATUS
+- DONE: Task 1.
+- IN PROGRESS: Task 2.
+- TODO: Tasks 3–47.
+- BLOCKED: None.
+
+## CHANGELOG
+- 2026-12-06 — Reviewed existing project tree, main scene, autoload, world/player/HUD/mob scripts, project settings, and CI workflow.
+- 2026-12-06 — Created this implementation plan; preserved the existing project and branch.
+
+## KNOWN ISSUES
+- The current playable world is a fixed 100×100 handcrafted area; it is not yet chunk-streamed.
+- Existing biome regions are handcrafted and fewer than the requested eight.
+- Existing mobs are primitive procedural meshes and have limited AI/animation.
+- No physical Android/Windows device test can be performed from this development environment; user testing is required.
+- Do not claim a task is physically tested based only on a successful headless CI run.
