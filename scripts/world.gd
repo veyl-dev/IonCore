@@ -11,6 +11,7 @@ const FoliageSwayScript = preload("res://scripts/foliage_sway.gd")
 const WeatherControllerScript = preload("res://scripts/weather_controller.gd")
 const AmbientAudioScript = preload("res://scripts/ambient_audio.gd")
 const WorldGeneratorScript = preload("res://scripts/world_generator.gd")
+const ChunkStreamerScript = preload("res://scripts/chunk_streamer.gd")
 
 var world_environment: WorldEnvironment
 var sky_material: ProceduralSkyMaterial
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_build_landscape()
 	_spawn_resources()
 	_spawn_player()
+	_spawn_chunk_streamer()
 	_spawn_weather()
 	_spawn_ambient_emitters()
 	_spawn_wildlife()
@@ -313,6 +315,16 @@ func _material(color: Color) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = 0.88
 	return mat
+
+func _spawn_chunk_streamer() -> void:
+	var player_node := get_tree().get_first_node_in_group("player") as Node3D
+	if player_node == null:
+		push_warning("Chunk streamer could not find the player.")
+		return
+	var streamer: Node3D = ChunkStreamerScript.new()
+	streamer.name = "ChunkStreamer"
+	add_child(streamer)
+	streamer.call("setup", player_node, world_generator)
 
 func _spawn_weather() -> void:
 	var weather_controller := Node3D.new()
