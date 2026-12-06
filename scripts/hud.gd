@@ -314,15 +314,26 @@ class CharacterPreview:
 	extends Control
 	var skin_color := Color("#58c9d8")
 	func _draw() -> void:
-		var center := Vector2(size.x * 0.5, size.y * 0.55)
-		draw_circle(center + Vector2(0, 3), 52, Color(0.08, 0.35, 0.43, 0.25))
-		draw_circle(center + Vector2(0, -30), 24, Color("#c99b79"))
-		draw_rect(Rect2(center + Vector2(-29, -5), Vector2(58, 70)), skin_color, true)
-		draw_rect(Rect2(center + Vector2(-29, 48), Vector2(22, 38)), Color("#263b49"), true)
-		draw_rect(Rect2(center + Vector2(7, 48), Vector2(22, 38)), Color("#263b49"), true)
-		draw_arc(center + Vector2(0, -30), 24, PI, TAU, 32, Color("#e7fbff"), 2)
-		draw_line(center + Vector2(-12, -30), center + Vector2(-5, -30), Color("#142b38"), 3)
-		draw_line(center + Vector2(5, -30), center + Vector2(12, -30), Color("#142b38"), 3)
+		var center := Vector2(size.x * 0.5, size.y * 0.57)
+		draw_circle(center + Vector2(0, 9), 62, Color(0.08, 0.35, 0.43, 0.22))
+		# Backpack and shoulder mantle.
+		draw_rect(Rect2(center + Vector2(-39, 2), Vector2(78, 67)), Color("#253e4a"), true)
+		draw_colored_polygon(PackedVector2Array([center + Vector2(-39, -4), center + Vector2(-18, -16), center + Vector2(18, -16), center + Vector2(39, -4), center + Vector2(29, 19), center + Vector2(-29, 19)]), Color("#47717a"))
+		# Head, hair, and face.
+		draw_circle(center + Vector2(0, -42), 25, Color("#c99b79"))
+		draw_arc(center + Vector2(0, -43), 25, PI, TAU, 36, Color("#e7fbff"), 2)
+		draw_colored_polygon(PackedVector2Array([center + Vector2(-24, -48), center + Vector2(-15, -69), center + Vector2(11, -71), center + Vector2(25, -51), center + Vector2(10, -57), center + Vector2(-7, -54)]), Color("#263b49"))
+		draw_line(center + Vector2(-12, -40), center + Vector2(-5, -40), Color("#142b38"), 3)
+		draw_line(center + Vector2(5, -40), center + Vector2(12, -40), Color("#142b38"), 3)
+		draw_line(center + Vector2(-4, -29), center + Vector2(4, -29), Color("#805a4b"), 2)
+		# Tunic, belt, gloves, and boots.
+		draw_rect(Rect2(center + Vector2(-28, -15), Vector2(56, 68)), skin_color, true)
+		draw_rect(Rect2(center + Vector2(-30, 13), Vector2(60, 9)), Color("#d3b77b"), true)
+		draw_circle(center + Vector2(0, 17), 5, Color("#e9faff"))
+		draw_rect(Rect2(center + Vector2(-28, 52), Vector2(24, 34)), Color("#263b49"), true)
+		draw_rect(Rect2(center + Vector2(4, 52), Vector2(24, 34)), Color("#263b49"), true)
+		draw_rect(Rect2(center + Vector2(-31, 78), Vector2(29, 10)), Color("#172b36"), true)
+		draw_rect(Rect2(center + Vector2(2, 78), Vector2(29, 10)), Color("#172b36"), true)
 		draw_string(ThemeDB.fallback_font, Vector2(70, 18), "EXPEDITIONER", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a9d4dc"))
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_RESIZED:
