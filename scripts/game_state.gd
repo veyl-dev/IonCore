@@ -10,6 +10,7 @@ var thirst: float = 100.0
 var health: float = 100.0
 var flint_edge_unlocked := false
 var quest_stage := 0
+var placed_beacons: Array[Vector3] = []
 var elapsed: float = 0.0
 var save_path := "user://ioncore_save.cfg"
 
@@ -117,6 +118,17 @@ func trigger_resonance() -> bool:
 	message_requested.emit("Resonance pulse: %d rare deposits detected nearby." % revealed)
 	return true
 
+func register_beacon(position: Vector3) -> void:
+	placed_beacons.append(position)
+	save_game()
+
+func unregister_beacon(position: Vector3) -> void:
+	for i in range(placed_beacons.size() - 1, -1, -1):
+		if placed_beacons[i].distance_to(position) < 0.2:
+			placed_beacons.remove_at(i)
+			break
+	save_game()
+
 func save_game() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "inventory", inventory)
@@ -125,6 +137,7 @@ func save_game() -> void:
 	cfg.set_value("player", "health", health)
 	cfg.set_value("player", "flint_edge_unlocked", flint_edge_unlocked)
 	cfg.set_value("player", "quest_stage", quest_stage)
+	cfg.set_value("world", "placed_beacons", placed_beacons)
 	var err := cfg.save(save_path)
 	if err != OK:
 		push_warning("IonCore save failed: %s" % error_string(err))
@@ -139,6 +152,10 @@ func load_game() -> void:
 	health = float(cfg.get_value("player", "health", 100.0))
 	flint_edge_unlocked = bool(cfg.get_value("player", "flint_edge_unlocked", false))
 	quest_stage = int(cfg.get_value("player", "quest_stage", 0))
+	placed_beacons.clear()
+	for position in cfg.get_value("world", "placed_beacons", []):
+		if position is Vector3:
+			placed_beacons.append(position)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
