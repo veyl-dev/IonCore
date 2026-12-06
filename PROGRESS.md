@@ -15,7 +15,7 @@ Rule: extend existing systems; do not remove working features without an explici
 5. **DONE** — Improve forest trees with layered canopies and subtle low-cost sway.
 6. **DONE** — Improve crystal growths with emissive facets and controlled lighting.
 7. **DONE** — Add weather controller for rain, snow, and storm moods with capped particles.
-8. **TODO** — Add ambient biome audio hooks and spatial sound emitters.
+8. **DONE** — Add ambient biome audio hooks and spatial sound emitters.
 9. **TODO** — Add combat feedback: hit flash, impact particles, and restrained camera shake.
 10. **TODO** — Polish title/lobby, character preview, skin selection, and menu layout for phone aspect ratios.
 11. **TODO** — Polish HUD, hotbar, minimap radius/heading, inventory and pause navigation.
@@ -68,8 +68,9 @@ Rule: extend existing systems; do not remove working features without an explici
 - DONE: Task 1.
 - DONE: Tasks 1–6.
 - DONE: Tasks 1–7.
-- IN PROGRESS: Task 8.
-- TODO: Tasks 8–47.
+- DONE: Tasks 1–8.
+- IN PROGRESS: Task 9.
+- TODO: Tasks 9–47.
 - BLOCKED: None.
 
 ## CHANGELOG
@@ -80,11 +81,12 @@ Rule: extend existing systems; do not remove working features without an explici
 - 2026-12-06 — Added seeded low-poly ground scatter, moss patches, and angular rock outcrops; validated with a successful full CI run.
 - 2026-12-06 — Added layered tree canopy lobes and subtle sway animation; added emissive crystal facets and disabled extra crystal point lights on mobile. CI passed Godot import, scene smoke test, Android APK export, and Windows EXE export.
 - 2026-12-06 — Added a local weather controller with clear, rain, storm, and snow modes; capped particle counts for mobile, follows the player, and adjusts fog mood. CI passed import, smoke test, Android APK export, and Windows EXE export.
+- 2026-12-06 — Added four spatial AudioStreamPlayer3D ambience emitters using AudioStreamGenerator, with distinct procedural tone/noise profiles and distance attenuation. Latest CI passed import, smoke test, Android APK export, and Windows EXE export.
 
 ## KNOWN ISSUES
 - The current playable world is a fixed 100×100 handcrafted area; it is not yet chunk-streamed.
 - Existing biome regions are handcrafted and fewer than the requested eight.
-- Atmospheric, animated-water, ground-detail, foliage, crystal, and weather changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
+- Atmospheric, animated-water, ground-detail, foliage, crystal, weather, and procedural ambience changes are automated-code reviewed but await visual confirmation on a physical phone; Compatibility renderer behavior can vary by device.
 - Existing mobs are primitive procedural meshes and have limited AI/animation.
 - No physical Android/Windows device test can be performed from this development environment; user testing is required.
 - Do not claim a task is physically tested based only on a successful headless CI run.
