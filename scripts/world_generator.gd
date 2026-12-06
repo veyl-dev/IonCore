@@ -78,27 +78,58 @@ func get_cave_entrance_offset(chunk_coord: Vector2i, size_value: float) -> Vecto
 		offset = Vector2(size_value * 0.5, size_value * 0.5)
 	return offset
 
-func sample_biome(x: float, z: float, depth: float = 0.0) -> String:
+func sample_biome_weights(x: float, z: float, depth: float = 0.0) -> Dictionary:
 	if heat_noise == null or moisture_noise == null or cavern_noise == null:
 		configure(world_seed)
 	if depth > 12.0 and cavern_noise.get_noise_2d(x, z) > 0.12:
-		return "crystal_caves"
+		return {"crystal_caves": 1.0}
 
 	var heat := heat_noise.get_noise_2d(x, z)
 	var moisture := moisture_noise.get_noise_2d(x, z)
-	if heat < -0.48:
-		return "snowy_tundra"
-	if heat > 0.5 and moisture < -0.28:
-		return "desert"
-	if heat > 0.48 and moisture > 0.08:
-		return "volcanic_wasteland"
-	if moisture > 0.48 and heat > -0.18:
-		return "swamp"
-	if moisture > 0.32 and heat < 0.24:
-		return "mushroom_jungle"
-	if heat < -0.12 and moisture < -0.58:
-		return "floating_islands"
-	return "lush_forest"
+	var snow := 1.0 - _smoothstep_range(-0.62, -0.18, heat)
+	var desert := _smoothstep_range(0.22, 0.68, heat) * (1.0 - _smoothstep_range(-0.12, 0.42, moisture))
+	var volcanic := _smoothstep_range(0.36, 0.78, heat) * _smoothstep_range(-0.16, 0.38, moisture)
+	var swamp := _smoothstep_range(0.28, 0.72, moisture) * _smoothstep_range(-0.18, 0.42, heat)
+	var mushroom := _smoothstep_range(0.16, 0.58, moisture) * (1.0 - _smoothstep_range(0.22, 0.64, heat))
+	var floating := _smoothstep_range(0.3, 0.72, -heat) * _smoothstep_range(0.3, 0.72, -moisture)
+	var strongest := maxf(maxf(snow, desert), maxf(volcanic, maxf(swamp, maxf(mushroom, floating))))
+	var forest := maxf(0.08, 1.0 - strongest * 0.92)
+	var weights := {
+		"lush_forest": forest,
+		"desert": desert,
+		"snowy_tundra": snow,
+		"swamp": swamp,
+		"volcanic_wasteland": volcanic,
+		"mushroom_jungle": mushroom,
+		"floating_islands": floating
+	}
+	var total := 0.0
+	for key in weights.keys():
+		total += float(weights[key])
+	if total > 0.0:
+		for key in weights.keys():
+			weights[key] = float(weights[key]) / total
+	return weights
+
+func sample_biome(x: float, z: float, depth: float = 0.0) -> String:
+	var weights := sample_biome_weights(x, z, depth)
+	var dominant := "lush_forest"
+	var strongest := -1.0
+	for key in weights.keys():
+		var weight := float(weights[key])
+		if weight > strongest:
+			strongest = weight
+			dominant = String(key)
+	return dominant
+
+func get_blended_biome_color(x: float, z: float, depth: float = 0.0) -> Color:
+	var weights := sample_biome_weights(x, z, depth)
+	var blended := Color(0, 0, 0, 1)
+	for key in weights.keys():
+		var profile: Dictionary = get_biome_profile(String(key))
+		var tint: Color = profile.get("ground_color", Color("#385b42"))
+		blended += tint * float(weights[key])
+	return blended
 
 func get_biome_profile(biome_key: String) -> Dictionary:
 	var profiles := {
