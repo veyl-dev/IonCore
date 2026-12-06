@@ -30,7 +30,8 @@ This checklist is for the first standalone Godot prototype. It is intentionally 
 - [ ] Export a debug APK using the matching Godot export templates and Android SDK.
 - [ ] Install on a physical Android device.
 - [ ] Confirm the left joystick moves the character in all directions.
-- [ ] Drag in the upper-right look zone to rotate the camera.\n- [ ] Confirm the expedition objective remains visible and updates after speaking to Eira.
+- [ ] Drag in the upper-right look zone to rotate the camera.
+- [ ] Confirm the expedition objective remains visible and updates after speaking to Eira.
 - [ ] Confirm Harvest, Strike, Jump, Eat, Craft Meal, Flint Edge, Resonance, and Lantern buttons are reachable and responsive.
 - [ ] Rotate the device only if the selected project orientation permits it; check that HUD remains usable.
 - [ ] Background and resume the app; verify save behavior and no stuck touch inputs.
